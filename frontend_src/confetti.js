@@ -55,7 +55,7 @@
     window.requestAnimationFrame(frame);
   }
   // motion setting (Full / Calm / Off): confetti only with Full; the device's "reduce motion" counts as Calm
-  const reduce = () => (window.FPMOTION ? !window.FPMOTION.celebrate() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const reduce = () => (window.FPMOTIONSET ? !window.FPMOTIONSET.celebrate() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const shade = (hex, f) => {
     const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex || '#F5C542';
     const n = parseInt(m[1], 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))));
