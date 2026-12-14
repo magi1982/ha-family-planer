@@ -10,7 +10,7 @@
   const TXT = {
     de: { lvl: '{n} ist jetzt Level {v} – {t}! ⬆️', lvlB: ' +{b} Münzen', unl: ' · Neu: {u}', day: 'Super, {n}! Alle Ämtli erledigt 🎉', team: 'Familien-Teamwork! Alle haben alles erledigt 🤝', won: '{n}: {a}!',
       a: { trophy: 'Pokal des Monats 🏆', crown: 'Krone der Woche 👑', perfect: 'Perfekte Woche ⭐', bee: 'Fleissbiene 🐝', weekend: 'Wochenend-Held 🦸',
-        climber: 'Aufsteiger 📈', ontime: 'Pünktlich-Profi ⏰', volunteer: 'Freiwilligen-Champion 🙋', rescue: 'Retter in der Not 🛟', diamond: 'Diamant-Serie 💎', milestone: 'Meilenstein {v} 🏅', team: 'Familien-Teamwork 🤝' } },
+        climber: 'Aufsteiger 📈', ontime: 'Pünktlich-Profi ⏰', volunteer: 'Extra-Champion 🙋', rescue: 'Retter in der Not 🛟', diamond: 'Diamant-Serie 💎', milestone: 'Meilenstein {v} 🏅', team: 'Familien-Teamwork 🤝' } },
     en: { lvl: '{n} is now level {v} – {t}! ⬆️', lvlB: ' +{b} points', unl: ' · New: {u}', day: 'Well done, {n}! Every chore done 🎉', team: 'Family teamwork! Everybody did everything 🤝', won: '{n}: {a}!',
       a: { trophy: 'Trophy of the month 🏆', crown: 'Crown of the week 👑', perfect: 'Perfect week ⭐', bee: 'Busy bee 🐝', weekend: 'Weekend hero 🦸',
         climber: 'Climber 📈', ontime: 'On-time pro ⏰', volunteer: 'Volunteer champion 🙋', rescue: 'Rescuer 🛟', diamond: 'Diamond streak 💎', milestone: 'Milestone {v} 🏅', team: 'Family teamwork 🤝' } },
@@ -54,7 +54,8 @@
     };
     window.requestAnimationFrame(frame);
   }
-  const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // motion setting (Full / Calm / Off): confetti only with Full; the device's "reduce motion" counts as Calm
+  const reduce = () => (window.FPMOTION ? !window.FPMOTION.celebrate() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const shade = (hex, f) => {
     const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex || '#F5C542';
     const n = parseInt(m[1], 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))));
@@ -139,7 +140,7 @@
         : c.kind === 'day' ? fmt(T.day, { n: name }) : c.kind === 'team' && !c.pid ? T.team
         : fmt(T.won, { n: name, a: fmt(T.a[c.kind] || c.kind, { v: c.value }) });
       if (c.kind === 'team' && c.pid) continue; // the family celebration covers everybody
-      queue.push({ fx: c.fx || 's', color: c.color || '#F5C542', text, rainbow: s.theme === 'rainbow' || c.kind === 'team' });
+      queue.push({ fx: c.fx || 's', color: c.color || '#F5C542', text, rainbow: c.kind === 'team' });
     }
     if (changed) seenPut(store, seen);
     run();

@@ -213,7 +213,7 @@
           "day_bonus": "Credited at the day change.",
           "streak_bonus": "After 7, 14, 21 … days in a row with everything done.",
           "mode": "Fair: whoever finishes all of their chores of the day gets the same coins – whether 2 or 6 chores. Per chore: each chore earns its coins, so more chores means more coins.",
-          "day_points": "Split across the day's chores; each done chore immediately earns its share. The value in the chore plan acts as a weight (e.g. 20 counts twice as much as 10). ⭐ Special chores (own rule) always keep their own points on top.",
+          "day_points": "Split across the day's chores; each done chore immediately earns its share. The value in the chore plan acts as a weight (e.g. 20 counts twice as much as 10). ⭐ Chores by date (own rule) always keep their own points on top.",
           "remove_pin": "Resets the PIN to the start PIN 123456. It must then be changed in the planner right away.",
           "reward_value": "Money equivalent of a large reward (what a person earns in a month with every chore done, incl. bonuses). Small = ¼, medium = ½, mega = 2×, giant = 5×. Only shown as a guide, e.g. 20.",
           "currency": "Shown after the amounts, e.g. CHF or €."
@@ -237,7 +237,7 @@
           "queue_start": "Messages not before",
           "queue_end": "Messages not after",
           "queue_rewards": "Announce approved rewards",
-          "queue_special": "Announce special chores (e.g. tyre change)",
+          "queue_special": "Announce chores by date (e.g. tyre change)",
           "max_items": "Chores per person in the announcement",
           "reward_hours": "Reward message valid for"
         },
@@ -392,7 +392,7 @@
         "name": "Chores"
       },
       "admin_sonder": {
-        "name": "Manage special chores"
+        "name": "Manage extras"
       },
       "admin_plan": {
         "name": "Manage chore plan"

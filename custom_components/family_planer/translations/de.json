@@ -237,7 +237,7 @@
           "queue_start": "Meldungen frühestens ab",
           "queue_end": "Meldungen spätestens bis",
           "queue_rewards": "Freigegebene Belohnungen ansagen",
-          "queue_special": "Besondere Ämtli ansagen (z. B. Pneuwechsel)",
+          "queue_special": "Ämtli mit Datum ansagen (z. B. Pneuwechsel)",
           "max_items": "Ämtli pro Person in der Ansage",
           "reward_hours": "Belohnungs-Meldung gültig für"
         },
@@ -392,7 +392,7 @@
         "name": "Ämtli"
       },
       "admin_sonder": {
-        "name": "Sonder-Ämtli verwalten"
+        "name": "Extras verwalten"
       },
       "admin_plan": {
         "name": "Ämtliplan verwalten"

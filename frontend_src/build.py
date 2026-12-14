@@ -56,6 +56,7 @@ def themify(js: str) -> str:
         # styles "transparent" / "glass": frosted surfaces and the design's soft shadow on the main cards
         css += (".card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);"
                 "box-shadow:var(--fp-glow,none)}"
+                "*{animation-play-state:var(--fp-play,running)}"
                 ".card{position:relative}.card::before{content:\"\";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}")
         return f"<style>{css}</style>"
     js = re.sub(r"<style>(.*?)</style>", style, js, flags=re.S)

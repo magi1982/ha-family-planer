@@ -23,7 +23,7 @@
       const msg = { type: 'family_planer/subscribe' }; if (this.entryId) msg.entry_id = this.entryId;
       this.unsub = this.conn.subscribeMessage((s) => {
         if (s && s.reload) { this._resubscribe(); return; }
-        this.snap = s; this.err = null; if (window.FPSEASON) window.FPSEASON.setSnap(s); if (window.FPAVS) window.FPAVS.setPersons(s.persons); this.subs.forEach((f) => f());
+        this.snap = s; this.err = null; window.__fpDesign = { accent: s.accent, motion: s.motion }; if (window.FPSEASON) window.FPSEASON.setSnap(s); if (window.FPAVS) window.FPAVS.setPersons(s.persons); this.subs.forEach((f) => f());
         if (window.FPCONFETTI) window.FPCONFETTI.check(this);
       }, msg).catch((e) => {
         if (tries > 0 && tries < 30) { setTimeout(() => this._subscribe(tries + 1), 2000); return; }
@@ -166,25 +166,28 @@
       line: 'var(--divider-color,#333)', text: 'var(--primary-text-color,#eee)', text2: 'var(--secondary-text-color,#aaa)', text3: 'var(--disabled-text-color,#777)',
       accent: 'var(--primary-color,#03a9f4)', 'on-accent': 'var(--text-primary-color,#fff)', radius: 'var(--ha-card-border-radius,12px)', font: 'var(--ha-font-family-body,Roboto,sans-serif)',
       grad: 'var(--primary-color,#03a9f4)', page: 'var(--lovelace-background,var(--primary-background-color,#111))', glow: 'none' },
-    light: { bg0: '#eef1f6', bg1: '#ffffff', bg2: '#f6f8fb', bg3: '#eef2f7', bg4: '#e2e8f0', line: '#dbe2ea', text: '#18202b', text2: '#4f5b6a', text3: '#8a95a5',
-      accent: '#2F6FED', 'on-accent': '#ffffff', radius: '18px', font: SYS, grad: 'linear-gradient(90deg,#2F6FED,#21B5C9)',
-      page: 'radial-gradient(900px 500px at 0% 0%,#dfe9ff 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#dff7f2 0%,transparent 60%),#eef1f6', glow: '0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06)' },
-    dark: { bg0: '#0f1115', bg1: '#171a20', bg2: '#1c2027', bg3: '#232831', bg4: '#2c323d', line: '#2f3541', text: '#eef1f5', text2: '#a9b1bd', text3: '#6f7886',
-      accent: '#69C350', 'on-accent': '#0f1115', radius: '16px', font: SYS, grad: 'linear-gradient(90deg,#69C350,#3FBF9B)',
-      page: 'radial-gradient(1200px 600px at 10% -10%,#1d2531 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#16241c 0%,transparent 55%),#0f1115', glow: '0 6px 20px rgba(0,0,0,.35)' },
-    rainbow: { bg0: '#121018', bg1: '#1a1722', bg2: '#201c2a', bg3: '#272233', bg4: '#30293e', line: '#3b3350', text: '#f6f3fb', text2: '#bcb3cc', text3: '#82799a',
-      accent: '#FF6FAE', 'on-accent': '#1a0f18', radius: '20px', font: SYS, grad: 'linear-gradient(135deg,#FF6FAE,#8F6BFF)', band: RAINBOW,
-      page: 'radial-gradient(700px 420px at 0% 0%,rgba(255,95,109,.22),transparent 60%),radial-gradient(700px 420px at 100% 10%,rgba(79,163,224,.22),transparent 60%),radial-gradient(800px 500px at 50% 110%,rgba(143,107,255,.25),transparent 60%),#121018', glow: '0 8px 28px rgba(255,111,174,.12)' },
-    space: { bg0: '#0a0c1d', bg1: '#11142b', bg2: '#161a36', bg3: '#1c2142', bg4: '#252b52', line: '#2b3263', text: '#eef0ff', text2: '#aab1d8', text3: '#6e76a6',
-      accent: '#7C9CFF', 'on-accent': '#0a0c1d', radius: '18px', font: SYS, grad: 'linear-gradient(90deg,#7C9CFF,#B07CFF,#5CE1E6)',
-      page: STARS + ',radial-gradient(900px 600px at 80% -10%,rgba(124,92,255,.35),transparent 60%),radial-gradient(800px 600px at -10% 110%,rgba(92,225,230,.18),transparent 60%),linear-gradient(180deg,#0a0c1d,#140f2e)', glow: '0 0 0 1px rgba(124,156,255,.08),0 10px 30px rgba(8,10,30,.5)' },
+    // shared design (14.12.2026): HA neutrals, HA blue for buttons and choices; colour only in the accent line
+    light: { bg0: '#fafafa', bg1: '#ffffff', bg2: '#f3f3f3', bg3: '#eeeeee', bg4: '#e3e3e3', line: 'rgba(0,0,0,.12)', text: '#141414', text2: '#5e5e5e', text3: '#8a8a8a',
+      accent: '#009ac7', 'on-accent': '#ffffff', radius: '12px', font: 'Roboto,Noto,system-ui,sans-serif', grad: '#009ac7', page: '#fafafa', glow: 'none' },
+    dark: { bg0: '#111111', bg1: '#1c1c1c', bg2: '#202020', bg3: '#282828', bg4: '#323232', line: 'rgba(225,225,225,.12)', text: '#e1e1e1', text2: '#9b9b9b', text3: '#6f6f6f',
+      accent: '#009ac7', 'on-accent': '#ffffff', radius: '12px', font: 'Roboto,Noto,system-ui,sans-serif', grad: '#009ac7', page: '#111111', glow: 'none' },
   };
-  const THEME_ALIAS = { loxone: 'dark', apple: 'dark', google: 'dark', nord: 'dark' };
+  // accents: only the 3-px line under the top bar, data and celebrations (never buttons, text or surfaces)
+  const ACCENTS = { normal: ['#009ac7', '#009ac7', '#009ac7', '#009ac7'], neon: ['#8b5cff', '#ff2d95', '#ff8a00', '#00d4c8'], aurora: ['#00d4c8', '#3ee08a', '#4d7cff', '#8b5cff'] };
+  const ACCENT_NAMES = { normal: { de: 'Normal', en: 'Normal' }, neon: { de: 'Neon', en: 'Neon' }, aurora: { de: 'Aurora', en: 'Aurora' } };
+  const MOTION_NAMES = { full: { de: 'Voll', en: 'Full' }, calm: { de: 'Ruhig', en: 'Calm' }, off: { de: 'Aus', en: 'Off' } };
+  const accentName = (a) => (ACCENTS[a] ? a : 'neon');
+  // motion: full = everything · calm = no confetti or big celebrations · off = nothing moves; the device's "reduce motion" counts as calm
+  const reducedOS = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  window.FPMOTION = {
+    level: () => { const m = (window.__fpDesign || {}).motion; const l = m === 'calm' || m === 'off' ? m : 'full'; return l === 'full' && reducedOS() ? 'calm' : l; },
+    celebrate: () => window.FPMOTION.level() === 'full',
+    still: () => window.FPMOTION.level() === 'off' || reducedOS(),
+  };
+  const THEME_ALIAS = { loxone: 'dark', apple: 'dark', google: 'dark', nord: 'dark', rainbow: 'dark', space: 'dark' };
   const themeName = (n) => (THEMES[n] ? n : THEMES[THEME_ALIAS[n]] ? THEME_ALIAS[n] : 'ha');
-  const STYLES = ['standard', 'transparent', 'glass'];
-  const THEME_NAMES = { ha: { de: 'Standard', en: 'Standard' }, light: { de: 'Hell', en: 'Light' }, dark: { de: 'Dunkel', en: 'Dark' },
-    rainbow: { de: 'Regenbogen', en: 'Rainbow' }, space: { de: 'Weltall', en: 'Space' } };
-  const STYLE_NAMES = { standard: { de: 'Standard', en: 'Standard' }, transparent: { de: 'Transparent', en: 'Transparent' }, glass: { de: 'Glas', en: 'Glass' } };
+  const STYLES = ['standard'];
+  const THEME_NAMES = { ha: { de: 'Standard', en: 'Standard' }, light: { de: 'Hell', en: 'Light' }, dark: { de: 'Dunkel', en: 'Dark' } };
   // surfaces of a design in a style: transparent = see-through, glass = see-through + frosted blur + light edge
   const surfaces = (t, style) => {
     if (style === 'transparent' || style === 'glass') {
@@ -210,7 +213,15 @@
   const themeSwatch = (name) => { const t = THEMES[themeName(name)];
     return `<span class="sw" style="background:${t.bg1};border-color:${t.line}"><i style="background:${t.grad}"></i><i style="background:${t.bg4}"></i><i style="background:${t.text2}"></i></span>`; };
   const applyTheme = (el, name, style) => {
-    const n = themeName(name); const t = THEMES[n]; const st = STYLES.includes(style) ? style : 'standard'; const f = surfaces(t, st);
+    const n = themeName(name); const t = THEMES[n]; const st = 'standard'; const f = surfaces(t, st);
+    const dz = window.__fpDesign || {}; const ac = ACCENTS[accentName(dz.accent)];
+    const dark = n === 'dark' || (n === 'ha' && !!(document.documentElement.matches && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    const acc = { 'akzent-1': ac[0], 'akzent-2': ac[1], 'akzent-3': ac[2], 'akzent-4': ac[3],
+      'akzent-linie': accentName(dz.accent) === 'normal' ? ac[0] : `linear-gradient(90deg,${ac.join(',')})`,
+      'akzent-glow': dark && accentName(dz.accent) !== 'normal' ? `0 0 8px color-mix(in srgb,${ac[0]} 60%,transparent)` : 'none',
+      play: window.FPMOTION.level() === 'off' ? 'paused' : 'running' };
+    Object.entries(acc).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));
+    el.dataset.fpMotion = window.FPMOTION.level();
     const SE = window.FPSEASON; const sPage = SE ? SE.page() : ''; const sBand = SE ? SE.band() : '';
     const page = sPage ? `${sPage},${t.page}` : t.page;
     Object.entries({ band: 'none', ...t, pop: t.bg1, ...f, ...(sBand ? { band: sBand } : {}), page }).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));
@@ -344,11 +355,11 @@
   const NAV_VIEW = { planer: 'week', aemtliplan: 'plan', belohnungen: 'rewards', statistik: 'stats', tierchen: 'pets', einstellungen: 'settings' };
   const NAV_T = {
     de: { wd: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], mon: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
-      design: 'Design', refresh: 'Kalender und Listen aktualisieren', style: 'Stil', err: 'Konnte nicht gespeichert werden.', vac: 'Ferien prüfen', vacHint: 'In den nächsten zwei Wochen stehen Ferien im Kalender. Für wen gelten sie, und seid ihr weg oder hier?', vacEmpty: 'In den nächsten zwei Wochen steht keine Abwesenheit im Kalender.', awWho: 'Wer ist weg?', awNone: 'Gerade ist niemand weg.', awUntil: 'weg bis {d}', awAt: 'heute ab {t} weg', awTomAt: 'morgen ab {t} weg', awTom: 'ab morgen weg', wds: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+      design: 'Design', refresh: 'Kalender und Listen aktualisieren', style: 'Stil', accent: 'Akzent', accentHint: 'Farbe der Linie oben, der Diagramme und der Feiern. Knöpfe bleiben blau.', motion: 'Bewegung', motionHint: 'Ruhig: kein Konfetti. Aus: nichts bewegt sich.', err: 'Konnte nicht gespeichert werden.', vac: 'Ferien prüfen', vacHint: 'In den nächsten zwei Wochen stehen Ferien im Kalender. Für wen gelten sie, und seid ihr weg oder hier?', vacEmpty: 'In den nächsten zwei Wochen steht keine Abwesenheit im Kalender.', awWho: 'Wer ist weg?', awNone: 'Gerade ist niemand weg.', awUntil: 'weg bis {d}', awAt: 'heute ab {t} weg', awTomAt: 'morgen ab {t} weg', awTom: 'ab morgen weg', wds: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
       lblQ: 'Anzeigen als', lblF: 'Ferien', lblW: 'Abwesend', away: 'Weg – Ämtli pausieren', home: 'Hier – Ämtli laufen weiter', close: 'Schliessen', open: 'offen', all: 'alle', fam: 'Ganze Familie', opt: 'Optional – lange Termine', optHint: 'Keine Ferien-Wörter, aber länger als die eingestellte Stundenzahl. Ohne Entscheid laufen die Ämtli weiter.',
       miss: 'Ansicht „{p}“ fehlt in diesem Dashboard. Ansicht mit diesem Pfad anlegen oder in der Navigationskarte unter paths: anpassen.' },
     en: { wd: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], mon: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-      design: 'Design', refresh: 'Refresh calendars and lists', style: 'Style', err: 'Could not be saved.', vac: 'Check holidays', vacHint: 'Your calendar has holidays in the next two weeks. Who do they apply to, and are you away or here?', vacEmpty: 'No absence in the calendar for the next two weeks.', awWho: 'Who is away?', awNone: 'Nobody is away right now.', awUntil: 'away until {d}', awAt: 'away from {t} today', awTomAt: 'away tomorrow from {t}', awTom: 'away from tomorrow', wds: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      design: 'Design', refresh: 'Refresh calendars and lists', style: 'Style', accent: 'Accent', accentHint: 'Colour of the line at the top, of charts and of celebrations. Buttons stay blue.', motion: 'Motion', motionHint: 'Calm: no confetti. Off: nothing moves.', err: 'Could not be saved.', vac: 'Check holidays', vacHint: 'Your calendar has holidays in the next two weeks. Who do they apply to, and are you away or here?', vacEmpty: 'No absence in the calendar for the next two weeks.', awWho: 'Who is away?', awNone: 'Nobody is away right now.', awUntil: 'away until {d}', awAt: 'away from {t} today', awTomAt: 'away tomorrow from {t}', awTom: 'away from tomorrow', wds: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       lblQ: 'Show as', lblF: 'Holiday', lblW: 'Away', away: 'Away – pause chores', home: 'Here – chores go on', close: 'Close', open: 'open', all: 'all', fam: 'Whole family', opt: 'Optional – long events', optHint: 'No holiday words, but longer than the set number of hours. Without a decision chores go on.',
       miss: 'View "{p}" is missing in this dashboard. Add a view with this path or change it under paths: in the navigation card.' } };
   const NAV_POPCSS = `.pop .aw{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;margin:4px 0;border-radius:10px;background:var(--fp-bg2);font-size:13px}.pop .vb button.sel{outline:2px solid var(--fp-accent)}
@@ -360,9 +371,9 @@
         .oh{font-size:12px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1px;margin:14px 2px 4px}.oh2{font-size:12px;color:var(--fp-text3);margin:0 2px 8px}
         .pop{width:min(620px,calc(100vw - 16px));box-sizing:border-box;max-height:calc(100vh - 90px);overflow:auto;background:var(--fp-pop,var(--fp-bg1));color:var(--fp-text);font-family:var(--fp-font);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);box-shadow:0 14px 40px rgba(0,0,0,.45);padding:14px;-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none)}
         .ph{font-size:12px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1px;margin:2px 2px 10px;display:flex;align-items:center;gap:6px}.ph .x{margin-left:auto;height:30px;padding:0 10px}
-        .tg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-        .tg button,.sg button{height:auto;flex-direction:column;align-items:stretch;padding:7px;gap:6px;border-radius:12px;font-size:12px;color:var(--fp-text)}
-        .tg button.on,.sg button.on{border-width:2px}
+        .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg,.ag{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.asw{display:block;height:6px;border-radius:3px}
+        .tg button,.sg button,.ag button{height:auto;min-height:44px;flex-direction:column;align-items:stretch;padding:7px;gap:6px;border-radius:12px;font-size:12px;color:var(--fp-text)}
+        .tg button.on,.sg button.on,.ag button.on{border-width:2px}
         .tn{display:flex;align-items:center;justify-content:center;gap:4px}.tn ha-icon{--mdc-icon-size:14px}
         .mini{display:block;padding:5px;box-sizing:border-box}.mini b{display:block}
         .vl{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}.vi{border:1px solid var(--fp-line);border-radius:12px;padding:10px 12px;background:var(--fp-bg2)}
@@ -396,7 +407,8 @@
           if (e.target.closest('[data-vac]')) { this._open = this._open === 'vac' ? null : 'vac'; this._render(); return; }
           if (e.target.closest('[data-x]')) { this._open = null; this._render(); return; }
           const th = e.target.closest('[data-theme]'); if (th) { this._save({ theme: th.dataset.theme }); return; }
-          const sy = e.target.closest('[data-style]'); if (sy) { this._save({ style: sy.dataset.style }); return; }
+          const ac = e.target.closest('[data-accent]'); if (ac) { this._save({ accent: ac.dataset.accent }); return; }
+          const mo = e.target.closest('[data-motion]'); if (mo) { this._save({ motion: mo.dataset.motion }); return; }
           const vf = e.target.closest('[data-vfam]'); if (vf) { const c = this._vacChoice(vf.dataset.key); c.family = !c.family; this._render(); return; }
           const vp = e.target.closest('[data-vper]'); if (vp) { const c = this._vacChoice(vp.dataset.key); c.family = false; const i = c.persons.indexOf(vp.dataset.vper); if (i >= 0) c.persons.splice(i, 1); else c.persons.push(vp.dataset.vper); this._render(); return; }
           const vl = e.target.closest('[data-vlabel]'); if (vl) { const c = this._vacChoice(vl.dataset.key); c.label = vl.dataset.vlabel;
@@ -559,7 +571,7 @@
     _flash(msg) { this._err = msg; clearTimeout(this._et); this._et = setTimeout(() => { this._err = ''; this._render(); }, 3500); this._render(); }
     async _save(data) {
       const s = this._store && this._store.snap; if (!s || !window.FPPIN) return;
-      if ((data.theme && data.theme === s.theme) || (data.style && data.style === s.style)) return;
+      if ((data.theme && data.theme === s.theme) || (data.accent && data.accent === s.accent) || (data.motion && data.motion === s.motion)) return;
       try { await window.FPPIN.call(this._store, 'family_planer/theme/set', data, { lang: this._lang(), host: this }); }
       catch (e) { if (e !== window.FPPIN.CANCEL) this._flash(NAV_T[this._lang()].err); }
     }
@@ -651,7 +663,7 @@
       this._wxNow = sc.wx || null; if (sc.wx && ['rainy', 'pouring', 'lightning'].includes(sc.wx.kind)) this._rainAt = Date.now();
       this.shadowRoot.innerHTML = `<style>${window.FPSEASON ? window.FPSEASON.CSS : ''}${this._tapCss && window.FPTAPS ? window.FPTAPS.css() : ''}
         :host{display:block;contain:inline-size;margin-bottom:8px}
-        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
+        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}*{animation-play-state:var(--fp-play,running)}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
         .t{display:flex;align-items:center;gap:10px;min-width:0}
         .clk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;white-space:nowrap}.dl{display:flex;align-items:center;gap:8px;min-width:0}.clk b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--fp-accent);line-height:1}
         .clk .dt{font-size:13px;color:var(--fp-text2);color:var(--fp-text);overflow:hidden;text-overflow:ellipsis}.ttl{font-size:10px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1.2px;display:block}
@@ -739,8 +751,9 @@
     }
     _right(s, lang, review, pending, setBtn = '') {
       if (!s) return '<span></span>';
-      const T = NAV_T[lang]; const cur = themeName(s.theme); const sty = STYLES.includes(s.style) ? s.style : 'standard';
-      const nm = (k) => THEME_NAMES[k][lang === 'en' ? 'en' : 'de']; const sn = (k) => STYLE_NAMES[k][lang === 'en' ? 'en' : 'de'];
+      const T = NAV_T[lang]; const cur = themeName(s.theme); const sty = 'standard'; const L = lang === 'en' ? 'en' : 'de';
+      const nm = (k) => THEME_NAMES[k][L]; const curA = accentName(s.accent); const curM = ['full', 'calm', 'off'].includes(s.motion) ? s.motion : 'full';
+      const aSw = (k) => `<span class="asw" style="background:${k === 'normal' ? ACCENTS[k][0] : `linear-gradient(90deg,${ACCENTS[k].join(',')})`}"></span>`;
       const fmtD = (d) => { const x = new Date(d + 'T00:00'); return `${x.getDate()}.${x.getMonth() + 1}.`; };
       const allRev = (s.vacation_review || []); const vacOn = ((s.vacation || {}).enabled !== false) && s.modules && s.modules.week;
       const vac = vacOn || allRev.length ? `<button class="ic sq vac${this._open === 'vac' ? ' on' : ''}${pending ? '' : ' quiet'}" data-vac title="${escN(T.vac)}"><ha-icon icon="mdi:beach"></ha-icon>${pending ? `<b class="dot">${pending}</b>` : ''}</button>` : '';
@@ -752,8 +765,12 @@
       const pop = this._open === 'fun' && fn ? `<div class="pop" role="dialog"><div class="ph">${escN(fn.icon || '')} ${escN(lang === 'en' ? fn.label.en : fn.label.de)}<button class="x" data-x>✕</button></div><div class="hint fi">${escN(lang === 'en' ? fn.info.en : fn.info.de)}</div></div>`
         : this._open === 'theme' ? `<div class="pop" role="dialog"><div class="ph"><ha-icon icon="mdi:palette-outline"></ha-icon>${T.design}<button class="x" data-x>✕</button></div>
           <div class="tg">${Object.keys(THEMES).map((k) => `<button class="${k === cur ? 'on' : ''}" data-theme="${k}">${themeMini(k, sty)}<span class="tn">${k === cur ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${nm(k)}</span></button>`).join('')}</div>
-          <div class="ph" style="margin-top:14px"><ha-icon icon="mdi:layers-outline"></ha-icon>${T.style}</div>
-          <div class="sg">${STYLES.map((k) => `<button class="${k === sty ? 'on' : ''}" data-style="${k}">${themeMini(cur, k)}<span class="tn">${k === sty ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${sn(k)}</span></button>`).join('')}</div></div>`
+          <div class="ph" style="margin-top:14px"><ha-icon icon="mdi:creation-outline"></ha-icon>${T.accent}</div>
+          <div class="ag">${Object.keys(ACCENTS).map((k) => `<button class="${k === curA ? 'on' : ''}" data-accent="${k}" aria-pressed="${k === curA}">${aSw(k)}<span class="tn">${k === curA ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${ACCENT_NAMES[k][L]}</span></button>`).join('')}</div>
+          <div class="hint">${T.accentHint}</div>
+          <div class="ph" style="margin-top:14px"><ha-icon icon="mdi:motion-outline"></ha-icon>${T.motion}</div>
+          <div class="ag">${Object.keys(MOTION_NAMES).map((k) => `<button class="${k === curM ? 'on' : ''}" data-motion="${k}" aria-pressed="${k === curM}"><span class="tn">${k === curM ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${MOTION_NAMES[k][L]}</span></button>`).join('')}</div>
+          <div class="hint">${T.motionHint}</div></div>`
         : this._open === 'vac' ? `<div class="pop" role="dialog"><div class="ph"><ha-icon icon="mdi:beach"></ha-icon>${T.vac}<button class="x" data-x>✕</button></div>
           <div class="oh">${T.awWho}</div>${awayList || `<div class="hint">${T.awNone}</div>`}
           ${allRev.length ? `<div class="hint">${T.vacHint}</div>` : `<div class="hint">${T.vacEmpty}</div>`}
