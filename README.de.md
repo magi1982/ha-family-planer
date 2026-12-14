@@ -709,14 +709,14 @@ Wenn eine Zeile unklar ist, wird nichts gespeichert und die Fehlermeldung nennt 
 
 | Dienst | Zweck |
 |---|---|
-| `family_planer.rollover` | Tag sofort neu berechnen |
+| `family_planer.rollover` | Tag sofort neu berechnen – nur Admins und Automationen |
 | `family_planer.set_item` | Ämtli per ID abhaken oder öffnen |
 | `family_planer.add_points` | Punkte geben oder abziehen (Person, Punkte, Grund) – nur Admins und Automationen |
 | `family_planer.add_pet_points` | Tierchen-Punkte schenken oder abziehen, ohne Münzen (Personen, Punkte; nur Admins) |
 | `family_planer.add_pet_items` | Tierchen-Gegenstände schenken, z. B. Futter (`futter`), Wasser (`wasser`) oder Spielzeug – höchstens bis zum Maximum (Personen, Gegenstände, Anzahl 1–30; nur Admins) |
-| `family_planer.announce` | Ansage sofort auslösen (ohne Zeitfenster/Pause), gibt den Text zurück |
-| `family_planer.queue_announcement` | Einmalige Meldung für die nächste Bewegung vormerken |
-| `family_planer.clear_announcement` | Vorgemerkte Meldung per Schlüssel löschen |
+| `family_planer.announce` | Ansage sofort auslösen (ohne Zeitfenster/Pause), gibt den Text zurück – nur Admins und Automationen |
+| `family_planer.queue_announcement` | Einmalige Meldung für die nächste Bewegung vormerken – nur Admins und Automationen |
+| `family_planer.clear_announcement` | Vorgemerkte Meldung per Schlüssel löschen – nur Admins und Automationen |
 | `family_planer.import_legacy` | Daten aus dem To-do-Listen-Prototyp übernehmen – nur Admins und Automationen |
 
 Beispiel-Automation: Bonuspunkte, wenn die Waschmaschine ausgeräumt wurde.

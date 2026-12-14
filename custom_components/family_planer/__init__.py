@@ -126,19 +126,20 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             call.data.get("plan"), call.data.get("today"), call.data.get("history"), call.data.get("settings")))
 
     base: dict[Any, Any] = {vol.Optional("entry_id"): cv.string}
-    hass.services.async_register(DOMAIN, "rollover", handle_rollover, schema=vol.Schema(base))
+    async_register_admin_service(hass, DOMAIN, "rollover", handle_rollover, schema=vol.Schema(base))
     hass.services.async_register(DOMAIN, "set_item", handle_set_item, schema=vol.Schema({
         **base, vol.Required("item_id"): cv.string, vol.Optional("done", default=True): cv.boolean}))
-    hass.services.async_register(DOMAIN, "announce", handle_announce, schema=vol.Schema(base),
+    async_register_admin_service(hass, DOMAIN, "announce", handle_announce, schema=vol.Schema(base),
                                  supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN, "queue_announcement", handle_queue, schema=vol.Schema({
+    async_register_admin_service(hass, DOMAIN, "queue_announcement", handle_queue, schema=vol.Schema({
         **base, vol.Required("message"): vol.All(cv.string, vol.Length(min=1, max=300)),
         vol.Optional("expires", default=240): vol.All(vol.Coerce(int), vol.Range(min=1, max=10080)),
         vol.Optional("key"): vol.All(cv.string, vol.Length(max=80)),
         vol.Optional("motion", default=[]): cv.entity_ids}), supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN, "clear_announcement", handle_clear, schema=vol.Schema({
+    async_register_admin_service(hass, DOMAIN, "clear_announcement", handle_clear, schema=vol.Schema({
         **base, vol.Required("key"): vol.All(cv.string, vol.Length(max=80))}), supports_response=SupportsResponse.OPTIONAL)
-    # admins only: points and imports change the plan (the PIN protects the same in the dashboard)
+    # admins only (automations and scripts without a user keep working): points and imports change the plan
+    # (the PIN protects the same in the dashboard); day change and speaker announcements reach the whole family
     async_register_admin_service(hass, DOMAIN, "add_points", handle_points, schema=vol.Schema({
         **base, vol.Required("person"): cv.string,
         vol.Required("points"): vol.All(vol.Coerce(int), vol.Range(min=-10000, max=10000)),
@@ -223,3 +224,18 @@ async def async_unload_entry(hass: HomeAssistant, entry: FamilyPlanerConfigEntry
             frontend.async_remove_panel(hass, PANEL_URL)
         planner.async_shutdown()
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: FamilyPlanerConfigEntry) -> None:
+    """The user deletes the planner: delete the family data and, if it was the last planner, the uploaded photos."""
+    from homeassistant.helpers.storage import Store
+
+    from .const import STORAGE_VERSION
+
+    await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
+    others = [e for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry.entry_id]
+    if not others:
+        import shutil
+
+        folder = Path(hass.config.path(FILES_DIR, "avatars"))
+        await hass.async_add_executor_job(lambda: shutil.rmtree(folder, ignore_errors=True))

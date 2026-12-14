@@ -115,7 +115,7 @@ def _not_found(connection: websocket_api.ActiveConnection, msg: dict[str, Any]) 
 
 @callback
 def async_register_websocket(hass: HomeAssistant) -> None:
-    for handler in (ws_subscribe, ws_stats, ws_set_item, ws_save_chore, ws_delete_chore, ws_update_person, ws_rollover, ws_refresh,
+    for handler in (ws_subscribe, ws_stats, ws_set_item, ws_save_chore, ws_delete_chore, ws_update_person, ws_rollover, ws_design, ws_refresh,
                     ws_upload_image,
                     ws_redeem, ws_decide, ws_adjust, ws_announce_test,
                     ws_pin_unlock, ws_pin_change, ws_settings_get, ws_settings_save, ws_person_save, ws_person_remove,
@@ -282,12 +282,27 @@ async def ws_refresh(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     connection.send_result(msg["id"], {"done": await planner.async_refresh_all()})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "family_planer/rollover", vol.Optional("entry_id"): str})
-@websocket_api.async_response
-async def ws_rollover(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+@websocket_api.websocket_command({vol.Required("type"): "family_planer/design", vol.Optional("entry_id"): str})
+@callback
+def ws_design(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Public, read-only: theme, accent and motion, e.g. for Family Lists ("Like Family Planer")."""
     planner = _planner(hass, msg)
     if planner is None:
         _not_found(connection, msg)
+        return
+    connection.send_result(msg["id"], planner.design())
+
+
+@websocket_api.websocket_command({vol.Required("type"): "family_planer/rollover", vol.Optional("entry_id"): str,
+                                  vol.Optional("token"): TOKEN, vol.Optional("pin"): vol.All(str, vol.Length(max=12))})
+@websocket_api.async_response
+async def ws_rollover(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Day change by hand: an administrator or the parent PIN. The daily day change runs by itself (timer)."""
+    planner = _planner(hass, msg)
+    if planner is None:
+        _not_found(connection, msg)
+        return
+    if not await _parent(connection, msg, planner):
         return
     await planner.async_rollover()
     connection.send_result(msg["id"])

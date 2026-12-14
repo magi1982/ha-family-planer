@@ -64,3 +64,35 @@ async def test_points_and_import_only_for_admins(
     with pytest.raises(Unauthorized):
         await hass.services.async_call(DOMAIN, service, data, blocking=True,
                                        context=Context(user_id=hass_read_only_user.id))
+
+
+@pytest.mark.parametrize(
+    ("service", "data"),
+    [
+        ("rollover", {}),
+        ("queue_announcement", {"message": "Example"}),
+        ("clear_announcement", {"key": "example"}),
+        ("announce", {}),
+        ("add_points", {"person": "Lea", "points": 5}),
+    ],
+)
+async def test_services_keep_working_for_automations(
+    hass: HomeAssistant, loaded: MockConfigEntry, hass_read_only_user: Any, service: str, data: dict[str, Any]
+) -> None:
+    """Automations, scripts and the daily timer have no user: they keep working. A non-admin login is refused."""
+    await hass.services.async_call(DOMAIN, service, data, blocking=True, return_response=service.endswith("announcement") or service == "announce")
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(DOMAIN, service, data, blocking=True,
+                                       return_response=service.endswith("announcement") or service == "announce",
+                                       context=Context(user_id=hass_read_only_user.id))
+
+
+async def test_remove_deletes_family_data(hass: HomeAssistant, loaded: MockConfigEntry, hass_storage: dict[str, Any]) -> None:
+    await hass.async_add_executor_job(_photo, hass)
+    await loaded.runtime_data._store.async_save(loaded.runtime_data.data)
+    key = f"{DOMAIN}.{loaded.entry_id}"
+    assert key in hass_storage
+    assert await hass.config_entries.async_remove(loaded.entry_id)
+    await hass.async_block_till_done()
+    assert key not in hass_storage
+    assert not Path(hass.config.path("family_planer", "avatars", NAME)).exists()
