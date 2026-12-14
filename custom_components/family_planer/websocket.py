@@ -177,6 +177,7 @@ async def ws_set_item(hass: HomeAssistant, connection: websocket_api.ActiveConne
         vol.Optional("nth"): vol.All(vol.Coerce(int), vol.Range(min=-1, max=5)),
         vol.Optional("weekday"): vol.All(vol.Coerce(int), vol.Range(min=1, max=7)),
         vol.Optional("dates"): vol.All([vol.All(str, vol.Length(max=10))], vol.Length(max=24)),
+        vol.Optional("from"): vol.In(["calendar", "done"]),
     })),
     vol.Optional("persons"): vol.All([vol.All(str, vol.Length(max=80))], vol.Length(max=20)),
     vol.Optional("rotate"): bool,

@@ -948,7 +948,7 @@ class FamilyPlanner:
         self._changed()
 
     async def async_save_chore(self, chore_id: str | None, chore: dict[str, Any]) -> str:
-        clean = engine.validate_chore(chore, self.data["persons"])
+        clean = engine.validate_chore(chore, self.data["persons"], self.data["chores"].get(chore_id or ""))
         if chore.get("points") is not None:
             clean["points"] = validate.integer(chore["points"], 0, 1000, self.gamification()["default_points"])
         elif chore_id in self.data["chores"] and "points" in self.data["chores"][chore_id]:
