@@ -229,6 +229,29 @@
     // the page background is also offered globally, so a dashboard view can use background: var(--fp-page)
     document.documentElement.style.setProperty('--fp-page', page);
   };
+  // the form for a new Ämtli (by date) or To-do in a window of its own (chore plan and "+ Neu")
+  const openAdd = (store, kind, lang, cfg) => {
+    if (kind !== 'special' && kind !== 'todo') return;
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,10,.72);padding:6vh 3vw;overflow:auto;box-sizing:border-box';
+    const box = document.createElement('div'); box.style.cssText = 'position:relative;width:min(760px,100%)';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Schliessen');
+    x.style.cssText = 'position:absolute;right:10px;top:12px;z-index:5;width:44px;height:44px;border-radius:22px;border:1px solid var(--fp-line,#3a3a3a);background:var(--fp-bg3,#2b2b2b);color:var(--fp-text,#ddd);font-size:18px;cursor:pointer';
+    const el = document.createElement(kind === 'special' ? 'fp-special-inner' : 'fp-todos-inner'); el.store = store; el.setConfig({ lang, dialog: true });
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    x.addEventListener('click', close); ov.addEventListener('click', (e) => { if (e.target === ov) close(); }); el.addEventListener('fp-dialog-close', close);
+    document.addEventListener('keydown', esc);
+    box.append(x, el); ov.appendChild(box); document.body.appendChild(ov); // on body: a card above must not clip it
+    const sn = store.snap; if (sn) applyTheme(ov, (cfg && cfg.theme) || sn.theme, 'standard');
+    if (kind === 'special') el.openAdd(); else setTimeout(() => el.focusAdd && el.focusAdd(), 50);
+  };
+  // the three kinds: same icon, word and colour everywhere (shared design 14.12.2026)
+  const KINDS = [
+    { k: 'special', icon: 'mdi:autorenew', c: '#009ac7', de: ['Ämtli', 'Kommt wieder – nach Datum oder alle paar Tage.'], en: ['Chore', 'Comes back – by date or every few days.'] },
+    { k: 'todo', icon: 'mdi:checkbox-marked-outline', c: '#43a047', de: ['To-do', 'Einmal, ohne Datum. Bleibt, bis es erledigt ist.'], en: ['To-do', 'Once, without a date. Stays until it is done.'] },
+    { k: 'extra', icon: 'mdi:star', c: '#ffc107', de: ['Extra', 'Bonus-Münzen. Wer zuerst kommt, jedes Kind oder als Überraschung.'], en: ['Extra', 'Bonus coins. First come, every child or as a surprise.'] },
+  ];
   const MSG = { de: { off: 'Das Modul „{m}“ ist ausgeschaltet. Einschalten unter Einstellungen → Geräte & Dienste → Family Planer → Konfigurieren → Module.', week: 'Wochenplan', moved: 'Die Listen sind seit Version 0.25.0 in der eigenen Integration „Family Lists“. Bitte diese Karte durch die Karte von Family Lists ersetzen.' },
     en: { off: 'The module "{m}" is switched off. Switch it on under Settings → Devices & services → Family Planer → Configure → Modules.', week: 'Week plan', moved: 'Since version 0.25.0 the lists live in the separate integration "Family Lists". Please replace this card with the Family Lists card.' } };
 
@@ -264,23 +287,8 @@
       }
       return this._winBox;
     }
-    // "+ Special chore" / "+ To-do" of the chore plan: the form opens in a window of its own
-    _addDialog(kind, lang) {
-      if (kind !== 'special' && kind !== 'todo') return;
-      const ov = document.createElement('div');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,10,.72);padding:6vh 3vw;overflow:auto;box-sizing:border-box';
-      const box = document.createElement('div'); box.style.cssText = 'position:relative;width:min(760px,100%)';
-      const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Schliessen');
-      x.style.cssText = 'position:absolute;right:10px;top:12px;z-index:5;width:40px;height:40px;border-radius:20px;border:1px solid #3a3a3a;background:#2b2b2b;color:#ddd;font-size:18px;cursor:pointer';
-      const el = document.createElement(kind === 'special' ? 'fp-special-inner' : 'fp-todos-inner'); el.store = this._store; el.setConfig({ lang, dialog: true });
-      const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
-      const esc = (e) => { if (e.key === 'Escape') close(); };
-      x.addEventListener('click', close); ov.addEventListener('click', (e) => { if (e.target === ov) close(); }); el.addEventListener('fp-dialog-close', close);
-      document.addEventListener('keydown', esc);
-      box.append(x, el); ov.appendChild(box); document.body.appendChild(ov);  // on body: a glass card above must not clip it
-      const sn = this._store.snap; if (sn) applyTheme(ov, this._cfg.theme || sn.theme, this._cfg.style || sn.style);
-      if (kind === 'special') el.openAdd(); else setTimeout(() => el.focusAdd && el.focusAdd(), 50);
-    }
+    // "+ Ämtli mit Datum" / "+ To-do" of the chore plan: the form opens in a window of its own
+    _addDialog(kind, lang) { openAdd(this._store, kind, lang, this._cfg); }
     _showTodos(on, add) { if (this._win) this._win.style.display = on ? 'flex' : 'none'; if (on && this._todos) { this._todos.update(); if (add && this._todos.focusAdd) setTimeout(() => this._todos.focusAdd(), 50); } }
     getCardSize() { return this._cfg && this._cfg.view === 'plan' ? 10 : 12; }
     getGridOptions() { return { columns: 'full', min_rows: 6 }; }
@@ -401,6 +409,13 @@
           if (e.target.closest('[data-menu]')) { this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true })); return; }
           const b = e.target.closest('[data-go]');
           if (b && window.FPX) { window.FPX.fpNavigate(b.dataset.go); return; }
+          if (e.target.closest('[data-neu]')) { this._open = this._open === 'neu' ? null : 'neu'; this._render(); return; }
+          const nk = e.target.closest('[data-nkind]');
+          if (nk) {
+            const kind = nk.dataset.nkind; this._open = null; this._render();
+            if (kind === 'extra') { window.__fpSettingsOpen = 'sonder-new'; if (window.FPX) window.FPX.fpNavigate(this._paths.einstellungen || 'einstellungen'); return; }
+            openAdd(this._store, kind, this._lang(), this._cfg); return;
+          }
           if (e.target.closest('[data-themes]')) { this._open = this._open === 'theme' ? null : 'theme'; this._render(); return; }
           if (this._sceneTap(e)) return;
           if (e.target.closest('[data-funinfo]')) { this._open = this._open === 'fun' ? null : 'fun'; this._render(); return; }
@@ -663,7 +678,11 @@
       this._wxNow = sc.wx || null; if (sc.wx && ['rainy', 'pouring', 'lightning'].includes(sc.wx.kind)) this._rainAt = Date.now();
       this.shadowRoot.innerHTML = `<style>${window.FPSEASON ? window.FPSEASON.CSS : ''}${this._tapCss && window.FPTAPS ? window.FPTAPS.css() : ''}
         :host{display:block;contain:inline-size;margin-bottom:8px}
-        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}*{animation-play-state:var(--fp-play,running)}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
+        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.neu{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px 0 18px;border-radius:28px;border:0;background:var(--fp-accent);color:var(--fp-on-accent);font:inherit;font-size:16px;font-weight:500;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}.neu:active{transform:scale(.96)}.neu ha-icon{--mdc-icon-size:22px}
+        .nch{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:8;width:min(340px,calc(100vw - 32px));background:var(--fp-pop,var(--fp-bg1));border:1px solid var(--fp-line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:8px;display:grid;gap:4px}
+        .nch .nh{font-size:13px;color:var(--fp-text2);padding:6px 10px 2px}.nch button{height:auto;min-height:56px;justify-content:flex-start;gap:12px;padding:8px 12px;border:0;background:transparent;color:var(--fp-text);text-align:left;border-radius:12px}.nch button:hover{background:var(--fp-bg3)}
+        .nch .ki{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;flex:none;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent)}.nch b{display:block;font-size:15px;font-weight:500}.nch small{display:block;font-size:12px;color:var(--fp-text2);line-height:1.3}
+        .bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}*{animation-play-state:var(--fp-play,running)}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
         .t{display:flex;align-items:center;gap:10px;min-width:0}
         .clk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;white-space:nowrap}.dl{display:flex;align-items:center;gap:8px;min-width:0}.clk b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--fp-accent);line-height:1}
         .clk .dt{font-size:13px;color:var(--fp-text2);color:var(--fp-text);overflow:hidden;text-overflow:ellipsis}.ttl{font-size:10px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1.2px;display:block}
@@ -703,7 +722,7 @@
         button.slab{font:inherit;font-size:12px;cursor:pointer;color:inherit;border:1px solid transparent}.hint.fi{max-width:340px;line-height:1.45}.slab.fun{border-color:var(--fp-acc,#69C350)}.slab.fun ha-icon{--mdc-icon-size:15px;opacity:.8}.slab.fun.on{background:var(--fp-bg3)}@media (max-width:700px){.sug,.wxn span,.slab{display:none}.slab.fun{display:inline-flex}}
       </style><div class="bar${sc.key ? ' sc' : ''}" data-fp-head><span class="t">${this._cfg.menu ? '<button class="menu" data-menu><ha-icon icon="mdi:menu"></ha-icon></button>' : ''}<span class="lft"><span class="clk">${showTitle ? `<i class="ttl">${escN(title)}</i>` : ''}<span class="tl"><b>${p2(n.getHours())}:${p2(n.getMinutes())}</b><span class="dt">${T.wd[n.getDay()]}, ${n.getDate()}. ${T.mon[n.getMonth()]}</span>${this._seasonLabel(s, lang)}</span></span>
         <div class="mid">${btns.filter((k) => k !== 'einstellungen').map((k) => `<button class="${(this._inline ? this._inline === k : this._paths[k] === cur) ? 'on' : ''}${this._editing() && this._views && !this._views.has(this._paths[k]) ? ' miss' : ''}" data-go="${escN(this._paths[k])}" aria-label="${escN(NAV[lang][k])}" title="${escN(this._views && !this._views.has(this._paths[k]) ? T.miss.replace('{p}', this._paths[k]) : NAV[lang][k])}"><ha-icon icon="${NAV_ICON[k]}"></ha-icon><span class="l">${escN(NAV[lang][k])}</span></button>`).join('')}</div></span></span>
-        ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>`;
+        ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>${s && mods.week !== false ? this._neuHtml(lang) : ''}`;
       const bar = this.shadowRoot.querySelector('.bar');
       if (sc.key && bar) {
         if (keepScn) bar.prepend(keepScn);
@@ -748,6 +767,13 @@
       const wx = this._wxNow; if (!wx) return '';
       const sg = window.FPSEASON && window.FPSEASON.suggest(s, this._hass, wx, this._fc, new Date());
       return `<span class="wxc${sg ? '' : ' one'}"><span class="wxn" title="${escN(wx.text)}"><i>${wx.icon}</i>${wx.temp != null ? `<b>${wx.temp}°</b>` : ''}<span>${escN(wx.text)}</span></span>${sg ? `<button type="button" class="sug" title="${escN(sg.text)}" aria-label="${escN(sg.title)}"><i>${sg.icon}</i><span><b>${escN(sg.title)}</b><span>${escN(sg.text)}</span></span></button>` : ''}</span>`;
+    }
+    // "+ Neu": one button on every page, bottom right; asks first "what?" (Ämtli, To-do, Extra)
+    _neuHtml(lang) {
+      const L = lang === 'en' ? 'en' : 'de'; const open = this._open === 'neu';
+      return `${open ? `<div class="nch" role="dialog" aria-label="${L === 'en' ? 'What do you want to add?' : 'Was willst du erfassen?'}"><div class="nh">${L === 'en' ? 'What do you want to add?' : 'Was willst du erfassen?'}</div>
+        ${KINDS.map((k) => `<button type="button" data-nkind="${k.k}" style="--kc:${k.c}"><span class="ki"><ha-icon icon="${k.icon}"></ha-icon></span><span><b>${k[L][0]}</b><small>${k[L][1]}</small></span></button>`).join('')}</div>` : ''}
+        <button type="button" class="neu" data-neu aria-expanded="${open}" aria-label="${L === 'en' ? 'Add new' : 'Neu erfassen'}"><ha-icon icon="${open ? 'mdi:close' : 'mdi:plus'}"></ha-icon>${L === 'en' ? 'New' : 'Neu'}</button>`;
     }
     _right(s, lang, review, pending, setBtn = '') {
       if (!s) return '<span></span>';

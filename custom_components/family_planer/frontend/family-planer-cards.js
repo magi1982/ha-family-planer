@@ -6720,7 +6720,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       save: 'Speichern', cancel: 'Abbrechen', del: 'Löschen?', next: 'Nächstes Mal', err: 'Bitte Titel, mindestens eine Person und ein Datum/Intervall angeben.',
       sum: { interval: (s, u) => `alle ${s.every} ${u} ab ${s.start.split('-').reverse().join('.')}`, monthly_day: (s) => `${s.every > 1 ? `alle ${s.every} Monate` : 'monatlich'} am ${s.day === -1 ? 'letzten Tag' : s.day + '.'}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `alle ${s.every} Monate` : 'monatlich'} am ${n} ${w}`, yearly: (d) => `jährlich am ${d}`, once: (d) => `einmalig am ${d}` },
-      rot: 'abwechselnd', win: (n) => `${n} Tage Zeit` },
+      rot: 'abwechselnd', win: (n) => `${n} Tage Zeit`, cfrom: 'Zählt ab', cal: 'Kalender', done: 'Erledigt', cfromH: 'Erledigt: Das nächste Mal kommt eine Periode nach dem Tag, an dem es erledigt wurde. Bleibt es liegen, kommt es am nächsten Tag wieder.', flex: 'ab Erledigt' },
     en: { title: 'Chores by date', sub: 'By date instead of weekday – e.g. clean the air filter every six months, change tyres in April and October, clear the cellar once.',
       add: '+ Chore by date', none: 'No chores by date yet.', name: 'What needs doing?', ph: 'e.g. clean the air filter',
       types: { interval: 'Interval', monthly: 'Monthly', yearly: 'Yearly', once: 'Once' },
@@ -6731,7 +6731,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       save: 'Save', cancel: 'Cancel', del: 'Delete?', next: 'Next', err: 'Please enter a title, at least one person and a date/interval.',
       sum: { interval: (s, u) => `every ${s.every} ${u} from ${s.start}`, monthly_day: (s) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on day ${s.day === -1 ? 'last' : s.day}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on the ${n} ${w}`, yearly: (d) => `yearly on ${d}`, once: (d) => `once on ${d}` },
-      rot: 'taking turns', win: (n) => `${n} days to do it` },
+      rot: 'taking turns', win: (n) => `${n} days to do it` , cfrom: 'Counts from', cal: 'Calendar', done: 'Done', cfromH: 'Done: the next time comes one period after the day it was done. If it is left undone, it comes back the next day.', flex: 'from done' },
   };
 
   class FpSpecialInner extends HTMLElement {
@@ -6756,24 +6756,25 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _fmtMd(md) { const [m, d] = md.split('-'); return this._cfg.lang === 'en' ? `${d}/${m}` : `${d}.${m}.`; }
     _summary(c) {
       const T = this.T; const s = c.schedule;
-      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]);
+      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]) + (s.from === 'done' ? ` · ${T.flex}` : '');
       if (s.type === 'monthly') return s.mode === 'weekday' ? T.sum.monthly_wd(s, T.nths[String(s.nth)], T.wdl[s.weekday - 1]) : T.sum.monthly_day(s);
       if (s.type === 'yearly') return T.sum.yearly(s.dates.map((d) => this._fmtMd(d)).join(', '));
       return T.sum.once(s.dates.map((d) => this._fmtDate(d)).join(', '));
     }
     openAdd() { this._ed = this._new(); this._render(); setTimeout(() => this.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); }
     _new() { const s = this._snap(); return { id: null, title: '', points: null, persons: s && s.persons[0] ? [s.persons[0].id] : [], rotate: false, window: 7,
-      schedule: { type: 'interval', every: 6, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [] } }; }
+      schedule: { type: 'interval', every: 6, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], from: 'calendar' } }; }
     _click(e) {
       const t = e.target; const s = this._snap(); if (!s) return;
       if (t.closest('[data-add]')) { this._ed = this._new(); this._render(); return; }
       const ed = t.closest('[data-edit]');
       if (ed) { const c = s.chores.find((x) => x.id === ed.dataset.edit); this._ed = { id: c.id, title: c.title, points: c.points ?? null, persons: [...(c.persons || [])], rotate: !!c.rotate, window: c.window || 1,
-        schedule: { every: 1, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], ...c.schedule } }; this._render(); return; }
+        schedule: { every: 1, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], from: 'calendar', ...c.schedule } }; this._render(); return; }
       const dl = t.closest('[data-del]');
       if (dl) { const id = dl.dataset.del; if (this._confirm !== id) { this._confirm = id; this._render(); return; }
         this._confirm = null; this._store.pws('family_planer/chore/delete', { chore_id: id }).catch((er) => { if (er !== (window.FPPIN && window.FPPIN.CANCEL)) this._flash(er); }); return; }
       if (!this._ed) return;
+      const cf = t.closest('[data-cfrom]'); if (cf) { this._ed.schedule.from = cf.dataset.cfrom; this._render(); return; }
       const ty = t.closest('[data-type]'); if (ty) { this._ed.schedule.type = ty.dataset.type; this._render(); return; }
       const pp = t.closest('[data-person]'); if (pp) { const id = pp.dataset.person; const l = this._ed.persons; this._ed.persons = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; this._render(); return; }
       if (t.closest('[data-rotate]')) { this._ed.rotate = !this._ed.rotate; this._render(); return; }
@@ -6808,7 +6809,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     async _save() {
       const e = this._ed; const sc = e.schedule;
       const sched = { type: sc.type };
-      if (sc.type === 'interval') Object.assign(sched, { every: sc.every || 1, unit: sc.unit, start: sc.start });
+      if (sc.type === 'interval') Object.assign(sched, { every: sc.every || 1, unit: sc.unit, start: sc.start, from: sc.from === 'done' ? 'done' : 'calendar' });
       if (sc.type === 'monthly') Object.assign(sched, { every: sc.every || 1, start: sc.start, mode: sc.mode, ...(sc.mode === 'weekday' ? { nth: sc.nth, weekday: sc.weekday } : { day: sc.day }) });
       if (sc.type === 'yearly' || sc.type === 'once') sched.dates = sc.dates;
       if (!e.title.trim() || !e.persons.length || ((sc.type === 'yearly' || sc.type === 'once') && !sc.dates.length)) { this._flash(this.T.err); return; }
@@ -6821,7 +6822,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const T = this.T; const e = this._ed; const sc = e.schedule;
       const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`;
       let rule = '';
-      if (sc.type === 'interval') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="365" data-k="every" value="${sc.every || 1}"> <select class="in" data-k="unit">${Object.entries(T.units).map(([v, l]) => opt(v, l, sc.unit)).join('')}</select> ${esc(T.from)} <input class="in d" type="date" data-k="start" value="${esc(sc.start)}">`;
+      if (sc.type === 'interval') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="365" data-k="every" value="${sc.every || 1}"> <select class="in" data-k="unit">${Object.entries(T.units).map(([v, l]) => opt(v, l, sc.unit)).join('')}</select> ${esc(T.from)} <input class="in d" type="date" data-k="start" value="${esc(sc.start)}">
+        <span class="cfr"><span class="lb">${esc(T.cfrom)}</span><span class="seg" role="group" aria-label="${esc(T.cfrom)}">${[['calendar', T.cal], ['done', T.done]].map(([v, l]) => `<button class="${(sc.from || 'calendar') === v ? 'on' : ''}" data-cfrom="${v}" aria-pressed="${(sc.from || 'calendar') === v}">${esc(l)}</button>`).join('')}</span></span>
+        ${sc.from === 'done' ? `<div class="hint2">${esc(T.cfromH)}</div>` : ''}`;
       if (sc.type === 'monthly') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="24" data-k="every" value="${sc.every || 1}"> ${esc(T.mdays)} ${esc(T.from)} <input class="in d" type="month" data-k="mstart" value="${esc((sc.start || todayIso()).slice(0, 7))}">
         <select class="in" data-k="mode">${opt('day', T.onday, sc.mode)}${opt('weekday', T.onweekday, sc.mode)}</select>
         ${sc.mode === 'weekday' ? `<select class="in" data-k="nth">${['1', '2', '3', '4', '-1'].map((n) => opt(n, T.nths[n], sc.nth)).join('')}</select><select class="in" data-k="weekday">${T.wdl.map((w, i) => opt(i + 1, w, sc.weekday)).join('')}</select>`
@@ -6863,6 +6866,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .ed{border:1px solid color-mix(in srgb,var(--fp-accent) 50%,transparent);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--fp-bg2,#232323);display:flex;flex-direction:column;gap:12px}
         .in{background:var(--fp-bg4,#2e2e2e);border:1px solid var(--fp-line,#3a3a3a);color:var(--fp-text,#eee);border-radius:9px;height:40px;padding:0 10px;font:inherit;font-size:14px;outline:none;box-sizing:border-box;color-scheme:dark}
         .in:focus{border-color:color-mix(in srgb,var(--fp-accent) 70%,transparent)}.in.t{width:100%;font-size:16px;height:44px}.in.n{width:76px;text-align:center}.in.d{width:auto}
+        .cfr{display:inline-flex;align-items:center;gap:8px;margin-left:10px}.hint2{flex-basis:100%;font-size:12px;color:var(--fp-text2,#999);margin-top:6px}
         .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button,.pc{height:36px;border-radius:18px;border:1px solid var(--fp-line,#3a3a3a);background:var(--fp-bg3,#2b2b2b);color:var(--fp-text2,#ccc);font:inherit;font-size:13px;padding:0 14px;cursor:pointer}
         .seg button.on{background:color-mix(in srgb,var(--fp-accent) 1600%,transparent);border-color:color-mix(in srgb,var(--fp-accent) 60%,transparent);color:${G};font-weight:600}
         .pc{border-left:4px solid var(--c,#666)}.pc.on{background:var(--fp-bg4,#333);color:var(--fp-text,#fff);border-color:var(--c,${G})}.pc.tg{border-left:1px solid var(--fp-line,#3a3a3a)}.pc.tg.on{color:${G};border-color:${G}}
@@ -7454,7 +7458,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const on = t.closest('[data-son]');
       if (on && this._sonder) { const d = this._sonder.defs.find((x) => x.id === on.dataset.son); if (d) { d.on = on.checked; const { id, ...data } = d; await this._call('family_planer/sonder/save', { sonder_id: id, data }); } return true; }
       const ed = t.closest('[data-sedit]'); if (ed && this._sonder) { const d = this._sonder.defs.find((x) => x.id === ed.dataset.sedit); this._sEdit = this._sEdit && this._sEdit.id === d.id ? null : clone(d); this._render(); return true; }
-      if (t.closest('[data-snew]')) { this._sEdit = { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; this._render(); return true; }
+      if (t.closest('[data-snew]')) { this._sEdit = this._sNew(); this._render(); return true; }
       if (t.closest('[data-scancel]')) { this._sEdit = null; this._render(); return true; }
       const wd = t.closest('[data-swd]'); if (wd && this._sEdit) { const a = this._sEdit.anchor; const n = Number(wd.dataset.swd); a.days = (a.days || []).includes(n) ? a.days.filter((x) => x !== n) : [...(a.days || []), n]; this._render(); return true; }
       const sw = t.closest('[data-saw]'); if (sw && this._sEdit) { const c = this._sEdit.away || []; const k = sw.dataset.saw; this._sEdit.away = c.includes(k) ? c.filter((x) => x !== k) : [...c, k]; this._render(); return true; }
@@ -7571,7 +7575,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           </div>` : ''}</div>`; }).join('')}
         <button class="addb" data-padd>${esc(T.newPerson)}</button>`;
     }
+    _sNew() { return { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; }
     _render() {
+      // "+ New" → Extra: open the Extras tab with an empty form (set by the navigation before it switches pages)
+      if (window.__fpSettingsOpen === 'sonder-new') { window.__fpSettingsOpen = null; this._tab = 'sonder'; this._sEdit = this._sNew(); }
       if (!this.shadowRoot || !this._cfg) return;
       const T = this.T; const lang = this._lang;
       const style = `<style>
@@ -9196,6 +9203,29 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     // the page background is also offered globally, so a dashboard view can use background: var(--fp-page)
     document.documentElement.style.setProperty('--fp-page', page);
   };
+  // the form for a new Ämtli (by date) or To-do in a window of its own (chore plan and "+ Neu")
+  const openAdd = (store, kind, lang, cfg) => {
+    if (kind !== 'special' && kind !== 'todo') return;
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,10,.72);padding:6vh 3vw;overflow:auto;box-sizing:border-box';
+    const box = document.createElement('div'); box.style.cssText = 'position:relative;width:min(760px,100%)';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Schliessen');
+    x.style.cssText = 'position:absolute;right:10px;top:12px;z-index:5;width:44px;height:44px;border-radius:22px;border:1px solid var(--fp-line,#3a3a3a);background:var(--fp-bg3,#2b2b2b);color:var(--fp-text,#ddd);font-size:18px;cursor:pointer';
+    const el = document.createElement(kind === 'special' ? 'fp-special-inner' : 'fp-todos-inner'); el.store = store; el.setConfig({ lang, dialog: true });
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    x.addEventListener('click', close); ov.addEventListener('click', (e) => { if (e.target === ov) close(); }); el.addEventListener('fp-dialog-close', close);
+    document.addEventListener('keydown', esc);
+    box.append(x, el); ov.appendChild(box); document.body.appendChild(ov); // on body: a card above must not clip it
+    const sn = store.snap; if (sn) applyTheme(ov, (cfg && cfg.theme) || sn.theme, 'standard');
+    if (kind === 'special') el.openAdd(); else setTimeout(() => el.focusAdd && el.focusAdd(), 50);
+  };
+  // the three kinds: same icon, word and colour everywhere (shared design 14.12.2026)
+  const KINDS = [
+    { k: 'special', icon: 'mdi:autorenew', c: '#009ac7', de: ['Ämtli', 'Kommt wieder – nach Datum oder alle paar Tage.'], en: ['Chore', 'Comes back – by date or every few days.'] },
+    { k: 'todo', icon: 'mdi:checkbox-marked-outline', c: '#43a047', de: ['To-do', 'Einmal, ohne Datum. Bleibt, bis es erledigt ist.'], en: ['To-do', 'Once, without a date. Stays until it is done.'] },
+    { k: 'extra', icon: 'mdi:star', c: '#ffc107', de: ['Extra', 'Bonus-Münzen. Wer zuerst kommt, jedes Kind oder als Überraschung.'], en: ['Extra', 'Bonus coins. First come, every child or as a surprise.'] },
+  ];
   const MSG = { de: { off: 'Das Modul „{m}“ ist ausgeschaltet. Einschalten unter Einstellungen → Geräte & Dienste → Family Planer → Konfigurieren → Module.', week: 'Wochenplan', moved: 'Die Listen sind seit Version 0.25.0 in der eigenen Integration „Family Lists“. Bitte diese Karte durch die Karte von Family Lists ersetzen.' },
     en: { off: 'The module "{m}" is switched off. Switch it on under Settings → Devices & services → Family Planer → Configure → Modules.', week: 'Week plan', moved: 'Since version 0.25.0 the lists live in the separate integration "Family Lists". Please replace this card with the Family Lists card.' } };
 
@@ -9231,23 +9261,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       }
       return this._winBox;
     }
-    // "+ Special chore" / "+ To-do" of the chore plan: the form opens in a window of its own
-    _addDialog(kind, lang) {
-      if (kind !== 'special' && kind !== 'todo') return;
-      const ov = document.createElement('div');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,10,.72);padding:6vh 3vw;overflow:auto;box-sizing:border-box';
-      const box = document.createElement('div'); box.style.cssText = 'position:relative;width:min(760px,100%)';
-      const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Schliessen');
-      x.style.cssText = 'position:absolute;right:10px;top:12px;z-index:5;width:40px;height:40px;border-radius:20px;border:1px solid #3a3a3a;background:#2b2b2b;color:#ddd;font-size:18px;cursor:pointer';
-      const el = document.createElement(kind === 'special' ? 'fp-special-inner' : 'fp-todos-inner'); el.store = this._store; el.setConfig({ lang, dialog: true });
-      const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
-      const esc = (e) => { if (e.key === 'Escape') close(); };
-      x.addEventListener('click', close); ov.addEventListener('click', (e) => { if (e.target === ov) close(); }); el.addEventListener('fp-dialog-close', close);
-      document.addEventListener('keydown', esc);
-      box.append(x, el); ov.appendChild(box); document.body.appendChild(ov);  // on body: a glass card above must not clip it
-      const sn = this._store.snap; if (sn) applyTheme(ov, this._cfg.theme || sn.theme, this._cfg.style || sn.style);
-      if (kind === 'special') el.openAdd(); else setTimeout(() => el.focusAdd && el.focusAdd(), 50);
-    }
+    // "+ Ämtli mit Datum" / "+ To-do" of the chore plan: the form opens in a window of its own
+    _addDialog(kind, lang) { openAdd(this._store, kind, lang, this._cfg); }
     _showTodos(on, add) { if (this._win) this._win.style.display = on ? 'flex' : 'none'; if (on && this._todos) { this._todos.update(); if (add && this._todos.focusAdd) setTimeout(() => this._todos.focusAdd(), 50); } }
     getCardSize() { return this._cfg && this._cfg.view === 'plan' ? 10 : 12; }
     getGridOptions() { return { columns: 'full', min_rows: 6 }; }
@@ -9368,6 +9383,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           if (e.target.closest('[data-menu]')) { this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true })); return; }
           const b = e.target.closest('[data-go]');
           if (b && window.FPX) { window.FPX.fpNavigate(b.dataset.go); return; }
+          if (e.target.closest('[data-neu]')) { this._open = this._open === 'neu' ? null : 'neu'; this._render(); return; }
+          const nk = e.target.closest('[data-nkind]');
+          if (nk) {
+            const kind = nk.dataset.nkind; this._open = null; this._render();
+            if (kind === 'extra') { window.__fpSettingsOpen = 'sonder-new'; if (window.FPX) window.FPX.fpNavigate(this._paths.einstellungen || 'einstellungen'); return; }
+            openAdd(this._store, kind, this._lang(), this._cfg); return;
+          }
           if (e.target.closest('[data-themes]')) { this._open = this._open === 'theme' ? null : 'theme'; this._render(); return; }
           if (this._sceneTap(e)) return;
           if (e.target.closest('[data-funinfo]')) { this._open = this._open === 'fun' ? null : 'fun'; this._render(); return; }
@@ -9630,7 +9652,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       this._wxNow = sc.wx || null; if (sc.wx && ['rainy', 'pouring', 'lightning'].includes(sc.wx.kind)) this._rainAt = Date.now();
       this.shadowRoot.innerHTML = `<style>${window.FPSEASON ? window.FPSEASON.CSS : ''}${this._tapCss && window.FPTAPS ? window.FPTAPS.css() : ''}
         :host{display:block;contain:inline-size;margin-bottom:8px}
-        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}*{animation-play-state:var(--fp-play,running)}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
+        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.neu{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px 0 18px;border-radius:28px;border:0;background:var(--fp-accent);color:var(--fp-on-accent);font:inherit;font-size:16px;font-weight:500;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}.neu:active{transform:scale(.96)}.neu ha-icon{--mdc-icon-size:22px}
+        .nch{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:8;width:min(340px,calc(100vw - 32px));background:var(--fp-pop,var(--fp-bg1));border:1px solid var(--fp-line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:8px;display:grid;gap:4px}
+        .nch .nh{font-size:13px;color:var(--fp-text2);padding:6px 10px 2px}.nch button{height:auto;min-height:56px;justify-content:flex-start;gap:12px;padding:8px 12px;border:0;background:transparent;color:var(--fp-text);text-align:left;border-radius:12px}.nch button:hover{background:var(--fp-bg3)}
+        .nch .ki{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;flex:none;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent)}.nch b{display:block;font-size:15px;font-weight:500}.nch small{display:block;font-size:12px;color:var(--fp-text2);line-height:1.3}
+        .bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}*{animation-play-state:var(--fp-play,running)}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
         .t{display:flex;align-items:center;gap:10px;min-width:0}
         .clk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;white-space:nowrap}.dl{display:flex;align-items:center;gap:8px;min-width:0}.clk b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--fp-accent);line-height:1}
         .clk .dt{font-size:13px;color:var(--fp-text2);color:var(--fp-text);overflow:hidden;text-overflow:ellipsis}.ttl{font-size:10px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1.2px;display:block}
@@ -9670,7 +9696,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         button.slab{font:inherit;font-size:12px;cursor:pointer;color:inherit;border:1px solid transparent}.hint.fi{max-width:340px;line-height:1.45}.slab.fun{border-color:var(--fp-acc,#69C350)}.slab.fun ha-icon{--mdc-icon-size:15px;opacity:.8}.slab.fun.on{background:var(--fp-bg3)}@media (max-width:700px){.sug,.wxn span,.slab{display:none}.slab.fun{display:inline-flex}}
       </style><div class="bar${sc.key ? ' sc' : ''}" data-fp-head><span class="t">${this._cfg.menu ? '<button class="menu" data-menu><ha-icon icon="mdi:menu"></ha-icon></button>' : ''}<span class="lft"><span class="clk">${showTitle ? `<i class="ttl">${escN(title)}</i>` : ''}<span class="tl"><b>${p2(n.getHours())}:${p2(n.getMinutes())}</b><span class="dt">${T.wd[n.getDay()]}, ${n.getDate()}. ${T.mon[n.getMonth()]}</span>${this._seasonLabel(s, lang)}</span></span>
         <div class="mid">${btns.filter((k) => k !== 'einstellungen').map((k) => `<button class="${(this._inline ? this._inline === k : this._paths[k] === cur) ? 'on' : ''}${this._editing() && this._views && !this._views.has(this._paths[k]) ? ' miss' : ''}" data-go="${escN(this._paths[k])}" aria-label="${escN(NAV[lang][k])}" title="${escN(this._views && !this._views.has(this._paths[k]) ? T.miss.replace('{p}', this._paths[k]) : NAV[lang][k])}"><ha-icon icon="${NAV_ICON[k]}"></ha-icon><span class="l">${escN(NAV[lang][k])}</span></button>`).join('')}</div></span></span>
-        ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>`;
+        ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>${s && mods.week !== false ? this._neuHtml(lang) : ''}`;
       const bar = this.shadowRoot.querySelector('.bar');
       if (sc.key && bar) {
         if (keepScn) bar.prepend(keepScn);
@@ -9715,6 +9741,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const wx = this._wxNow; if (!wx) return '';
       const sg = window.FPSEASON && window.FPSEASON.suggest(s, this._hass, wx, this._fc, new Date());
       return `<span class="wxc${sg ? '' : ' one'}"><span class="wxn" title="${escN(wx.text)}"><i>${wx.icon}</i>${wx.temp != null ? `<b>${wx.temp}°</b>` : ''}<span>${escN(wx.text)}</span></span>${sg ? `<button type="button" class="sug" title="${escN(sg.text)}" aria-label="${escN(sg.title)}"><i>${sg.icon}</i><span><b>${escN(sg.title)}</b><span>${escN(sg.text)}</span></span></button>` : ''}</span>`;
+    }
+    // "+ Neu": one button on every page, bottom right; asks first "what?" (Ämtli, To-do, Extra)
+    _neuHtml(lang) {
+      const L = lang === 'en' ? 'en' : 'de'; const open = this._open === 'neu';
+      return `${open ? `<div class="nch" role="dialog" aria-label="${L === 'en' ? 'What do you want to add?' : 'Was willst du erfassen?'}"><div class="nh">${L === 'en' ? 'What do you want to add?' : 'Was willst du erfassen?'}</div>
+        ${KINDS.map((k) => `<button type="button" data-nkind="${k.k}" style="--kc:${k.c}"><span class="ki"><ha-icon icon="${k.icon}"></ha-icon></span><span><b>${k[L][0]}</b><small>${k[L][1]}</small></span></button>`).join('')}</div>` : ''}
+        <button type="button" class="neu" data-neu aria-expanded="${open}" aria-label="${L === 'en' ? 'Add new' : 'Neu erfassen'}"><ha-icon icon="${open ? 'mdi:close' : 'mdi:plus'}"></ha-icon>${L === 'en' ? 'New' : 'Neu'}</button>`;
     }
     _right(s, lang, review, pending, setBtn = '') {
       if (!s) return '<span></span>';

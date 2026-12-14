@@ -443,7 +443,7 @@
       const on = t.closest('[data-son]');
       if (on && this._sonder) { const d = this._sonder.defs.find((x) => x.id === on.dataset.son); if (d) { d.on = on.checked; const { id, ...data } = d; await this._call('family_planer/sonder/save', { sonder_id: id, data }); } return true; }
       const ed = t.closest('[data-sedit]'); if (ed && this._sonder) { const d = this._sonder.defs.find((x) => x.id === ed.dataset.sedit); this._sEdit = this._sEdit && this._sEdit.id === d.id ? null : clone(d); this._render(); return true; }
-      if (t.closest('[data-snew]')) { this._sEdit = { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; this._render(); return true; }
+      if (t.closest('[data-snew]')) { this._sEdit = this._sNew(); this._render(); return true; }
       if (t.closest('[data-scancel]')) { this._sEdit = null; this._render(); return true; }
       const wd = t.closest('[data-swd]'); if (wd && this._sEdit) { const a = this._sEdit.anchor; const n = Number(wd.dataset.swd); a.days = (a.days || []).includes(n) ? a.days.filter((x) => x !== n) : [...(a.days || []), n]; this._render(); return true; }
       const sw = t.closest('[data-saw]'); if (sw && this._sEdit) { const c = this._sEdit.away || []; const k = sw.dataset.saw; this._sEdit.away = c.includes(k) ? c.filter((x) => x !== k) : [...c, k]; this._render(); return true; }
@@ -560,7 +560,10 @@
           </div>` : ''}</div>`; }).join('')}
         <button class="addb" data-padd>${esc(T.newPerson)}</button>`;
     }
+    _sNew() { return { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; }
     _render() {
+      // "+ New" → Extra: open the Extras tab with an empty form (set by the navigation before it switches pages)
+      if (window.__fpSettingsOpen === 'sonder-new') { window.__fpSettingsOpen = null; this._tab = 'sonder'; this._sEdit = this._sNew(); }
       if (!this.shadowRoot || !this._cfg) return;
       const T = this.T; const lang = this._lang;
       const style = `<style>
