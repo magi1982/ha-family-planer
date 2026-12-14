@@ -24,3 +24,21 @@ def test_fixed_choice_wins():
 def test_invalid_values_fall_back():
     assert V.language("xx", "de") == "de"
     assert V.language("<script>", None) == "en"
+
+
+def test_three_words_only_in_the_ui():
+    """Shared design 14.12.2026: only Ämtli, To-do and Extra; the old words are gone from the UI texts."""
+    import re
+    root = pathlib.Path(__file__).parents[1]
+    files = [*sorted((root / "frontend_src").glob("*.js")), root / "frontend_src/i18n_en.py",
+             *sorted((root / "custom_components/family_planer/translations").glob("*.json")),
+             root / "custom_components/family_planer/strings.json"]
+    old = re.compile(r"sonder-?ämtli|besondere[sn]? ämtli|freiwillig|special chore|volunteer chore", re.I)
+    found = []
+    for f in files:
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith(("//", "#")):
+                continue  # code comments may keep the old names
+            if old.search(line):
+                found.append(f"{f.name}:{n}")
+    assert not found, found

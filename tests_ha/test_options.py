@@ -42,12 +42,13 @@ async def test_menu_has_no_lists_or_modules(hass: HomeAssistant, loaded: MockCon
 async def test_design(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     result = await _open(hass, loaded, "design")
     assert result["step_id"] == "design"
-    result = await _send(hass, result, {"language": "de", "theme": "space", "style": "glass", "panel": True,
+    result = await _send(hass, result, {"language": "de", "theme": "dark", "accent": "aurora", "motion": "calm", "panel": True,
                                         "panel_title": "Planer", "idle_seconds": 60,
                                         "fullscreen_dblclick": True, "fullscreen_auto": False})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert loaded.runtime_data.settings["theme"] == "space"
+    settings = loaded.runtime_data.settings
+    assert (settings["theme"], settings["accent"], settings["motion"]) == ("dark", "aurora", "calm")
 
 
 async def test_vacation(hass: HomeAssistant, loaded: MockConfigEntry) -> None:

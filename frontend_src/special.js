@@ -10,8 +10,8 @@
   const pad = (n) => String(n).padStart(2, '0');
   const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const TXT = {
-    de: { title: 'Besondere Ämtli', sub: 'Nach Datum statt Wochentag – z. B. jedes halbe Jahr Luftfilter reinigen, Pneuwechsel im April und Oktober, einmalig Keller räumen.',
-      add: '+ Besonderes Ämtli', none: 'Noch keine besonderen Ämtli.', name: 'Was ist zu tun?', ph: 'z. B. Luftfilter reinigen',
+    de: { title: 'Ämtli mit Datum', sub: 'Nach Datum statt Wochentag – z. B. jedes halbe Jahr Luftfilter reinigen, Pneuwechsel im April und Oktober, einmalig Keller räumen.',
+      add: '+ Ämtli mit Datum', none: 'Noch keine Ämtli mit Datum.', name: 'Was ist zu tun?', ph: 'z. B. Luftfilter reinigen',
       types: { interval: 'Intervall', monthly: 'Monatlich', yearly: 'Jährlich', once: 'Einmalig' },
       every: 'alle', units: { days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' }, from: 'ab',
       mdays: 'Monate', onday: 'am Tag', last: 'letzter', onweekday: 'am', nths: { 1: '1.', 2: '2.', 3: '3.', 4: '4.', '-1': 'letzten' },
@@ -20,9 +20,9 @@
       save: 'Speichern', cancel: 'Abbrechen', del: 'Löschen?', next: 'Nächstes Mal', err: 'Bitte Titel, mindestens eine Person und ein Datum/Intervall angeben.',
       sum: { interval: (s, u) => `alle ${s.every} ${u} ab ${s.start.split('-').reverse().join('.')}`, monthly_day: (s) => `${s.every > 1 ? `alle ${s.every} Monate` : 'monatlich'} am ${s.day === -1 ? 'letzten Tag' : s.day + '.'}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `alle ${s.every} Monate` : 'monatlich'} am ${n} ${w}`, yearly: (d) => `jährlich am ${d}`, once: (d) => `einmalig am ${d}` },
-      rot: 'abwechselnd', win: (n) => `${n} Tage Zeit` },
-    en: { title: 'Special chores', sub: 'By date instead of weekday – e.g. clean the air filter every six months, change tyres in April and October, clear the cellar once.',
-      add: '+ Special chore', none: 'No special chores yet.', name: 'What needs doing?', ph: 'e.g. clean the air filter',
+      rot: 'abwechselnd', win: (n) => `${n} Tage Zeit`, cfrom: 'Zählt ab', cal: 'Kalender', done: 'Erledigt', cfromH: 'Erledigt: Das nächste Mal kommt eine Periode nach dem Tag, an dem es erledigt wurde. Bleibt es liegen, kommt es am nächsten Tag wieder.', flex: 'ab Erledigt' },
+    en: { title: 'Chores by date', sub: 'By date instead of weekday – e.g. clean the air filter every six months, change tyres in April and October, clear the cellar once.',
+      add: '+ Chore by date', none: 'No chores by date yet.', name: 'What needs doing?', ph: 'e.g. clean the air filter',
       types: { interval: 'Interval', monthly: 'Monthly', yearly: 'Yearly', once: 'Once' },
       every: 'every', units: { days: 'days', weeks: 'weeks', months: 'months', years: 'years' }, from: 'from',
       mdays: 'months', onday: 'on day', last: 'last', onweekday: 'on the', nths: { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', '-1': 'last' },
@@ -31,7 +31,7 @@
       save: 'Save', cancel: 'Cancel', del: 'Delete?', next: 'Next', err: 'Please enter a title, at least one person and a date/interval.',
       sum: { interval: (s, u) => `every ${s.every} ${u} from ${s.start}`, monthly_day: (s) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on day ${s.day === -1 ? 'last' : s.day}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on the ${n} ${w}`, yearly: (d) => `yearly on ${d}`, once: (d) => `once on ${d}` },
-      rot: 'taking turns', win: (n) => `${n} days to do it` },
+      rot: 'taking turns', win: (n) => `${n} days to do it` , cfrom: 'Counts from', cal: 'Calendar', done: 'Done', cfromH: 'Done: the next time comes one period after the day it was done. If it is left undone, it comes back the next day.', flex: 'from done' },
   };
 
   class FpSpecialInner extends HTMLElement {
@@ -56,24 +56,25 @@
     _fmtMd(md) { const [m, d] = md.split('-'); return this._cfg.lang === 'en' ? `${d}/${m}` : `${d}.${m}.`; }
     _summary(c) {
       const T = this.T; const s = c.schedule;
-      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]);
+      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]) + (s.from === 'done' ? ` · ${T.flex}` : '');
       if (s.type === 'monthly') return s.mode === 'weekday' ? T.sum.monthly_wd(s, T.nths[String(s.nth)], T.wdl[s.weekday - 1]) : T.sum.monthly_day(s);
       if (s.type === 'yearly') return T.sum.yearly(s.dates.map((d) => this._fmtMd(d)).join(', '));
       return T.sum.once(s.dates.map((d) => this._fmtDate(d)).join(', '));
     }
     openAdd() { this._ed = this._new(); this._render(); setTimeout(() => this.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); }
     _new() { const s = this._snap(); return { id: null, title: '', points: null, persons: s && s.persons[0] ? [s.persons[0].id] : [], rotate: false, window: 7,
-      schedule: { type: 'interval', every: 6, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [] } }; }
+      schedule: { type: 'interval', every: 6, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], from: 'calendar' } }; }
     _click(e) {
       const t = e.target; const s = this._snap(); if (!s) return;
       if (t.closest('[data-add]')) { this._ed = this._new(); this._render(); return; }
       const ed = t.closest('[data-edit]');
       if (ed) { const c = s.chores.find((x) => x.id === ed.dataset.edit); this._ed = { id: c.id, title: c.title, points: c.points ?? null, persons: [...(c.persons || [])], rotate: !!c.rotate, window: c.window || 1,
-        schedule: { every: 1, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], ...c.schedule } }; this._render(); return; }
+        schedule: { every: 1, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], from: 'calendar', ...c.schedule } }; this._render(); return; }
       const dl = t.closest('[data-del]');
       if (dl) { const id = dl.dataset.del; if (this._confirm !== id) { this._confirm = id; this._render(); return; }
         this._confirm = null; this._store.pws('family_planer/chore/delete', { chore_id: id }).catch((er) => { if (er !== (window.FPPIN && window.FPPIN.CANCEL)) this._flash(er); }); return; }
       if (!this._ed) return;
+      const cf = t.closest('[data-cfrom]'); if (cf) { this._ed.schedule.from = cf.dataset.cfrom; this._render(); return; }
       const ty = t.closest('[data-type]'); if (ty) { this._ed.schedule.type = ty.dataset.type; this._render(); return; }
       const pp = t.closest('[data-person]'); if (pp) { const id = pp.dataset.person; const l = this._ed.persons; this._ed.persons = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; this._render(); return; }
       if (t.closest('[data-rotate]')) { this._ed.rotate = !this._ed.rotate; this._render(); return; }
@@ -108,7 +109,7 @@
     async _save() {
       const e = this._ed; const sc = e.schedule;
       const sched = { type: sc.type };
-      if (sc.type === 'interval') Object.assign(sched, { every: sc.every || 1, unit: sc.unit, start: sc.start });
+      if (sc.type === 'interval') Object.assign(sched, { every: sc.every || 1, unit: sc.unit, start: sc.start, from: sc.from === 'done' ? 'done' : 'calendar' });
       if (sc.type === 'monthly') Object.assign(sched, { every: sc.every || 1, start: sc.start, mode: sc.mode, ...(sc.mode === 'weekday' ? { nth: sc.nth, weekday: sc.weekday } : { day: sc.day }) });
       if (sc.type === 'yearly' || sc.type === 'once') sched.dates = sc.dates;
       if (!e.title.trim() || !e.persons.length || ((sc.type === 'yearly' || sc.type === 'once') && !sc.dates.length)) { this._flash(this.T.err); return; }
@@ -121,7 +122,9 @@
       const T = this.T; const e = this._ed; const sc = e.schedule;
       const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`;
       let rule = '';
-      if (sc.type === 'interval') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="365" data-k="every" value="${sc.every || 1}"> <select class="in" data-k="unit">${Object.entries(T.units).map(([v, l]) => opt(v, l, sc.unit)).join('')}</select> ${esc(T.from)} <input class="in d" type="date" data-k="start" value="${esc(sc.start)}">`;
+      if (sc.type === 'interval') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="365" data-k="every" value="${sc.every || 1}"> <select class="in" data-k="unit">${Object.entries(T.units).map(([v, l]) => opt(v, l, sc.unit)).join('')}</select> ${esc(T.from)} <input class="in d" type="date" data-k="start" value="${esc(sc.start)}">
+        <span class="cfr"><span class="lb">${esc(T.cfrom)}</span><span class="seg" role="group" aria-label="${esc(T.cfrom)}">${[['calendar', T.cal], ['done', T.done]].map(([v, l]) => `<button class="${(sc.from || 'calendar') === v ? 'on' : ''}" data-cfrom="${v}" aria-pressed="${(sc.from || 'calendar') === v}">${esc(l)}</button>`).join('')}</span></span>
+        ${sc.from === 'done' ? `<div class="hint2">${esc(T.cfromH)}</div>` : ''}`;
       if (sc.type === 'monthly') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="24" data-k="every" value="${sc.every || 1}"> ${esc(T.mdays)} ${esc(T.from)} <input class="in d" type="month" data-k="mstart" value="${esc((sc.start || todayIso()).slice(0, 7))}">
         <select class="in" data-k="mode">${opt('day', T.onday, sc.mode)}${opt('weekday', T.onweekday, sc.mode)}</select>
         ${sc.mode === 'weekday' ? `<select class="in" data-k="nth">${['1', '2', '3', '4', '-1'].map((n) => opt(n, T.nths[n], sc.nth)).join('')}</select><select class="in" data-k="weekday">${T.wdl.map((w, i) => opt(i + 1, w, sc.weekday)).join('')}</select>`
@@ -163,6 +166,7 @@
         .ed{border:1px solid rgba(105,195,80,.5);border-radius:12px;padding:14px;margin-bottom:10px;background:#232323;display:flex;flex-direction:column;gap:12px}
         .in{background:#2e2e2e;border:1px solid #3a3a3a;color:#eee;border-radius:9px;height:40px;padding:0 10px;font:inherit;font-size:14px;outline:none;box-sizing:border-box;color-scheme:dark}
         .in:focus{border-color:rgba(105,195,80,.7)}.in.t{width:100%;font-size:16px;height:44px}.in.n{width:76px;text-align:center}.in.d{width:auto}
+        .cfr{display:inline-flex;align-items:center;gap:8px;margin-left:10px}.hint2{flex-basis:100%;font-size:12px;color:#999;margin-top:6px}
         .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button,.pc{height:36px;border-radius:18px;border:1px solid #3a3a3a;background:#2b2b2b;color:#ccc;font:inherit;font-size:13px;padding:0 14px;cursor:pointer}
         .seg button.on{background:rgba(105,195,80,.16);border-color:rgba(105,195,80,.6);color:${G};font-weight:600}
         .pc{border-left:4px solid var(--c,#666)}.pc.on{background:#333;color:#fff;border-color:var(--c,${G})}.pc.tg{border-left:1px solid #3a3a3a}.pc.tg.on{color:${G};border-color:${G}}

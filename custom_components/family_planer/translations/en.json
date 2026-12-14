@@ -127,17 +127,19 @@
           "language": "Family Planer language",
           "fullscreen_dblclick": "Fullscreen on double tap",
           "fullscreen_auto": "Fullscreen automatically when opened",
-          "style": "Style"
+          "accent": "Accent",
+          "motion": "Motion"
         },
         "data_description": {
           "panel": "Opens the complete planner without creating a dashboard – no YAML needed.",
-          "theme": "Colours and shapes of all views. \"Home Assistant\" follows your current HA theme.",
+          "theme": "Colours of all views. \"Standard\" follows your Home Assistant theme.",
           "panel_title": "Empty = name of the integration.",
           "idle_seconds": "When another day or a person is tapped on the tablet, the view returns to today after this time without touch.",
           "language": "Automatic: as set in your profile or Home Assistant. German or English: fixed for the planner, tablet views, announcements, notifications and level names – independent of the Home Assistant language. These settings pages keep following your profile language.",
           "fullscreen_dblclick": "Double-tapping an empty spot of the planner hides the Home Assistant header and sidebar (or real fullscreen where the browser allows it). Double-tap again to leave. Chores, buttons and input fields do not trigger it.",
           "fullscreen_auto": "Ideal for a wall tablet: the planner starts without header and sidebar.",
-          "style": "Standard: solid surfaces. Transparent: see-through cards. Glass: see-through with a frosted blur and a fine light edge."
+          "accent": "Colour of the thin line under the top bar, of charts and of celebrations. Buttons always stay in the Home Assistant colour.",
+          "motion": "Full: all animations. Calm: short transitions, no confetti. Off: nothing moves."
         }
       },
       "rewards": {
@@ -211,7 +213,7 @@
           "day_bonus": "Credited at the day change.",
           "streak_bonus": "After 7, 14, 21 … days in a row with everything done.",
           "mode": "Fair: whoever finishes all of their chores of the day gets the same coins – whether 2 or 6 chores. Per chore: each chore earns its coins, so more chores means more coins.",
-          "day_points": "Split across the day's chores; each done chore immediately earns its share. The value in the chore plan acts as a weight (e.g. 20 counts twice as much as 10). ⭐ Special chores (own rule) always keep their own points on top.",
+          "day_points": "Split across the day's chores; each done chore immediately earns its share. The value in the chore plan acts as a weight (e.g. 20 counts twice as much as 10). ⭐ Chores by date (own rule) always keep their own points on top.",
           "remove_pin": "Resets the PIN to the start PIN 123456. It must then be changed in the planner right away.",
           "reward_value": "Money equivalent of a large reward (what a person earns in a month with every chore done, incl. bonuses). Small = ¼, medium = ½, mega = 2×, giant = 5×. Only shown as a guide, e.g. 20.",
           "currency": "Shown after the amounts, e.g. CHF or €."
@@ -235,7 +237,7 @@
           "queue_start": "Messages not before",
           "queue_end": "Messages not after",
           "queue_rewards": "Announce approved rewards",
-          "queue_special": "Announce special chores (e.g. tyre change)",
+          "queue_special": "Announce chores by date (e.g. tyre change)",
           "max_items": "Chores per person in the announcement",
           "reward_hours": "Reward message valid for"
         },
@@ -334,9 +336,7 @@
       "options": {
         "ha": "Standard (follows your Home Assistant theme)",
         "light": "Light",
-        "dark": "Dark",
-        "rainbow": "Rainbow",
-        "space": "Space"
+        "dark": "Dark"
       }
     },
     "vacation_scope": {
@@ -358,19 +358,26 @@
         "en": "English"
       }
     },
-    "style": {
-      "options": {
-        "standard": "Standard",
-        "transparent": "Transparent",
-        "glass": "Glass (frosted, like Apple)"
-      }
-    },
     "todo_size": {
       "options": {
         "none": "No coins",
         "s": "Small",
         "m": "Medium",
         "l": "Large"
+      }
+    },
+    "accent": {
+      "options": {
+        "normal": "Normal (Home Assistant blue)",
+        "neon": "Neon (violet, magenta, orange, turquoise)",
+        "aurora": "Aurora (turquoise, green, blue, violet)"
+      }
+    },
+    "motion": {
+      "options": {
+        "full": "Full",
+        "calm": "Calm",
+        "off": "Off"
       }
     }
   },
@@ -385,7 +392,7 @@
         "name": "Chores"
       },
       "admin_sonder": {
-        "name": "Manage special chores"
+        "name": "Manage extras"
       },
       "admin_plan": {
         "name": "Manage chore plan"

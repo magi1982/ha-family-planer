@@ -65,8 +65,12 @@ class Due:
         return f"{self.chore_id}|{self.person_id}"
 
 
-def due_on(chores: dict[str, Any], persons: dict[str, Any], d: date, away: dict[str, Any] | None = None) -> list[Due]:
-    """All chore assignments that start on date d (persons on holiday are skipped)."""
+def due_on(chores: dict[str, Any], persons: dict[str, Any], d: date, away: dict[str, Any] | None = None,
+           items: dict[str, Any] | None = None) -> list[Due]:
+    """All chore assignments that start on date d (persons on holiday are skipped).
+
+    items: the open items (live rollover); flexible chores ("count from done") need them.
+    """
     wd = str(d.isoweekday())
     iso = d.isoformat()
     away = away or {}
@@ -74,7 +78,12 @@ def due_on(chores: dict[str, Any], persons: dict[str, Any], d: date, away: dict[
     for cid, chore in chores.items():
         if chore.get("schedule"):
             window = max(1, min(60, int(chore.get("window", 1) or 1)))
-            for pid in _schedule.assignees(chore, persons, d, away):
+            occ = None
+            if _schedule.is_flexible(chore["schedule"]):
+                occ = _schedule.flex_occurrence(cid, chore, d, items)
+                if occ is None:
+                    continue
+            for pid in _schedule.assignees(chore, persons, d, away, occ=occ):
                 out.append(Due(cid, pid, chore.get("title", ""), window))
             continue
         for pid, days in (chore.get("assign") or {}).items():
@@ -99,6 +108,30 @@ def planned_titles(chores: dict[str, Any], person_id: str, d: date) -> list[dict
             res.append({"chore_id": cid, "title": chore.get("title", ""), "window": r["window"],
                         "due": (d + timedelta(days=r["window"] - 1)).isoformat()})
     return sorted(res, key=lambda x: x["title"].lower())
+
+
+def _flex_archived(chore: dict[str, Any] | None, it: dict[str, Any], today: date) -> None:
+    """Flexible chore ("count from done"): move the next date after an item was archived.
+
+    Done -> one period after the day it was done. Missed -> comes back today (until somebody does it).
+    The turn (for "rotate") moves on once per round, even if several persons had the round.
+    """
+    if not chore or not _schedule.is_flexible(chore.get("schedule")):
+        return
+    cyc = _schedule.cycle(chore)
+    if it.get("done"):
+        done_day = str(it.get("done_at") or it.get("due") or it.get("start"))[:10]
+        try:
+            cand = _schedule.step(chore["schedule"], date.fromisoformat(done_day))
+        except ValueError:
+            cand = today
+    else:
+        cand = today
+    if cyc.get("counted") != it.get("start"):  # first item of this round
+        cyc.update(next=cand.isoformat(), turn=cyc["turn"] + 1, counted=it.get("start"))
+    else:  # several persons in one round: the latest date wins
+        cyc["next"] = max(cyc["next"], cand.isoformat())
+    chore["cycle"] = cyc
 
 
 def rollover(data: dict[str, Any], today: date, away: dict[str, Any] | None = None) -> bool:
@@ -147,13 +180,14 @@ def rollover(data: dict[str, Any], today: date, away: dict[str, Any] | None = No
                 rec.setdefault("due_times", []).append(at)
         else:
             rec["missed"].append(it.get("title", ""))
+        _flex_archived(chores.get(it.get("chore_id", "")), it, today)
         changed = True
 
     # 2./3. reconcile today's items with the plan
     for iid in [i for i, it in items.items() if t_iso in away.get(it.get("person_id"), ()) and not it.get("done")]:
         items.pop(iid)
         changed = True
-    due = {d.key: d for d in due_on(chores, persons, today, away)}
+    due = {d.key: d for d in due_on(chores, persons, today, away, items)}
     existing = {f'{it["chore_id"]}|{it["person_id"]}': iid for iid, it in items.items() if it.get("start") == t_iso}
     for key, iid in existing.items():
         if key not in due and not items[iid].get("done"):
@@ -286,8 +320,11 @@ def awards(stats: dict[str, dict[str, Any]], fair: bool = False) -> dict[str, li
     return res
 
 
-def validate_chore(chore: dict[str, Any], persons: dict[str, Any]) -> dict[str, Any]:
-    """Sanitize a chore coming from the UI / services."""
+def validate_chore(chore: dict[str, Any], persons: dict[str, Any], old: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Sanitize a chore coming from the UI / services.
+
+    old: the stored chore; a flexible chore keeps its state (cycle) when it is saved again.
+    """
     title = str(chore.get("title", "")).strip()
     if not title:
         raise ValueError("title must not be empty")
@@ -306,4 +343,7 @@ def validate_chore(chore: dict[str, Any], persons: dict[str, Any]) -> dict[str, 
         out.update(assign={}, schedule=sched, rotate=bool(chore.get("rotate")),
                    persons=[p for p in dict.fromkeys(chore.get("persons") or []) if p in persons],
                    window=max(1, min(60, int(chore.get("window", 1) or 1))))
+        if _schedule.is_flexible(sched) and old and isinstance(old.get("cycle"), dict) \
+                and (old.get("schedule") or {}).get("start") == sched["start"]:
+            out["cycle"] = _schedule.cycle({**old, "schedule": sched})
     return out

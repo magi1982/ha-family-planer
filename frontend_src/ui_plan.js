@@ -271,7 +271,7 @@ customElements.whenDefined('lox-wochenplaner-card').then(() => {
       <div class="card">
         <div class="head"><div class="badge"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></div>
           <div><div class="title">${esc(this._cfg.titel)}</div><div class="subt">Tag antippen = zuteilen · nochmals antippen = Zeit zum Erledigen (z. B. Mi bis Sa) und Rhythmus (alle 2–4 Wochen). Änderungen gelten ab sofort.</div></div><span class="hsp"></span>
-          <button class="hadd" data-hadd="special"><ha-icon icon="mdi:plus"></ha-icon>Besonderes Ämtli</button><button class="hadd" data-hadd="todo"><ha-icon icon="mdi:plus"></ha-icon>To-do</button></div>
+          <button class="hadd" data-hadd="special"><ha-icon icon="mdi:plus"></ha-icon>Ämtli mit Datum</button><button class="hadd" data-hadd="todo"><ha-icon icon="mdi:plus"></ha-icon>To-do</button></div>
         <div class="sec">Wochenübersicht</div>
         ${overview}
         <div class="sec">Ämtli</div>

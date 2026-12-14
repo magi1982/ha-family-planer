@@ -6,6 +6,11 @@ schedule = {"type": "interval", "start": "2026-03-15", "every": 6, "unit": "mont
            {"type": "yearly", "dates": ["04-15", "10-15"]}                                       # tyre change spring/autumn
            {"type": "once", "dates": ["2026-11-20"]}                                             # one-off
 A chore with a schedule also has: "persons": [pid], "rotate": bool, "window": days (1..60).
+
+Count from (only "interval"): "from": "calendar" (default, fixed dates from start) or "done" (flexible:
+the next time is one period after the day it was done). A flexible chore keeps its state in
+chore["cycle"] = {"next": "YYYY-MM-DD", "turn": int, "counted": "YYYY-MM-DD"} (see engine.rollover).
+A missed flexible chore comes back the next day until somebody does it.
 """
 from __future__ import annotations
 
@@ -51,9 +56,12 @@ def validate(sched: dict[str, Any] | None, today: date) -> dict[str, Any] | None
         return None
     t = sched["type"]
     if t == "interval":
-        return {"type": t, "start": _date(sched.get("start"), today).isoformat(),
-                "every": _int(sched.get("every"), 1, 365, 1),
-                "unit": sched.get("unit") if sched.get("unit") in UNITS else "months"}
+        out_i: dict[str, Any] = {"type": t, "start": _date(sched.get("start"), today).isoformat(),
+                                 "every": _int(sched.get("every"), 1, 365, 1),
+                                 "unit": sched.get("unit") if sched.get("unit") in UNITS else "months"}
+        if sched.get("from") == "done":
+            out_i["from"] = "done"
+        return out_i
     if t == "monthly":
         out = {"type": t, "every": _int(sched.get("every"), 1, 24, 1),
                "start": _date(sched.get("start"), today).replace(day=1).isoformat()}
@@ -78,6 +86,49 @@ def _nth_weekday(y: int, m: int, nth: int, weekday: int) -> date | None:
     if nth == -1:
         return days[-1]
     return days[nth - 1] if 0 < nth <= len(days) else None
+
+
+def is_flexible(sched: dict[str, Any] | None) -> bool:
+    """True if the schedule counts from the day the chore was done ("Zählt ab: Erledigt")."""
+    return bool(sched) and sched.get("type") == "interval" and sched.get("from") == "done"  # type: ignore[union-attr]
+
+
+def step(sched: dict[str, Any], d: date) -> date:
+    """d plus one period of an interval schedule."""
+    every, unit = sched["every"], sched["unit"]
+    if unit in ("days", "weeks"):
+        return d + timedelta(days=every * (7 if unit == "weeks" else 1))
+    return add_months(d, every * (12 if unit == "years" else 1))
+
+
+def cycle(chore: dict[str, Any]) -> dict[str, Any]:
+    """State of a flexible chore; starts at the schedule start."""
+    raw = chore.get("cycle")
+    cur: dict[str, Any] = raw if isinstance(raw, dict) else {}
+    start = chore["schedule"]["start"]
+    nxt = _date(cur.get("next"), date.fromisoformat(start)).isoformat() if isinstance(cur.get("next"), str) else start
+    out: dict[str, Any] = {"next": nxt, "turn": _int(cur.get("turn"), 0, 10**6, 0)}
+    if isinstance(cur.get("counted"), str):
+        out["counted"] = cur["counted"][:10]
+    return out
+
+
+def flex_occurrence(chore_id: str, chore: dict[str, Any], d: date, items: dict[str, Any] | None) -> int | None:
+    """Occurrence (= turn) if a flexible chore starts on d.
+
+    With items (live rollover): it starts when its next date is reached and no older item of it is still open.
+    Without items (preview): only exactly on the next date.
+    """
+    cyc = cycle(chore)
+    nxt = date.fromisoformat(cyc["next"])
+    if d < nxt:
+        return None
+    if items is None:
+        return cyc["turn"] if d == nxt else None
+    iso = d.isoformat()
+    if any(it.get("chore_id") == chore_id and str(it.get("start", "")) < iso for it in items.values()):
+        return None
+    return cast(int, cyc["turn"])
 
 
 def occurrence(sched: dict[str, Any], d: date) -> int | None:
@@ -121,12 +172,17 @@ def occurrence(sched: dict[str, Any], d: date) -> int | None:
     return None
 
 
-def assignees(chore: dict[str, Any], persons: dict[str, Any], d: date, away: dict[str, Any] | None = None) -> list[str]:
-    """Persons who get this chore on d (respecting rotation and absences)."""
+def assignees(chore: dict[str, Any], persons: dict[str, Any], d: date, away: dict[str, Any] | None = None,
+              occ: int | None = None) -> list[str]:
+    """Persons who get this chore on d (respecting rotation and absences).
+
+    occ: occurrence computed by the caller (flexible chores); otherwise from the calendar.
+    """
     sched = chore.get("schedule")
     if not sched:
         return []
-    occ = occurrence(sched, d)
+    if occ is None and not is_flexible(sched):
+        occ = occurrence(sched, d)
     if occ is None:
         return []
     away = away or {}
@@ -148,7 +204,20 @@ def assignees(chore: dict[str, Any], persons: dict[str, Any], d: date, away: dic
 
 def upcoming(chore: dict[str, Any], persons: dict[str, Any], today: date, count: int = 3, horizon: int = 800) -> list[dict[str, Any]]:
     """Next occurrences (date + persons) for previews."""
-    out = []
+    out: list[dict[str, Any]] = []
+    sched = chore.get("schedule") or {}
+    if is_flexible(sched):
+        # projection: as if every time is done on its first day
+        cyc = cycle(chore)
+        d, turn = max(date.fromisoformat(cyc["next"]), today), cyc["turn"]
+        for _ in range(count * 4):
+            who = assignees(chore, persons, d, occ=turn)
+            if who:
+                out.append({"date": d.isoformat(), "persons": who})
+                if len(out) >= count:
+                    break
+            d, turn = step(sched, d), turn + 1
+        return out
     for i in range(horizon):
         d = today + timedelta(days=i)
         who = assignees(chore, persons, d)

@@ -31,10 +31,11 @@ from .const import (
     MODULE_WEEK,
     MODULES,
     NAME,
-    STYLES,
-    THEME_MIGRATE,
+    ACCENTS,
+    MOTIONS,
     THEMES,
 )
+from .settings_spec import design as _design
 
 TODO_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="todo"))
 CALENDAR_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="calendar"))
@@ -43,8 +44,10 @@ TIME_SELECTOR = selector.TimeSelector()
 ICON_SELECTOR = selector.IconSelector()
 THEME_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
     options=list(THEMES), mode=selector.SelectSelectorMode.LIST, translation_key="theme"))
-STYLE_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
-    options=list(STYLES), mode=selector.SelectSelectorMode.LIST, translation_key="style"))
+ACCENT_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
+    options=list(ACCENTS), mode=selector.SelectSelectorMode.LIST, translation_key="accent"))
+MOTION_LEVEL_SELECTOR = selector.SelectSelector(selector.SelectSelectorConfig(
+    options=list(MOTIONS), mode=selector.SelectSelectorMode.LIST, translation_key="motion"))
 MOTION_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(
     domain="binary_sensor", device_class=["motion", "occupancy", "presence"], multiple=True))
 NOTIFY_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(domain="notify", multiple=True))
@@ -166,8 +169,8 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
         panel = st.get("panel") or {}
         if user_input is not None:
             await self._planner.async_update_settings({
-                "theme": user_input["theme"] if user_input.get("theme") in THEMES else "ha",
-                "style": user_input["style"] if user_input.get("style") in STYLES else "standard",
+                **_design(user_input.get("theme"), user_input.get("accent"), user_input.get("motion")),
+                "style": "standard",
                 "panel": {"enabled": bool(user_input.get("panel")), "title": validate.text(user_input.get("panel_title"), 40)},
                 "idle_seconds": validate.integer(user_input.get("idle_seconds"), 10, 600, 45),
                 "language": user_input.get("language") if user_input.get("language") in LANGUAGES else "auto",
@@ -175,12 +178,14 @@ class FamilyPlanerOptionsFlow(OptionsFlow):
                 "fullscreen_auto": bool(user_input.get("fullscreen_auto", False)),
             })
             return self._done(reload=True)
+        cur = _design(st.get("theme"), st.get("accent"), st.get("motion"))
         schema = vol.Schema({
             vol.Required("language", default=st.get("language") if st.get("language") in LANGUAGES else "auto"):
                 selector.SelectSelector(selector.SelectSelectorConfig(options=list(LANGUAGES),
                                         mode=selector.SelectSelectorMode.LIST, translation_key="language")),
-            vol.Required("theme", default=THEME_MIGRATE.get(st.get("theme"), st.get("theme")) if THEME_MIGRATE.get(st.get("theme"), st.get("theme")) in THEMES else "ha"): THEME_SELECTOR,
-            vol.Required("style", default=st.get("style") if st.get("style") in STYLES else "standard"): STYLE_SELECTOR,
+            vol.Required("theme", default=cur["theme"]): THEME_SELECTOR,
+            vol.Required("accent", default=cur["accent"]): ACCENT_SELECTOR,
+            vol.Required("motion", default=cur["motion"]): MOTION_LEVEL_SELECTOR,
             vol.Required("panel", default=bool(panel.get("enabled", True))): bool,
             vol.Optional("panel_title", description={"suggested_value": panel.get("title") or self.config_entry.title}): str,
             vol.Required("idle_seconds", default=validate.integer(st.get("idle_seconds"), 10, 600, 45)): num(10, 600, "s"),

@@ -56,7 +56,7 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 - [Overview](#overview)
 - [Week plan module](#week-plan-module)
   - [Chores by weekday](#chores-by-weekday)
-  - [Special chores by date](#special-chores-by-date)
+  - [Chores by date](#chores-by-date)
   - [Day change at a time you choose](#day-change-at-a-time-you-choose)
   - [Events at the right person](#events-at-the-right-person)
   - [School & timetable](#school--timetable)
@@ -71,7 +71,7 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 - [Shopping lists → Family Lists](#shopping-lists--family-lists)
 - [Designs](#designs)
 - [Seasons & weather](#seasons--weather)
-- [Special chores for volunteers](#special-chores-for-volunteers)
+- [Extras (bonus jobs)](#extras-bonus-jobs)
 - [Pets (Tierchen)](#pets-tierchen)
 - [Navigation](#navigation)
 - [Settings in the planner](#settings-in-the-planner)
@@ -98,13 +98,25 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 | **Usage** | Own sidebar entry with navigation *Planner · Chore plan · Rewards · Statistics · Pets · Settings*; optionally as cards in your own dashboards; fullscreen on double tap |
 | **Setup** | Directly in the planner (*Settings*, protected by the parent PIN) or via *Settings → Devices & services* – no YAML |
 | **Languages** | English and German – automatically like Home Assistant, or fixed to German or English for the planner (e.g. Home Assistant in English, planner in German) |
-| **Designs** | Standard (Home Assistant), Light, Dark, Rainbow, Space – each as Standard, Transparent or Glass |
+| **Designs** | Standard (Home Assistant), Light, Dark – with an accent (Normal, Neon, Aurora) and a motion setting (Full, Calm, Off) |
 | **Dependencies** | None. Calendars, to-do lists and speakers are optional – any matching entity works |
 | **Requirement** | Home Assistant 2026.3 or newer |
 
 ---
 
 ## Week plan module
+
+### Three kinds: Ämtli, To-do, Extra
+
+The planner knows exactly three kinds of tasks. Each has its own icon and word, everywhere:
+
+| Kind | What it is | Icon |
+|---|---|---|
+| **Ämtli** (chore) | must be done, comes back (by weekday or by date) | ↻ |
+| **To-do** | must be done once, no date, stays until done | ☑ |
+| **Extra** | bonus coins only, never counts against anyone | ★ |
+
+**+ New** at the bottom right of every planner page asks first *what?* and then opens the matching form.
 
 ### Chores by weekday
 
@@ -117,9 +129,9 @@ weather and time of day, through the seasons, Swiss customs and special days. Ev
 - **Week overview**: how many chores each person has per weekday – keeps things fair.
 - Changes apply **immediately**; the past stays as it was.
 
-### Special chores by date
+### Chores by date
 
-![Special chores](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/special-chores.png)
+![Chores by date](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/special-chores.png)
 
 For everything that isn't weekly:
 
@@ -130,6 +142,7 @@ For everything that isn't weekly:
 | **Yearly** | 15 April and 15 October – change tyres |
 | **Once** | 21 November 2026 – tidy up the cellar |
 
+- **Counts from: Calendar or Done** (interval only). *Calendar* keeps fixed dates. *Done* counts from the day it was done: clean the filter every 2 weeks, done 3 days late → the next time is 2 weeks after that day. If it is left undone, it comes back the next day.
 - Several persons, optionally **taking turns** – if someone is on holiday, the next person takes over.
 - Up to **60 days** to complete, own points.
 - The list shows the **next three dates** with the responsible person.
@@ -182,7 +195,7 @@ Per child (or person, e.g. university/work):
 
 ![Rewards](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/rewards.png)
 
-- **Reliability** in percent (30 days), coloured band per person. It only counts **assigned chores** – special chores and to-dos never lower it.
+- **Reliability** in percent (30 days), coloured band per person. It only counts **assigned chores** – extras and to-dos never lower it.
 - **Points as a coin** (setting, on by default): points show a small coin – silver ring, gold core, one notch per family member and a letter of your choice (or a little star). Every few seconds a tiny star flashes on it like sun on metal; when a chore is ticked off the coin flies to the person's picture. Off = just the number.
 - **Fair points** (default): whoever finishes **all** of their chores of the day gets the same number of points (default 30) – whether they have 2 or 6 chores. Every finished chore immediately earns its share; 3 of 6 done = 50 % = 15 points. The points in the chore plan act as weights (a heavy chore with 20 counts twice as much as one with 10). Alternatively *per chore* mode: more chores, more points.
 - **Bonuses**: additionally a **day bonus** for a fully completed day and a **streak bonus** for every 7-day streak. If a chore is reopened, its points are booked back.
@@ -203,8 +216,8 @@ Per child (or person, e.g. university/work):
   | 🛡️ Weekend hero | Saturday and Sunday everything done | small |
   | 📈 Climber | at least 15 points better than the week before | medium |
   | ⏰ On-time pro | at least 80 % of the week's chores done in time – before their last day or on it by 20:00 (adjustable), so evening chores count too | small |
-  | 🙋 Volunteer champion | took on and did the most volunteer chores of the week | medium |
-  | 🛟 Rescuer | took on the volunteer chore that had been waiting longest (at least a day) | small |
+  | 🙋 Extra champion | took on and did the most extras of the week | medium |
+  | 🛟 Rescuer | took on the extra that had been waiting longest (at least a day) | small |
   | 💎 Diamond streak | 30 days in a row everything done | giant |
   | 🏅 Milestones | 25, 100 and 250 days with every own chore done – fair however many chores somebody has | medium |
   | 👪 Family teamwork | the whole family finished everything on one day | small |
@@ -220,9 +233,9 @@ Per child (or person, e.g. university/work):
 
 A fourth button, **Statistics**, shows what the family has done – simple enough for children.
 
-- **Family first:** chores done, volunteer chores, to-dos, days on which *everybody did everything* (with record), **trophies & awards** of the period and all time per person, **"Who did what?"** (chores / volunteer chores / to-dos per person) and **"Which chores – who how often?"** as a table (bigger circle = more often). Below, one card per person with reliability as **10 dots** (*Lea does 9 of 10 chores*), the last 7 days as coloured dots and the current streak.
+- **Family first:** chores done, extras, to-dos, days on which *everybody did everything* (with record), **trophies & awards** of the period and all time per person, **"Who did what?"** (chores / extras / to-dos per person) and **"Which chores – who how often?"** as a table (bigger circle = more often). Below, one card per person with reliability as **10 dots** (*Lea does 9 of 10 chores*), the last 7 days as coloured dots and the current streak.
 - **Buttons at the top** for *Family* and every person; a tap on a card opens the own page.
-- **Own page:** the 10 dots with a short praise and the trend, tiles (chores, volunteered, to-dos, done in time, days in a row with record, points), the **last 7 days as building blocks** (1 block = 1 chore – the blocks get smaller on busy days, the number below), **12 weeks as dots** (green = all done, yellow-green = 1 forgotten, orange = 2, red = 3 or more, grey = no chores), **What I did** (per type and chore), **Where my points come from** (a points jar with a layer per source: chores, volunteer chores, to-dos, day bonus, streak bonus, awards, level bonus, extra from the parents – plus *redeemed for rewards* and the latest points), **My awards**, **Still practising** (the chores forgotten most often, kindly worded) and **When I help** (morning / afternoon / evening).
+- **Own page:** the 10 dots with a short praise and the trend, tiles (chores, extras done, to-dos, done in time, days in a row with record, points), the **last 7 days as building blocks** (1 block = 1 chore – the blocks get smaller on busy days, the number below), **12 weeks as dots** (green = all done, yellow-green = 1 forgotten, orange = 2, red = 3 or more, grey = no chores), **What I did** (per type and chore), **Where my points come from** (a points jar with a layer per source: chores, extras, to-dos, day bonus, streak bonus, awards, level bonus, extra from the parents – plus *redeemed for rewards* and the latest points), **My awards**, **Still practising** (the chores forgotten most often, kindly worded) and **When I help** (morning / afternoon / evening).
 - **Period:** week, month or 3 months (a tap switches). The figures come from the data the planner keeps anyway (about 120 days); which chore was done and when is recorded from version 0.15.0 on.
 - Settings under *Settings → Points*: default period, *compare people* (family tables on/off) and *Still practising* on/off. The button can be hidden like the others.
 
@@ -252,7 +265,7 @@ A fourth button, **Statistics**, shows what the family has done – simple enoug
 ### Parent PIN
 
 - **Start PIN `123456`** – it must be **changed on first use** (current PIN, new PIN, repeat). Until then, rewards and settings cannot be changed, and Home Assistant shows a repair notice.
-- **What needs the PIN**: every change – chores and the chore plan, special chores, to-dos (add/delete), persons (name, colour, calendar, role, order), rewards, the design, holiday decisions and the settings page. Approving rewards and giving points as well (admins may do these two without it).
+- **What needs the PIN**: every change – chores and the chore plan, extras, to-dos (add/delete), persons (name, colour, calendar, role, order), rewards, the design, holiday decisions and the settings page. Approving rewards and giving points as well (admins may do these two without it).
 - **What does not**: ticking off chores and to-dos, redeeming rewards, and **changing a picture** (figure, hair, skin tone, extras, costume) – anyone may change any picture.
 - 4–8 digits, never `123456` again; locked for 5 minutes after 5 wrong attempts; stored only as a PBKDF2 hash.
 - After entering it once, the planner stays unlocked for **10 minutes** (refreshed while you work, *Lock* ends it immediately). The PIN itself is never stored in the browser.
@@ -287,7 +300,7 @@ At most the **4 oldest** open to-dos per person are shown in the planner (adjust
 **Queue for one-off messages** – messages that only happen once wait for the next motion (within the configured quiet
 hours, e.g. 07:00–21:00) and are then spoken once, together with the chore reminder:
 - *"Mia, your reward '30 min gaming' has been approved. Have fun!"* – valid until the day change.
-- *"Tom, 'Tyre change' is due within the next 21 days."* – for special chores; dropped as soon as the chore is done.
+- *"Tom, 'Tyre change' is due within the next 21 days."* – for extras; dropped as soon as the chore is done.
 - Your own messages from automations with `family_planer.queue_announcement` (text, validity, optionally only certain motion sensors, key for replacing/deleting) and `family_planer.clear_announcement`.
 
 ```yaml
@@ -332,13 +345,17 @@ Since **0.25.0** the shopping and to-do lists with self-sorting categories are n
 
 ## Designs
 
-| Standard | Light | Dark | Rainbow | Space |
-|---|---|---|---|---|
-| follows your Home Assistant theme | white, blue | dark, green | dark with a rainbow band and colourful glow | deep blue with stars and nebula |
+| Standard | Light | Dark |
+|---|---|---|
+| follows your Home Assistant theme | light grey, white cards | dark grey, dark cards |
 
-Each design comes in three **styles**: *Standard*, *Transparent* and *Glass* (frosted surfaces over the design's background). Older designs (Loxone, Apple, Google, Nord) are switched to *Dark* automatically.
+The planner uses the shared design of all our Home Assistant apps. Buttons and choices always keep the Home Assistant blue.
 
-**Design**: choose the design and the surface style under *Settings → General*; it applies to every device at once (parent PIN).
+- **Accent:** *Normal* (blue), *Neon* (violet, magenta, orange, turquoise – default) or *Aurora* (turquoise, green, blue, violet). The accent shows only as a thin line under the top bar, in charts and in celebrations.
+- **Motion:** *Full* (all animations, default), *Calm* (short transitions, no confetti) or *Off* (nothing moves). "Reduce motion" on the device counts as *Calm*.
+- Older designs are switched automatically: *Rainbow* → *Dark* with accent *Neon*, *Space* → *Dark* with accent *Aurora*, *Loxone/Apple/Google/Nord* → *Dark*. The styles *Transparent* and *Glass* are gone (contrast).
+
+**Design**: choose the design, the accent and the motion in the design picker of the navigation or under *Settings → General*; it applies to every device at once (parent PIN).
 
 - Still available under *Settings → General* and *Configure → Design, language & sidebar*. Cards in your own dashboards can override it with `theme:` / `style:`. `theme_picker: false` on the navigation card hides the picker.
 - Your own dashboard can use the design's background with `background: var(--fp-page)` on the view.
@@ -387,12 +404,12 @@ Every event can be switched off or get its own lead time; the *priority* decides
 
 **Suggestions.** From noon (adjustable) one suggestion per day appears below the weather, a different one every day: pool weather (needs a pool temperature sensor, water from 24°, sunny, no rain until the evening), evening swim, pool party, hot tub from autumn to spring on dry evenings when no adult has an evening appointment (also *under the stars*, *in the snow*, *for parents from 9 pm*; needs a hot-tub temperature sensor), home cinema, games night, baking (Christmas only), crafts, puzzle and photo album (at most every 14 days), Lego challenge, barbecue, bike ride, family walk, dinner on the terrace, sledging, hot chocolate, Advent windows, Easter egg hunt, lake swim, ice cream, a teamwork reward when everybody is done, or simply a quiet evening.
 
-## Special chores for volunteers
+## Extras (bonus jobs)
 
-Fun extra jobs that only give **bonus points** – not done or expired never lowers the reliability (%). Under *Settings → Special chores* (parent PIN) there is a catalogue of 58 templates with sensible timing (Christmas baubles for every child from 10 to 24 December, a birthday card 3 days before, raking leaves from Tuesday for 5 days including Saturday, dyeing eggs before Easter, hanging the Swiss flag …); everyday ones start switched off. Create your own with title, symbol, points (small / medium / large / own), assignment, when (once, daily, weekdays, every X days, yearly, at an event, a person's birthday, the wedding anniversary, Advent, weather, temperature), lead time, time to do it, time of day, visibility (always / in a season / with some weather) and *secret*.
+Fun extra jobs that only give **bonus points** – not done or expired never lowers the reliability (%). Under *Settings → Extras* (parent PIN) there is a catalogue of 58 templates with sensible timing (Christmas baubles for every child from 10 to 24 December, a birthday card 3 days before, raking leaves from Tuesday for 5 days including Saturday, dyeing eggs before Easter, hanging the Swiss flag …); everyday ones start switched off. Create your own with title, symbol, points (small / medium / large / own), assignment, when (once, daily, weekdays, every X days, yearly, at an event, a person's birthday, the wedding anniversary, Advent, weather, temperature), lead time, time to do it, time of day, visibility (always / in a season / with some weather) and *secret*.
 
-- **Volunteer**: the job waits in the *Volunteer* tile next to the people (only visible while something is open). Whoever in the family comes first (grown-ups too) taps *I'll take it!*, picks themselves on the big avatar tile and the job moves into their row. Recurring ones come back every time.
-- **Order in the Volunteer tile:** rare ones first (only while someone is away, birthday, wedding day), then your own special chores, then the catalogue; within that the one that ends first. Catalogue jobs nobody took make room the next day, so the tile changes daily, and a more important job may push out a catalogue job nobody has taken yet.
+- **First come**: the job waits in the *Extras* tile next to the people (only visible while something is open). Whoever in the family comes first (grown-ups too) taps *I'll take it!*, picks themselves on the big avatar tile and the job moves into their row. Recurring ones come back every time.
+- **Order in the Extras tile:** rare ones first (only while someone is away, birthday, wedding day), then your own extras, then the catalogue; within that the one that ends first. Catalogue jobs nobody took make room the next day, so the tile changes daily, and a more important job may push out a catalogue job nobody has taken yet.
 - **Every child**, **Surprise** (random, default at most 2 per child and week) or **Fixed**.
 - **Only while away**: limit a chore to days when a chosen grown-up (or any grown-up) is away – same detection as pausing chores (calendar or holiday check). *Needs a grown-up* hides a chore while every grown-up is away.
 - **Secret**: the planner shows *Secret job*; a tap on the eye button on the right reveals it for 5 seconds (yellow while nobody has taken the job, grey after). For birthdays the birthday child never gets it.
@@ -428,7 +445,7 @@ Every family member can raise little pets that grow with the chores – like a s
 - **Statistics** is the new fourth button (after *Rewards*); see [Statistics](#statistics).
 - **Order and visible buttons** under *Settings → General*. If a button points to a view your dashboard does not have, it is shown dashed with a hint instead of opening an empty page.
 - **Today**: a red now line separates past and coming events, the next event shows *in 25 min*; ticking off a chore plays a short check animation.
-- **Today view**: *Today | Week* at the top left. *Today* shows only the current day with the people side by side as columns – school, events with the now line, chores (open first), to-dos and special chores; ‹ › for the other days, all filters work. *Settings → General → Default view* decides which one is shown after the idle time and when coming back from another page (default *Today*).
+- **Today view**: *Today | Week* at the top left. *Today* shows only the current day with the people side by side as columns – school, events with the now line, chores (open first), to-dos and extras; ‹ › for the other days, all filters work. *Settings → General → Default view* decides which one is shown after the idle time and when coming back from another page (default *Today*).
 - **Filters** *All · Chores · To-dos & special · Events · Timetable*. A day without anything shows *Nothing planned – free!* with the next event (*Tomorrow: …*). Switching between *Today* and *Week* fades in softly.
 - **Tablet in portrait**: the suggestion below the weather shrinks to its symbol; a tap shows the text. In landscape it stays fully visible.
 - **Phone**: the planner shows only today, with ‹ › arrows and swipe for the other days; it returns to today after the idle time. The person cards are compact: picture left, name and badges beside it.
@@ -487,8 +504,9 @@ description. The chores themselves are edited directly in the **Chore plan** vie
 | Setting | Default | Meaning |
 |---|---|---|
 | Family Planer language | Automatic | *Automatic*: like your profile / Home Assistant · *Deutsch* or *English*: fixed for planner, tablet views, announcements, notifications and level names, independent of the Home Assistant language. The settings pages themselves follow your profile language. |
-| Design | Standard | Standard (Home Assistant), Light, Dark, Rainbow, Space |
-| Style | Standard | Standard, Transparent, Glass |
+| Design | Standard | Standard (Home Assistant), Light, Dark |
+| Accent | Neon | Normal, Neon, Aurora – line under the top bar, charts, celebrations |
+| Motion | Full | Full, Calm (no confetti), Off (nothing moves) |
 | Sidebar entry | on | opens the complete planner without a dashboard of your own |
 | Sidebar title | name | text in the sidebar |
 | Return to the start view after | 45 s | a tapped day / person jumps back to today afterwards |
@@ -581,7 +599,7 @@ description. The chores themselves are edited directly in the **Chore plan** vie
 | Messages not before / not after | 07:00 / 21:00 | quiet hours of the queue |
 | Announce approved rewards | on | |
 | Reward message valid for | 0 = until day change | hours |
-| Announce special chores | on | dropped once done |
+| Announce extras | on | dropped once done |
 
 **Week plan → Settings**
 
@@ -615,7 +633,7 @@ The navigation is in the same place at the top centre on every page.
 - Tap chores directly to tick them off; deadlines ("until Sat", "due today") are visible.
 - Tap a person: reliability, streak, awards and how to earn them.
 
-**Chore plan** – week overview, chores by weekday, **special chores** and **to-dos** below; *+ Special chore* and *+ To-do* at the top open a popup.
+**Chore plan** – week overview, chores by weekday, **extras** and **to-dos** below; *+ Special chore* and *+ To-do* at the top open a popup.
 
 In the planner: **"To-dos"** button at the top right → a window with every person's to-dos (tap → confirm → done).
 
@@ -643,7 +661,7 @@ Three extra to-do lists on the device *Family Planer* let **administrators** man
 
 | Entity | Content | Ticked means |
 |---|---|---|
-| `todo.family_planer_manage_special_chores` | every special chore (volunteer job) | switched off (paused) |
+| `todo.family_planer_manage_special_chores` | every extra (bonus job) | switched off (paused) |
 | `todo.family_planer_manage_chore_plan` | the chore plan | – (no meaning) |
 | `todo.family_planer_manage_to_dos` | the to-dos of all family members | done (coins are booked as on the planner) |
 
@@ -651,7 +669,7 @@ Three extra to-do lists on the device *Family Planer* let **administrators** man
 
 Each entry is a **title** plus a few `key: value` lines in the **description**. Keys and values work in German and English; lines the planner shows in brackets, e.g. `Wann: (bday)`, are kept as they are.
 
-*Special chores* – defaults: Saturday, medium, first come first served.
+*Extras* – defaults: Saturday, medium, first come first served.
 
 ```
 Eierkarton-Überraschung

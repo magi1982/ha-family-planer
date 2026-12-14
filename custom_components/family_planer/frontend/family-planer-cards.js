@@ -1,5 +1,5 @@
 // Family Planer cards – built by frontend_src/build.py, do not edit
-window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.25.1'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
+window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.26.0'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
 // ---------------------------------------------------------------------------------------------------------
 // The house in the header, built from parts (house builder). The settings choose the parts; today's house is the
 // default and is drawn exactly as before (a test compares the markup for hundreds of situations).
@@ -2615,7 +2615,7 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
   const cfg = { show: true, letter: '', notches: 5 };
   let uid = 0;
   const LETTER = /^[A-Za-z0-9ÄÖÜ]$/;
-  const still = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const still = () => { if (window.FPMOTION) return window.FPMOTION.still(); try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   // settings come with every snapshot: { settings: { coin: { show, letter } }, persons: [...] }
   const config = (snap) => {
     const c = ((snap || {}).settings || {}).coin || {};
@@ -2801,7 +2801,7 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
     rastas: [(c, d) => `<g fill="${c}">${[17.6, 20.8, 43.2, 46.4].map((x, i) => `<rect x="${x - 1.6}" y="${20 + (i % 2) * 2}" width="3.2" height="${22 - (i % 2) * 3}" rx="1.6"/>`).join('')}</g><g stroke="${d}" stroke-width=".6">${[17.6, 20.8, 43.2, 46.4].map((x) => `<path d="M${x - 1.4} 30h2.8M${x - 1.4} 35h2.8"/>`).join('')}</g>`, (c) => `<path d="M21 26.6c-.4-8.8 4.6-14.4 11-14.4s11.4 5.6 11 14.4c-2.4-3.2-6.4-5.4-11-5.4s-8.6 2.2-11 5.4z" fill="${c}"/><g fill="${c}"><rect x="23" y="20" width="3" height="9" rx="1.5"/><rect x="38" y="20" width="3" height="9" rx="1.5"/></g>`],
   };
   // animations only when the device does not ask for reduced motion
-  const still = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = () => typeof window !== 'undefined' && (window.FPMOTION ? window.FPMOTION.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const star4 = (x, y, r) => `M${x} ${y - r * 2}l${r * .6} ${r * 1.4} ${r * 1.4} ${r * .6}-${r * 1.4} ${r * .6}-${r * .6} ${r * 1.4}-${r * .6}-${r * 1.4}-${r * 1.4}-${r * .6} ${r * 1.4}-${r * .6}z`;
   const blink = (dur, begin) => (still() ? '' : `<animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`);
   const CROWN = (c, g) => `<path d="M22.6 17l1.8-9 4.6 5L32 5.8l3 7.2 4.6-5 1.8 9z" fill="${c}" stroke="#9A6A10" stroke-width=".5"/><rect x="22.6" y="16" width="18.8" height="2.6" rx="1" fill="${c}"/><circle cx="32" cy="11.6" r="1.6" fill="${g}"/><circle cx="26.6" cy="14" r="1.1" fill="${g}"/><circle cx="37.4" cy="14" r="1.1" fill="${g}"/>`;
@@ -3145,7 +3145,7 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
 // Datenhaltung: todo.amtli_plan (Plan), todo.amtli_heute (heutige Ämtli), todo.amtli_verlauf (Tagesbilanz)
 // Beschreibungen: "fp1:" + JSON   Plan {k,t:[1..7]}   Heute {k,d,c}   Verlauf {s:[[kind,erledigt,total]],x:[[kind,text]]}
 const G = 'var(--fp-accent)';
-const HIDE_DONE_MS = 30000; // "All": done chores, special chores and to-dos leave the view 30 s after ticking
+const HIDE_DONE_MS = 30000; // "All": done chores, extras and to-dos leave the view 30 s after ticking
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -3177,12 +3177,12 @@ const durTxt = (ms, short) => { const m = Math.max(0, Math.round(ms / 60000)); c
 const SOON_T = ['in {n} Min', 'in {n} Std'];
 const FPL = 'de';
 const TX = {
-  de: { fer: 'Ferien', awy: 'Nicht da', today: 'Heute', week: 'Woche', since: 'seit {n} T.', more: '+{n} weitere', less: 'weniger', vol: 'Freiwillig', volSub: 'Wer zuerst kommt …', take: 'Ich nehm\'s!', who: 'Wer nimmt es?',
-    secret: '🤫 Geheim-Ämtli', reveal: 'Anzeigen', pts: '{n} M.', x2: 'Münzen x2', bday: 'Geburtstag', spc: 'Sonder', spcH: 'Sonderämtli', open: '{n} offen', rel: 'Zuverlässigkeit', cancel: 'Abbrechen', none: 'Nichts geplant – frei!',
+  de: { fer: 'Ferien', awy: 'Nicht da', today: 'Heute', week: 'Woche', since: 'seit {n} T.', more: '+{n} weitere', less: 'weniger', vol: 'Extras', volSub: 'Wer zuerst kommt …', take: 'Ich nehm\'s!', who: 'Wer nimmt es?',
+    secret: '🤫 Geheim-Ämtli', reveal: 'Anzeigen', pts: '{n} M.', x2: 'Münzen x2', bday: 'Geburtstag', spc: 'Extra', spcH: 'Extra', open: '{n} offen', rel: 'Zuverlässigkeit', cancel: 'Abbrechen', none: 'Nichts geplant – frei!',
     school: 'Schule', events: 'Termine', chores: 'Ämtli', todos: 'To-dos', allDone: 'Alles erledigt!', of: '{a} von {b}', plan: 'Geplant', tomS: 'Morgen', nextS: 'Als Nächstes',
     awNow: 'weg bis {d}', awToday: 'heute weg', awTom: 'ab morgen weg', awTomAt: 'morgen ab {t} weg', awAt: 'ab {t} weg', wd: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] },
-  en: { fer: 'Holiday', awy: 'Away', today: 'Today', week: 'Week', since: 'for {n} d', more: '+{n} more', less: 'less', vol: 'Volunteer', volSub: 'First come, first served …', take: 'I\'ll take it!', who: 'Who takes it?',
-    secret: '🤫 Secret job', reveal: 'Show', pts: '{n} pts', x2: 'Points x2', bday: 'Birthday', spc: 'Extra', spcH: 'Special chores', open: '{n} open', rel: 'Reliability', cancel: 'Cancel', none: 'Nothing planned – free!',
+  en: { fer: 'Holiday', awy: 'Away', today: 'Today', week: 'Week', since: 'for {n} d', more: '+{n} more', less: 'less', vol: 'Extras', volSub: 'First come, first served …', take: 'I\'ll take it!', who: 'Who takes it?',
+    secret: '🤫 Secret job', reveal: 'Show', pts: '{n} pts', x2: 'Points x2', bday: 'Birthday', spc: 'Extra', spcH: 'Extra', open: '{n} open', rel: 'Reliability', cancel: 'Cancel', none: 'Nothing planned – free!',
     school: 'School', events: 'Events', chores: 'Chores', todos: 'To-dos', allDone: 'All done!', of: '{a} of {b}', plan: 'Planned', tomS: 'Tomorrow', nextS: 'Next up',
     awNow: 'away until {d}', awToday: 'away today', awTom: 'away from tomorrow', awTomAt: 'away tomorrow from {t}', awAt: 'away from {t}', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
 }[FPL];
@@ -3229,8 +3229,8 @@ const AWT = {
   weekend: ['Wochenend-Held', 'Am Wochenende alles erledigt.'],
   climber: ['Aufsteiger', 'Am meisten verbessert gegenüber der Vorwoche.'],
   ontime: ['Pünktlich-Profi', 'Den grössten Teil der Ämtli rechtzeitig erledigt (bis {t} Uhr am letzten Tag).'],
-  volunteer: ['Freiwilligen-Champion', 'Am meisten freiwillige Ämtli übernommen und erledigt.'],
-  rescue: ['Retter in der Not', 'Ein freiwilliges Ämtli übernommen, das am längsten offen war.'],
+  volunteer: ['Extra-Champion', 'Am meisten Extras übernommen und erledigt.'],
+  rescue: ['Retter in der Not', 'Ein Extra übernommen, das am längsten offen war.'],
   diamond: ['Diamant-Serie', '{n} Tage am Stück alles erledigt.'],
   milestone: ['Meilenstein {n}', '{n} Tage mit allen eigenen Ämtli erledigt.'],
   team: ['Familien-Teamwork', 'Gestern hat die ganze Familie alles erledigt.'],
@@ -3245,8 +3245,8 @@ const AWR = [
   ['weekend', 'mdi:shield-star', '#E06B6B', 'Wochenend-Held', 'Samstag und Sonntag alles erledigt.'],
   ['climber', 'mdi:trending-up', '#4FD1C5', 'Aufsteiger', 'Mindestens 15 Prozentpunkte besser als in der Vorwoche.'],
   ['ontime', 'mdi:clock-check-outline', '#FFB74D', 'Pünktlich-Profi', 'Mindestens 80 % der Ämtli einer Woche rechtzeitig erledigt – vor dem letzten Tag oder an diesem bis {t} Uhr. Abend-Ämtli zählen also auch.'],
-  ['volunteer', 'mdi:hand-heart', '#8BC34A', 'Freiwilligen-Champion', 'Am meisten freiwillige Ämtli einer Woche übernommen und erledigt.'],
-  ['rescue', 'mdi:lifebuoy', '#FF7043', 'Retter in der Not', 'Ein freiwilliges Ämtli übernommen, das am längsten (mind. einen Tag) offen war.'],
+  ['volunteer', 'mdi:hand-heart', '#8BC34A', 'Extra-Champion', 'Am meisten Extras einer Woche übernommen und erledigt.'],
+  ['rescue', 'mdi:lifebuoy', '#FF7043', 'Retter in der Not', 'Ein Extra übernommen, das am längsten (mind. einen Tag) offen war.'],
   ['diamond', 'mdi:diamond-stone', '#7FDBFF', 'Diamant-Serie', '30 Tage am Stück alles erledigt.'],
   ['milestone', 'mdi:medal', '#E0A84F', 'Meilenstein', '25, 100 und 250 Tage mit allen eigenen Ämtli erledigt – fair, egal wie viele Ämtli jemand hat.'],
   ['team', 'mdi:account-group', '#C771D6', 'Familien-Teamwork', 'An einem Tag erledigt die ganze Familie alles.'],
@@ -4274,7 +4274,7 @@ class LoxWochenplanerCard extends FpBase {
       .vcard.vsplit{display:flex;padding:0;gap:0;align-items:stretch;overflow:hidden}.vcard.vsplit .vmain{flex:1;min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;padding:10px}.vcard.vsplit .vmain .vbtn,.vcard.vsplit .vmain .vpick{grid-column:1 / -1}.vcard.vsplit .vmain > .ptr{grid-column:2;justify-self:start}
       .vcard.vsplit > .rvb{flex:none;width:46px;min-width:46px;height:auto;padding:0;border:none;border-left:1px solid rgba(245,197,66,.4);border-radius:0;background:rgba(245,197,66,.06)}.vcard.vsplit > .rvb.on{background:rgba(245,197,66,.2)}.vcard.vsplit > .rvb svg{width:27px;height:20px}
       @media (prefers-reduced-motion:reduce){.nb.volb{animation:none}}
-    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
     <div class="card${phone ? ' phone' : ''}">
       <div class="top">
         <div class="seg vw">${[['today', TX.today], ['week', TX.week]].map(([v, l]) => `<button class="${viewNow === v ? 'on' : ''}" data-view="${v}">${l}</button>`).join('')}</div>
@@ -4303,7 +4303,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };
@@ -4605,11 +4605,11 @@ customElements.whenDefined('fp-week-inner').then(() => {
         .ips2{font-size:11px;color:var(--fp-text3,#777);margin-top:5px}
         .ib{width:56px;height:56px;border-radius:12px;background:var(--fp-bg3,#2a2a2a);border:1px solid var(--fp-line,#333);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
         .ib.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
       <div class="card">
         <div class="head"><div class="badge"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></div>
           <div><div class="title">${esc(this._cfg.titel)}</div><div class="subt">Tag antippen = zuteilen · nochmals antippen = Zeit zum Erledigen (z. B. Mi bis Sa) und Rhythmus (alle 2–4 Wochen). Änderungen gelten ab sofort.</div></div><span class="hsp"></span>
-          <button class="hadd" data-hadd="special"><ha-icon icon="mdi:plus"></ha-icon>Besonderes Ämtli</button><button class="hadd" data-hadd="todo"><ha-icon icon="mdi:plus"></ha-icon>To-do</button></div>
+          <button class="hadd" data-hadd="special"><ha-icon icon="mdi:plus"></ha-icon>Ämtli mit Datum</button><button class="hadd" data-hadd="todo"><ha-icon icon="mdi:plus"></ha-icon>To-do</button></div>
         <div class="sec">Wochenübersicht</div>
         ${overview}
         <div class="sec">Ämtli</div>
@@ -4638,7 +4638,7 @@ customElements.whenDefined('fp-week-inner').then(() => {
 // Datenhaltung: todo.amtli_plan (Plan), todo.amtli_heute (heutige Ämtli), todo.amtli_verlauf (Tagesbilanz)
 // Beschreibungen: "fp1:" + JSON   Plan {k,t:[1..7]}   Heute {k,d,c}   Verlauf {s:[[kind,erledigt,total]],x:[[kind,text]]}
 const G = 'var(--fp-accent)';
-const HIDE_DONE_MS = 30000; // "All": done chores, special chores and to-dos leave the view 30 s after ticking
+const HIDE_DONE_MS = 30000; // "All": done chores, extras and to-dos leave the view 30 s after ticking
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WDL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -4670,12 +4670,12 @@ const durTxt = (ms, short) => { const m = Math.max(0, Math.round(ms / 60000)); c
 const SOON_T = ['in {n} min', 'in {n} h'];
 const FPL = 'en';
 const TX = {
-  de: { fer: 'Ferien', awy: 'Nicht da', today: 'Heute', week: 'Woche', since: 'seit {n} T.', more: '+{n} weitere', less: 'weniger', vol: 'Freiwillig', volSub: 'Wer zuerst kommt …', take: 'Ich nehm\'s!', who: 'Wer nimmt es?',
-    secret: '🤫 Geheim-Ämtli', reveal: 'Anzeigen', pts: '{n} M.', x2: 'Münzen x2', bday: 'Geburtstag', spc: 'Sonder', spcH: 'Sonderämtli', open: '{n} offen', rel: 'Zuverlässigkeit', cancel: 'Abbrechen', none: 'Nichts geplant – frei!',
+  de: { fer: 'Ferien', awy: 'Nicht da', today: 'Heute', week: 'Woche', since: 'seit {n} T.', more: '+{n} weitere', less: 'weniger', vol: 'Extras', volSub: 'Wer zuerst kommt …', take: 'Ich nehm\'s!', who: 'Wer nimmt es?',
+    secret: '🤫 Geheim-Ämtli', reveal: 'Anzeigen', pts: '{n} M.', x2: 'Münzen x2', bday: 'Geburtstag', spc: 'Extra', spcH: 'Extra', open: '{n} offen', rel: 'Zuverlässigkeit', cancel: 'Abbrechen', none: 'Nichts geplant – frei!',
     school: 'Schule', events: 'Termine', chores: 'Ämtli', todos: 'To-dos', allDone: 'Alles erledigt!', of: '{a} von {b}', plan: 'Geplant', tomS: 'Morgen', nextS: 'Als Nächstes',
     awNow: 'weg bis {d}', awToday: 'heute weg', awTom: 'ab morgen weg', awTomAt: 'morgen ab {t} weg', awAt: 'ab {t} weg', wd: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] },
-  en: { fer: 'Holiday', awy: 'Away', today: 'Today', week: 'Week', since: 'for {n} d', more: '+{n} more', less: 'less', vol: 'Volunteer', volSub: 'First come, first served …', take: 'I\'ll take it!', who: 'Who takes it?',
-    secret: '🤫 Secret job', reveal: 'Show', pts: '{n} pts', x2: 'Points x2', bday: 'Birthday', spc: 'Extra', spcH: 'Special chores', open: '{n} open', rel: 'Reliability', cancel: 'Cancel', none: 'Nothing planned – free!',
+  en: { fer: 'Holiday', awy: 'Away', today: 'Today', week: 'Week', since: 'for {n} d', more: '+{n} more', less: 'less', vol: 'Extras', volSub: 'First come, first served …', take: 'I\'ll take it!', who: 'Who takes it?',
+    secret: '🤫 Secret job', reveal: 'Show', pts: '{n} pts', x2: 'Points x2', bday: 'Birthday', spc: 'Extra', spcH: 'Extra', open: '{n} open', rel: 'Reliability', cancel: 'Cancel', none: 'Nothing planned – free!',
     school: 'School', events: 'Events', chores: 'Chores', todos: 'To-dos', allDone: 'All done!', of: '{a} of {b}', plan: 'Planned', tomS: 'Tomorrow', nextS: 'Next up',
     awNow: 'away until {d}', awToday: 'away today', awTom: 'away from tomorrow', awTomAt: 'away tomorrow from {t}', awAt: 'away from {t}', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
 }[FPL];
@@ -4722,8 +4722,8 @@ const AWT = {
   weekend: ['Weekend hero', 'Everything done at the weekend.'],
   climber: ['Climber', 'Improved the most compared with the week before.'],
   ontime: ['On-time pro', 'Most chores done in time (by {t} on their last day).'],
-  volunteer: ['Volunteer champion', 'Took on and did the most volunteer chores.'],
-  rescue: ['Rescuer', 'Took on the volunteer chore that had been waiting longest.'],
+  volunteer: ['Extra champion', 'Took on and did the most extras.'],
+  rescue: ['Rescuer', 'Took on the extra that had been waiting longest.'],
   diamond: ['Diamond streak', 'Everything done {n} days in a row.'],
   milestone: ['Milestone {n}', '{n} days with every own chore done.'],
   team: ['Family teamwork', 'Yesterday the whole family did everything.'],
@@ -4738,8 +4738,8 @@ const AWR = [
   ['weekend', 'mdi:shield-star', '#E06B6B', 'Weekend hero', 'Everything done on Saturday and Sunday.'],
   ['climber', 'mdi:trending-up', '#4FD1C5', 'Climber', 'At least 15 percentage points better than the week before.'],
   ['ontime', 'mdi:clock-check-outline', '#FFB74D', 'On-time pro', 'At least 80 % of the chores of a week done in time – before their last day or on it by {t}. Evening chores count too.'],
-  ['volunteer', 'mdi:hand-heart', '#8BC34A', 'Volunteer champion', 'Took on and did the most volunteer chores of a week.'],
-  ['rescue', 'mdi:lifebuoy', '#FF7043', 'Rescuer', 'Took on the volunteer chore that had been waiting longest (at least a day).'],
+  ['volunteer', 'mdi:hand-heart', '#8BC34A', 'Extra champion', 'Took on and did the most extras of a week.'],
+  ['rescue', 'mdi:lifebuoy', '#FF7043', 'Rescuer', 'Took on the extra that had been waiting longest (at least a day).'],
   ['diamond', 'mdi:diamond-stone', '#7FDBFF', 'Diamond streak', 'Everything done 30 days in a row.'],
   ['milestone', 'mdi:medal', '#E0A84F', 'Milestone', '25, 100 and 250 days with every own chore done – fair however many chores somebody has.'],
   ['team', 'mdi:account-group', '#C771D6', 'Family teamwork', 'On one day the whole family does everything.'],
@@ -5767,7 +5767,7 @@ class LoxWochenplanerCard extends FpBase {
       .vcard.vsplit{display:flex;padding:0;gap:0;align-items:stretch;overflow:hidden}.vcard.vsplit .vmain{flex:1;min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;padding:10px}.vcard.vsplit .vmain .vbtn,.vcard.vsplit .vmain .vpick{grid-column:1 / -1}.vcard.vsplit .vmain > .ptr{grid-column:2;justify-self:start}
       .vcard.vsplit > .rvb{flex:none;width:46px;min-width:46px;height:auto;padding:0;border:none;border-left:1px solid rgba(245,197,66,.4);border-radius:0;background:rgba(245,197,66,.06)}.vcard.vsplit > .rvb.on{background:rgba(245,197,66,.2)}.vcard.vsplit > .rvb svg{width:27px;height:20px}
       @media (prefers-reduced-motion:reduce){.nb.volb{animation:none}}
-    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
     <div class="card${phone ? ' phone' : ''}">
       <div class="top">
         <div class="seg vw">${[['today', TX.today], ['week', TX.week]].map(([v, l]) => `<button class="${viewNow === v ? 'on' : ''}" data-view="${v}">${l}</button>`).join('')}</div>
@@ -5796,7 +5796,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };
@@ -6098,11 +6098,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .ips2{font-size:11px;color:var(--fp-text3,#777);margin-top:5px}
         .ib{width:56px;height:56px;border-radius:12px;background:var(--fp-bg3,#2a2a2a);border:1px solid var(--fp-line,#333);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
         .ib.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
       <div class="card">
         <div class="head"><div class="badge"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></div>
           <div><div class="title">${esc(this._cfg.titel)}</div><div class="subt">Tap a day = assign · tap again = time to do it (e.g. Wed to Sat) and rhythm (every 2–4 weeks). Changes apply right away.</div></div><span class="hsp"></span>
-          <button class="hadd" data-hadd="special"><ha-icon icon="mdi:plus"></ha-icon>Special chore</button><button class="hadd" data-hadd="todo"><ha-icon icon="mdi:plus"></ha-icon>To-do</button></div>
+          <button class="hadd" data-hadd="special"><ha-icon icon="mdi:plus"></ha-icon>Chore by date</button><button class="hadd" data-hadd="todo"><ha-icon icon="mdi:plus"></ha-icon>To-do</button></div>
         <div class="sec">Week overview</div>
         ${overview}
         <div class="sec">Chores</div>
@@ -6412,7 +6412,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .icons{display:flex;flex-wrap:wrap;gap:6px}.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--fp-line,#3a3a3a);background:var(--fp-bg3,#2b2b2b);color:var(--fp-text2,#ccc);cursor:pointer;display:flex;align-items:center;justify-content:center}.ib.on{border-color:${G};color:${G}}
         .sg.del{background:#3a2626;border-color:#e06b6b;color:#f3b4b4}
         .dlg{max-height:calc(100% - 70px);overflow:auto}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
       <div class="card">
         <div class="top"><h2>${esc(T.title)}</h2></div>
         ${s.pin_default ? `<div class="warn"><ha-icon icon="mdi:shield-alert-outline"></ha-icon><span>${esc(T.startPin)}</span><button class="sg ok" data-chpin>${esc(T.changePin)}</button></div>` : ''}
@@ -6444,43 +6444,43 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const SRC_C = { chore: '#69C350', sonder: '#F2A541', todo: '#A88BFA', bonus: '#F5C542', streak: '#FF8A5B', award: '#4FA3E0', level: '#3FBF9B', adjust: '#E88BC4', reward: '#F08A80' };
   const TXT = {
     de: { title: 'Statistik', fam: 'Familie', back: 'Familie', per: { w: 'Woche', m: 'Monat', q: '3 Monate' },
-      choresDone: 'Ämtli geschafft', ofTen: '{n} von 10 erledigt', vol: 'Freiwillige Ämtli', volSub: 'ohne Auftrag erledigt', todos: 'To-dos abgehakt', todosSub: 'aus Listen und Aufgaben',
+      choresDone: 'Ämtli geschafft', ofTen: '{n} von 10 erledigt', vol: 'Extras', volSub: 'ohne Auftrag erledigt', todos: 'To-dos abgehakt', todosSub: 'aus Listen und Aufgaben',
       allDone: 'Alle alles geschafft', allDoneN: '{n} Tage', record: 'Rekord: {n} Tage', who: 'Wer hat was gemacht?', total: '{n} total',
-      types: { chore: 'Ämtli', sonder: 'Freiwillige Ämtli', todo: 'To-dos' }, matrix: 'Welche Ämtli – wer wie oft?', matrixSub: 'je grösser der Kreis, desto öfter', sum: 'Total',
+      types: { chore: 'Ämtli', sonder: 'Extras', todo: 'To-dos' }, matrix: 'Welche Ämtli – wer wie oft?', matrixSub: 'je grösser der Kreis, desto öfter', sum: 'Total',
       awards: 'Pokale & Auszeichnungen', awPeriod: 'in diesem Zeitraum', awAll: 'insgesamt', noAw: 'Noch keine – weiter so!',
       you: 'Und jetzt du!', youSub: 'Tipp auf deine Karte für deine ganze Statistik', rel: 'Zuverlässigkeit', tenOf: '{n} von 10', streakTxt: '{n} Tage am Stück alles geschafft',
       leg: ['alles', '1 vergessen', '2', '3+', 'frei'], legLong: ['alles geschafft', '1 vergessen', '2 vergessen', '3 oder mehr', 'frei'],
       heroT: '{name} schafft {n} von 10 Ämtli', heroNone: 'Noch keine Ämtli in diesem Zeitraum', detail: 'Von {t} Ämtli hast du {d} erledigt.',
       praise: ['Jeder Tag ist eine neue Chance.', 'Gut gemacht – da geht noch was!', 'Super zuverlässig!', 'Perfekt! Wirklich alles geschafft.'],
       trend: { 1: 'Besser als im Zeitraum davor', 0: 'Gleich gut wie im Zeitraum davor', '-1': 'Etwas weniger als im Zeitraum davor' },
-      tDone: 'Ämtli erledigt', tDoneSub: 'von {n} Ämtli', tVol: 'Freiwillig geholfen', tVolSub: 'Ämtli ohne Auftrag', tTodo: 'To-dos abgehakt', tTodoSub: 'aus Listen und Aufgaben',
+      tDone: 'Ämtli erledigt', tDoneSub: 'von {n} Ämtli', tVol: 'Extras erledigt', tVolSub: 'Ämtli ohne Auftrag', tTodo: 'To-dos abgehakt', tTodoSub: 'aus Listen und Aufgaben',
       tOn: 'Rechtzeitig fertig', tOnSub: 'bis {t} Uhr erledigt', tStreak: 'Tage am Stück', tBest: 'Rekord: {n} Tage', tPts: 'Münzen gesammelt', tPtsSub: 'für Belohnungen',
       week7: 'Meine letzten 7 Tage', block: '1 Klotz = 1 Ämtli', done: 'erledigt', open: 'offen / nicht geschafft', star: 'alles geschafft',
       weeks12: 'Meine letzten 12 Wochen', dot: 'Jeder Punkt ist ein Tag', fullDays: 'An {n} Tagen hast du alles geschafft!',
       did: 'Was ich gemacht habe', things: '{n} Sachen erledigt', nothing: 'Noch nichts',
       pts: 'Woher meine Münzen kommen', ptsHead: '{e} verdient · {s} eingelöst', earned: 'Münzen verdient', spent: 'Für Belohnungen eingelöst', saving: 'noch nichts eingelöst – du sparst!',
-      src: { chore: ['Ämtli', 'deine normalen Ämtli'], sonder: ['Freiwillige Ämtli', 'Sonderämtli, die du gemacht hast'], todo: ['To-dos', 'abgehakte Aufgaben'], bonus: ['Tagesbonus', 'an Tagen mit allem geschafft'],
+      src: { chore: ['Ämtli', 'deine normalen Ämtli'], sonder: ['Extras', 'Extras, die du gemacht hast'], todo: ['To-dos', 'abgehakte Aufgaben'], bonus: ['Tagesbonus', 'an Tagen mit allem geschafft'],
         streak: ['Serien-Bonus', 'für viele Tage am Stück'], award: ['Auszeichnungen', 'Pokale und Auszeichnungen'], level: ['Level-Bonus', 'für ein neues Level'], adjust: ['Extra von Mama/Papa', 'Bonus von den Eltern'] },
       last: 'Letzte Münzen', today: 'heute', yday: 'gestern', myAw: 'Meine Auszeichnungen', practice: 'Da üben wir noch', missed: '{n}× vergessen', tip: 'Tipp: Erinnerung im Planer einschalten',
       when: 'Wann ich helfe', tod: ['Morgen', 'Nachmittag', 'Abend'], todTxt: ['Du bist ein Morgen-Mensch!', 'Du hilfst am liebsten nach der Schule!', 'Du bist ein Abend-Helfer!'],
       load: 'Statistik wird geladen …', err: 'Statistik konnte nicht geladen werden.', planner: 'Planer', wd: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] },
     en: { title: 'Statistics', fam: 'Family', back: 'Family', per: { w: 'Week', m: 'Month', q: '3 months' },
-      choresDone: 'Chores done', ofTen: '{n} of 10 done', vol: 'Volunteer chores', volSub: 'done without being asked', todos: 'To-dos ticked off', todosSub: 'from lists and tasks',
+      choresDone: 'Chores done', ofTen: '{n} of 10 done', vol: 'Extras', volSub: 'done without being asked', todos: 'To-dos ticked off', todosSub: 'from lists and tasks',
       allDone: 'Everyone did everything', allDoneN: '{n} days', record: 'Record: {n} days', who: 'Who did what?', total: '{n} total',
-      types: { chore: 'Chores', sonder: 'Volunteer chores', todo: 'To-dos' }, matrix: 'Which chores – who how often?', matrixSub: 'the bigger the circle, the more often', sum: 'Total',
+      types: { chore: 'Chores', sonder: 'Extras', todo: 'To-dos' }, matrix: 'Which chores – who how often?', matrixSub: 'the bigger the circle, the more often', sum: 'Total',
       awards: 'Trophies & awards', awPeriod: 'in this period', awAll: 'all time', noAw: 'None yet – keep going!',
       you: 'And now you!', youSub: 'Tap your card for your full statistics', rel: 'Reliability', tenOf: '{n} of 10', streakTxt: '{n} days in a row all done',
       leg: ['all', '1 forgotten', '2', '3+', 'free'], legLong: ['all done', '1 forgotten', '2 forgotten', '3 or more', 'free'],
       heroT: '{name} does {n} of 10 chores', heroNone: 'No chores in this period yet', detail: 'You did {d} of {t} chores.',
       praise: ['Every day is a new chance.', 'Well done – there is more in you!', 'Super reliable!', 'Perfect! Really everything done.'],
       trend: { 1: 'Better than the period before', 0: 'As good as the period before', '-1': 'A little less than the period before' },
-      tDone: 'Chores done', tDoneSub: 'of {n} chores', tVol: 'Volunteered', tVolSub: 'chores without being asked', tTodo: 'To-dos ticked off', tTodoSub: 'from lists and tasks',
+      tDone: 'Chores done', tDoneSub: 'of {n} chores', tVol: 'Extras done', tVolSub: 'chores without being asked', tTodo: 'To-dos ticked off', tTodoSub: 'from lists and tasks',
       tOn: 'Done in time', tOnSub: 'done by {t}', tStreak: 'Days in a row', tBest: 'Record: {n} days', tPts: 'Points collected', tPtsSub: 'for rewards',
       week7: 'My last 7 days', block: '1 block = 1 chore', done: 'done', open: 'open / not done', star: 'all done',
       weeks12: 'My last 12 weeks', dot: 'Every dot is a day', fullDays: 'You did everything on {n} days!',
       did: 'What I did', things: '{n} things done', nothing: 'Nothing yet',
       pts: 'Where my points come from', ptsHead: '{e} earned · {s} redeemed', earned: 'points earned', spent: 'Redeemed for rewards', saving: 'nothing redeemed yet – you are saving!',
-      src: { chore: ['Chores', 'your normal chores'], sonder: ['Volunteer chores', 'special chores you did'], todo: ['To-dos', 'ticked-off tasks'], bonus: ['Day bonus', 'on days with everything done'],
+      src: { chore: ['Chores', 'your normal chores'], sonder: ['Extras', 'extras you did'], todo: ['To-dos', 'ticked-off tasks'], bonus: ['Day bonus', 'on days with everything done'],
         streak: ['Streak bonus', 'for many days in a row'], award: ['Awards', 'trophies and awards'], level: ['Level bonus', 'for a new level'], adjust: ['Extra from Mum/Dad', 'bonus from the parents'] },
       last: 'Latest points', today: 'today', yday: 'yesterday', myAw: 'My awards', practice: 'Still practising', missed: '{n}× forgotten', tip: 'Tip: switch on a reminder in the planner',
       when: 'When I help', tod: ['Morning', 'Afternoon', 'Evening'], todTxt: ['You are a morning person!', 'You like to help after school!', 'You are an evening helper!'],
@@ -6710,8 +6710,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const pad = (n) => String(n).padStart(2, '0');
   const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const TXT = {
-    de: { title: 'Besondere Ämtli', sub: 'Nach Datum statt Wochentag – z. B. jedes halbe Jahr Luftfilter reinigen, Pneuwechsel im April und Oktober, einmalig Keller räumen.',
-      add: '+ Besonderes Ämtli', none: 'Noch keine besonderen Ämtli.', name: 'Was ist zu tun?', ph: 'z. B. Luftfilter reinigen',
+    de: { title: 'Ämtli mit Datum', sub: 'Nach Datum statt Wochentag – z. B. jedes halbe Jahr Luftfilter reinigen, Pneuwechsel im April und Oktober, einmalig Keller räumen.',
+      add: '+ Ämtli mit Datum', none: 'Noch keine Ämtli mit Datum.', name: 'Was ist zu tun?', ph: 'z. B. Luftfilter reinigen',
       types: { interval: 'Intervall', monthly: 'Monatlich', yearly: 'Jährlich', once: 'Einmalig' },
       every: 'alle', units: { days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' }, from: 'ab',
       mdays: 'Monate', onday: 'am Tag', last: 'letzter', onweekday: 'am', nths: { 1: '1.', 2: '2.', 3: '3.', 4: '4.', '-1': 'letzten' },
@@ -6720,9 +6720,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       save: 'Speichern', cancel: 'Abbrechen', del: 'Löschen?', next: 'Nächstes Mal', err: 'Bitte Titel, mindestens eine Person und ein Datum/Intervall angeben.',
       sum: { interval: (s, u) => `alle ${s.every} ${u} ab ${s.start.split('-').reverse().join('.')}`, monthly_day: (s) => `${s.every > 1 ? `alle ${s.every} Monate` : 'monatlich'} am ${s.day === -1 ? 'letzten Tag' : s.day + '.'}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `alle ${s.every} Monate` : 'monatlich'} am ${n} ${w}`, yearly: (d) => `jährlich am ${d}`, once: (d) => `einmalig am ${d}` },
-      rot: 'abwechselnd', win: (n) => `${n} Tage Zeit` },
-    en: { title: 'Special chores', sub: 'By date instead of weekday – e.g. clean the air filter every six months, change tyres in April and October, clear the cellar once.',
-      add: '+ Special chore', none: 'No special chores yet.', name: 'What needs doing?', ph: 'e.g. clean the air filter',
+      rot: 'abwechselnd', win: (n) => `${n} Tage Zeit`, cfrom: 'Zählt ab', cal: 'Kalender', done: 'Erledigt', cfromH: 'Erledigt: Das nächste Mal kommt eine Periode nach dem Tag, an dem es erledigt wurde. Bleibt es liegen, kommt es am nächsten Tag wieder.', flex: 'ab Erledigt' },
+    en: { title: 'Chores by date', sub: 'By date instead of weekday – e.g. clean the air filter every six months, change tyres in April and October, clear the cellar once.',
+      add: '+ Chore by date', none: 'No chores by date yet.', name: 'What needs doing?', ph: 'e.g. clean the air filter',
       types: { interval: 'Interval', monthly: 'Monthly', yearly: 'Yearly', once: 'Once' },
       every: 'every', units: { days: 'days', weeks: 'weeks', months: 'months', years: 'years' }, from: 'from',
       mdays: 'months', onday: 'on day', last: 'last', onweekday: 'on the', nths: { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', '-1': 'last' },
@@ -6731,7 +6731,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       save: 'Save', cancel: 'Cancel', del: 'Delete?', next: 'Next', err: 'Please enter a title, at least one person and a date/interval.',
       sum: { interval: (s, u) => `every ${s.every} ${u} from ${s.start}`, monthly_day: (s) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on day ${s.day === -1 ? 'last' : s.day}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on the ${n} ${w}`, yearly: (d) => `yearly on ${d}`, once: (d) => `once on ${d}` },
-      rot: 'taking turns', win: (n) => `${n} days to do it` },
+      rot: 'taking turns', win: (n) => `${n} days to do it` , cfrom: 'Counts from', cal: 'Calendar', done: 'Done', cfromH: 'Done: the next time comes one period after the day it was done. If it is left undone, it comes back the next day.', flex: 'from done' },
   };
 
   class FpSpecialInner extends HTMLElement {
@@ -6756,24 +6756,25 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _fmtMd(md) { const [m, d] = md.split('-'); return this._cfg.lang === 'en' ? `${d}/${m}` : `${d}.${m}.`; }
     _summary(c) {
       const T = this.T; const s = c.schedule;
-      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]);
+      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]) + (s.from === 'done' ? ` · ${T.flex}` : '');
       if (s.type === 'monthly') return s.mode === 'weekday' ? T.sum.monthly_wd(s, T.nths[String(s.nth)], T.wdl[s.weekday - 1]) : T.sum.monthly_day(s);
       if (s.type === 'yearly') return T.sum.yearly(s.dates.map((d) => this._fmtMd(d)).join(', '));
       return T.sum.once(s.dates.map((d) => this._fmtDate(d)).join(', '));
     }
     openAdd() { this._ed = this._new(); this._render(); setTimeout(() => this.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); }
     _new() { const s = this._snap(); return { id: null, title: '', points: null, persons: s && s.persons[0] ? [s.persons[0].id] : [], rotate: false, window: 7,
-      schedule: { type: 'interval', every: 6, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [] } }; }
+      schedule: { type: 'interval', every: 6, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], from: 'calendar' } }; }
     _click(e) {
       const t = e.target; const s = this._snap(); if (!s) return;
       if (t.closest('[data-add]')) { this._ed = this._new(); this._render(); return; }
       const ed = t.closest('[data-edit]');
       if (ed) { const c = s.chores.find((x) => x.id === ed.dataset.edit); this._ed = { id: c.id, title: c.title, points: c.points ?? null, persons: [...(c.persons || [])], rotate: !!c.rotate, window: c.window || 1,
-        schedule: { every: 1, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], ...c.schedule } }; this._render(); return; }
+        schedule: { every: 1, unit: 'months', start: todayIso(), mode: 'day', day: 1, nth: 1, weekday: 6, dates: [], from: 'calendar', ...c.schedule } }; this._render(); return; }
       const dl = t.closest('[data-del]');
       if (dl) { const id = dl.dataset.del; if (this._confirm !== id) { this._confirm = id; this._render(); return; }
         this._confirm = null; this._store.pws('family_planer/chore/delete', { chore_id: id }).catch((er) => { if (er !== (window.FPPIN && window.FPPIN.CANCEL)) this._flash(er); }); return; }
       if (!this._ed) return;
+      const cf = t.closest('[data-cfrom]'); if (cf) { this._ed.schedule.from = cf.dataset.cfrom; this._render(); return; }
       const ty = t.closest('[data-type]'); if (ty) { this._ed.schedule.type = ty.dataset.type; this._render(); return; }
       const pp = t.closest('[data-person]'); if (pp) { const id = pp.dataset.person; const l = this._ed.persons; this._ed.persons = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; this._render(); return; }
       if (t.closest('[data-rotate]')) { this._ed.rotate = !this._ed.rotate; this._render(); return; }
@@ -6808,7 +6809,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     async _save() {
       const e = this._ed; const sc = e.schedule;
       const sched = { type: sc.type };
-      if (sc.type === 'interval') Object.assign(sched, { every: sc.every || 1, unit: sc.unit, start: sc.start });
+      if (sc.type === 'interval') Object.assign(sched, { every: sc.every || 1, unit: sc.unit, start: sc.start, from: sc.from === 'done' ? 'done' : 'calendar' });
       if (sc.type === 'monthly') Object.assign(sched, { every: sc.every || 1, start: sc.start, mode: sc.mode, ...(sc.mode === 'weekday' ? { nth: sc.nth, weekday: sc.weekday } : { day: sc.day }) });
       if (sc.type === 'yearly' || sc.type === 'once') sched.dates = sc.dates;
       if (!e.title.trim() || !e.persons.length || ((sc.type === 'yearly' || sc.type === 'once') && !sc.dates.length)) { this._flash(this.T.err); return; }
@@ -6821,7 +6822,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const T = this.T; const e = this._ed; const sc = e.schedule;
       const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`;
       let rule = '';
-      if (sc.type === 'interval') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="365" data-k="every" value="${sc.every || 1}"> <select class="in" data-k="unit">${Object.entries(T.units).map(([v, l]) => opt(v, l, sc.unit)).join('')}</select> ${esc(T.from)} <input class="in d" type="date" data-k="start" value="${esc(sc.start)}">`;
+      if (sc.type === 'interval') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="365" data-k="every" value="${sc.every || 1}"> <select class="in" data-k="unit">${Object.entries(T.units).map(([v, l]) => opt(v, l, sc.unit)).join('')}</select> ${esc(T.from)} <input class="in d" type="date" data-k="start" value="${esc(sc.start)}">
+        <span class="cfr"><span class="lb">${esc(T.cfrom)}</span><span class="seg" role="group" aria-label="${esc(T.cfrom)}">${[['calendar', T.cal], ['done', T.done]].map(([v, l]) => `<button class="${(sc.from || 'calendar') === v ? 'on' : ''}" data-cfrom="${v}" aria-pressed="${(sc.from || 'calendar') === v}">${esc(l)}</button>`).join('')}</span></span>
+        ${sc.from === 'done' ? `<div class="hint2">${esc(T.cfromH)}</div>` : ''}`;
       if (sc.type === 'monthly') rule = `${esc(T.every)} <input class="in n" type="number" min="1" max="24" data-k="every" value="${sc.every || 1}"> ${esc(T.mdays)} ${esc(T.from)} <input class="in d" type="month" data-k="mstart" value="${esc((sc.start || todayIso()).slice(0, 7))}">
         <select class="in" data-k="mode">${opt('day', T.onday, sc.mode)}${opt('weekday', T.onweekday, sc.mode)}</select>
         ${sc.mode === 'weekday' ? `<select class="in" data-k="nth">${['1', '2', '3', '4', '-1'].map((n) => opt(n, T.nths[n], sc.nth)).join('')}</select><select class="in" data-k="weekday">${T.wdl.map((w, i) => opt(i + 1, w, sc.weekday)).join('')}</select>`
@@ -6863,6 +6866,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .ed{border:1px solid color-mix(in srgb,var(--fp-accent) 50%,transparent);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--fp-bg2,#232323);display:flex;flex-direction:column;gap:12px}
         .in{background:var(--fp-bg4,#2e2e2e);border:1px solid var(--fp-line,#3a3a3a);color:var(--fp-text,#eee);border-radius:9px;height:40px;padding:0 10px;font:inherit;font-size:14px;outline:none;box-sizing:border-box;color-scheme:dark}
         .in:focus{border-color:color-mix(in srgb,var(--fp-accent) 70%,transparent)}.in.t{width:100%;font-size:16px;height:44px}.in.n{width:76px;text-align:center}.in.d{width:auto}
+        .cfr{display:inline-flex;align-items:center;gap:8px;margin-left:10px}.hint2{flex-basis:100%;font-size:12px;color:var(--fp-text2,#999);margin-top:6px}
         .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button,.pc{height:36px;border-radius:18px;border:1px solid var(--fp-line,#3a3a3a);background:var(--fp-bg3,#2b2b2b);color:var(--fp-text2,#ccc);font:inherit;font-size:13px;padding:0 14px;cursor:pointer}
         .seg button.on{background:color-mix(in srgb,var(--fp-accent) 1600%,transparent);border-color:color-mix(in srgb,var(--fp-accent) 60%,transparent);color:${G};font-weight:600}
         .pc{border-left:4px solid var(--c,#666)}.pc.on{background:var(--fp-bg4,#333);color:var(--fp-text,#fff);border-color:var(--c,${G})}.pc.tg{border-left:1px solid var(--fp-line,#3a3a3a)}.pc.tg.on{color:${G};border-color:${G}}
@@ -6872,7 +6876,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .dchip button{border:none;background:none;color:var(--fp-text2,#999);cursor:pointer;font-size:12px}.adl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fp-text2,#999)}
         .sg{height:38px;border-radius:19px;background:var(--fp-bg4,#2e2e2e);border:1px solid var(--fp-line,#3a3a3a);color:var(--fp-text2,#ccc);font:inherit;font-size:13px;padding:0 16px;cursor:pointer}.sg.ok{background:${G};border-color:${G};color:var(--fp-on-accent,#141414);font-weight:600}
         .msg{color:#e06b6b;font-size:13px;margin-top:8px}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>${this._cfg.dialog ? `<div class="card"><h2>${esc(T.add.replace(/^\+\s*/, ""))}</h2>${this._ed ? this._editor(s) : ''}${this._msg ? `<div class="msg">${esc(this._msg)}</div>` : ''}</div>` : `<div class="card"><h2>${esc(T.title)}</h2><div class="sub">${esc(T.sub)}</div>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>${this._cfg.dialog ? `<div class="card"><h2>${esc(T.add.replace(/^\+\s*/, ""))}</h2>${this._ed ? this._editor(s) : ''}${this._msg ? `<div class="msg">${esc(this._msg)}</div>` : ''}</div>` : `<div class="card"><h2>${esc(T.title)}</h2><div class="sub">${esc(T.sub)}</div>
         ${this._ed ? this._editor(s) : ''}
         ${rows || (this._ed ? '' : `<div class="none">${esc(T.none)}</div>`)}
         ${this._ed ? '' : `<button class="add" data-add>${esc(T.add)}</button>`}
@@ -6992,7 +6996,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .dlg{background:var(--fp-bg2,#232323);border:1px solid var(--fp-line,#3a3a3a);border-radius:14px;padding:18px;width:min(420px,92%)}.dh{font-size:16px;font-weight:600;margin-bottom:14px;line-height:1.4}
         .ea{display:flex;gap:8px}.sp{flex:1}
         .msg{position:absolute;right:14px;top:12px;background:#3a2626;border:1px solid #e06b6b;color:#fdd;padding:6px 12px;border-radius:10px;font-size:13px}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style><div class="card">
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style><div class="card">
         <h3>${esc(this._cfg.dialog ? T.neu : T.title)}</h3>${this._cfg.dialog ? '' : `<div class="sub">${esc(T.sub)}</div>`}
         ${this._cfg.dialog ? '' : groups.length ? `<div class="grid">${groups.map(({ p, list }) => `<div class="g" style="--c:${COLOR(p.color)}"><div class="gn">${esc(p.name)}</div>
           ${list.map((x) => `<div class="row"><button class="t${x.done ? ' done' : ''}" data-todo="${esc(x.id)}"><span class="box">${x.done ? '✓' : ''}</span><span class="tt">${esc(x.title)}</span>${this._pts(s, x) ? `<span class="pt">+${this._pts(s, x)}</span>` : ''}</button>
@@ -7044,9 +7048,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       F('language', 'select', 'Sprache des Family Planers', 'Family Planer language', 'Automatisch wie Profil/Home Assistant, oder fest Deutsch bzw. Englisch – unabhängig von Home Assistant.', 'Automatic like your profile/Home Assistant, or fixed German or English – independent of Home Assistant.',
         { opts: [['auto', { de: 'Automatisch', en: 'Automatic' }], ['de', 'Deutsch'], ['en', 'English']] }),
       F('theme', 'select', 'Design', 'Design', 'Farben des Planers.', 'Colours of the planner.',
-        { opts: [['ha', { de: 'Standard (wie Home Assistant)', en: 'Standard (like Home Assistant)' }], ['light', { de: 'Hell', en: 'Light' }], ['dark', { de: 'Dunkel', en: 'Dark' }], ['rainbow', { de: 'Regenbogen', en: 'Rainbow' }], ['space', { de: 'Weltall', en: 'Space' }]] }),
-      F('style', 'select', 'Stil der Flächen', 'Surface style', 'Transparent und Glas lassen den Hintergrund des Designs durchscheinen.', 'Transparent and glass let the design\'s background shine through.',
-        { opts: [['standard', { de: 'Standard', en: 'Standard' }], ['transparent', { de: 'Transparent', en: 'Transparent' }], ['glass', { de: 'Glas', en: 'Glass' }]] }),
+        { opts: [['ha', { de: 'Standard (wie Home Assistant)', en: 'Standard (like Home Assistant)' }], ['light', { de: 'Hell', en: 'Light' }], ['dark', { de: 'Dunkel', en: 'Dark' }]] }),
+      F('accent', 'select', 'Akzent', 'Accent', 'Farbe der feinen Linie unter der Kopfzeile, der Diagramme und der Feiern. Knöpfe bleiben in der Home-Assistant-Farbe.', 'Colour of the thin line under the top bar, of charts and of celebrations. Buttons keep the Home Assistant colour.',
+        { opts: [['normal', { de: 'Normal (Blau)', en: 'Normal (blue)' }], ['neon', { de: 'Neon (Violett, Magenta, Orange, Türkis)', en: 'Neon (violet, magenta, orange, turquoise)' }], ['aurora', { de: 'Aurora (Türkis, Grün, Blau, Violett)', en: 'Aurora (turquoise, green, blue, violet)' }]] }),
+      F('motion', 'select', 'Bewegung', 'Motion', 'Voll: alle Animationen. Ruhig: kurze Übergänge, kein Konfetti. Aus: nichts bewegt sich.', 'Full: all animations. Calm: short transitions, no confetti. Off: nothing moves.',
+        { opts: [['full', { de: 'Voll', en: 'Full' }], ['calm', { de: 'Ruhig', en: 'Calm' }], ['off', { de: 'Aus', en: 'Off' }]] }),
       F('nav', 'nav', 'Navigation: Reihenfolge und sichtbare Knöpfe', 'Navigation: order and visible buttons', 'Mit den Pfeilen verschieben, mit dem Schalter ein- oder ausblenden. „Einstellungen“ bleibt immer sichtbar. Der Ämtliplan steckt jetzt auch unter Einstellungen → Ämtli.', 'Move with the arrows, show or hide with the switch. "Settings" always stays visible. The chore plan is now also under Settings → Chores.'),
       F('nav_title', 'bool', 'Titel statt Uhrzeit in der Navigation', 'Title instead of the time in the navigation', 'Zeigt links den Namen des Planers statt Uhrzeit und Datum.', 'Shows the planner\'s name on the left instead of the time and date.'),
       F('fullscreen_dblclick', 'bool', 'Vollbild per Doppeltippen', 'Fullscreen on double tap', 'Doppeltippen auf eine freie Stelle blendet Kopfzeile und Seitenleiste aus; nochmals doppeltippen holt sie zurück.', 'Double-tap an empty spot to hide header and sidebar; double-tap again to bring them back.'),
@@ -7065,7 +7071,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       F('school_window', 'num', 'Schule nur rund um die Schulzeit zeigen', 'Show school only around school time', 'So viele Minuten vor dem Losgehen bis nach dem Heimkommen erscheint der Schulblock in der Ansicht „Alles“ (0 = immer).', 'Minutes before leaving and after being home in which the school block shows in the "All" view (0 = always).', { min: 0, max: 240, unit: 'min' }),
       F('school_calendar', 'bool', 'Schul-Kalender als Entität', 'School calendar as entity', 'Pro Person mit Stundenplan ein Kalender in Home Assistant (calendar.…_schule): ein Termin pro Schulblock, in der Beschreibung „los“, „zuhause“ und die Lektionen mit Zimmer. Für Kalender-Karten und Automationen.', 'One calendar per person with a timetable in Home Assistant (calendar.…_school): one event per school block, the description holds "leave", "home" and the lessons with room. For calendar cards and automations.'),
       F('school_sensors', 'bool', 'Sensoren „Schule: los“ und „Schule: zuhause“', 'Sensors "School: leave" and "School: home"', 'Pro Person mit Stundenplan zwei Zeit-Sensoren mit dem nächsten Losgehen und Heimkommen – z. B. für eine Ansage 10 Minuten vor dem Losgehen.', 'Two time sensors per person with a timetable with the next leaving and coming home – e.g. for an announcement 10 minutes before leaving.'),
-      F('hide_done', 'bool', 'Erledigtes in „Alles“ ausblenden', 'Hide done items in "All"', 'Erledigte Ämtli, Sonderämtli und To-dos verschwinden 30 Sekunden nach dem Abhaken aus „Alles“ – so wird die Ansicht gegen Abend übersichtlicher. Unter „Ämtli“ bzw. „Extras“ sieht man sie weiterhin und kann sie dort zurücknehmen.', 'Done chores, special chores and to-dos leave the "All" view 30 seconds after ticking – keeps it tidy towards the evening. They still show under "Chores" or "Extras", where they can be undone.'),
+      F('hide_done', 'bool', 'Erledigtes in „Alles“ ausblenden', 'Hide done items in "All"', 'Erledigte Ämtli, Extras und To-dos verschwinden 30 Sekunden nach dem Abhaken aus „Alles“ – so wird die Ansicht gegen Abend übersichtlicher. Unter „Ämtli“ bzw. „Extras“ sieht man sie weiterhin und kann sie dort zurücknehmen.', 'Done chores, extras and to-dos leave the "All" view 30 seconds after ticking – keeps it tidy towards the evening. They still show under "Chores" or "Extras", where they can be undone.'),
       F('hide_past', 'num', 'Vergangene Termine in „Alles“ ausblenden nach', 'Hide past events in "All" after', 'So viele Minuten nach dem Ende verschwindet ein Termin aus „Alles“ (0 = nie). Unter „Termine“ bleibt er sichtbar.', 'Minutes after its end an event leaves the "All" view (0 = never). It stays under "Events".', { min: 0, max: 240, unit: 'min' }),
     ] },
     { id: 'house', icon: 'mdi:home-edit-outline', label: { de: 'Haus', en: 'House' } },
@@ -7083,7 +7089,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     { id: 'points', icon: 'mdi:star-circle-outline', label: { de: 'Münzen', en: 'Coins' }, fields: [
       F('mode', 'select', 'Münzen verteilen', 'How coins are given', 'Fair: ein ganz erledigter Tag ist für alle gleich viel wert. Pro Ämtli: mehr Ämtli, mehr Münzen.', 'Fair: a fully completed day is worth the same for everybody. Per chore: more chores, more coins.',
         { opts: [['fair', { de: 'Fair', en: 'Fair' }], ['per_chore', { de: 'Pro Ämtli', en: 'Per chore' }]] }),
-      F('day_points', 'num', 'Münzen für einen ganzen Tag (fair)', 'Points for a full day (fair)', 'Wird auf die Ämtli des Tages verteilt. ⭐ Spezial-Ämtli behalten ihre eigenen Punkte obendrauf.', 'Split across the day\'s chores. ⭐ Special chores keep their own points on top.', { min: 0, max: 1000 }),
+      F('day_points', 'num', 'Münzen für einen ganzen Tag (fair)', 'Points for a full day (fair)', 'Wird auf die Ämtli des Tages verteilt. ⭐ Spezial-Ämtli behalten ihre eigenen Punkte obendrauf.', 'Split across the day\'s chores. ⭐ Chores by date keep their own points on top.', { min: 0, max: 1000 }),
       F('default_points', 'num', 'Münzen pro Ämtli (Standard bzw. Gewicht)', 'Points per chore (default or weight)', 'Pro Ämtli im Ämtliplan änderbar.', 'Can be changed per chore in the chore plan.', { min: 0, max: 1000 }),
       F('day_bonus', 'num', 'Tagesbonus', 'Day bonus', 'Für einen ganz erledigten Tag.', 'For a fully completed day.', { min: 0, max: 1000 }),
       F('streak_bonus', 'num', 'Serienbonus', 'Streak bonus', 'Für jede 7-Tage-Serie.', 'For every 7-day streak.', { min: 0, max: 1000 }),
@@ -7092,7 +7098,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       F('awards', 'awards', 'Pokale & Auszeichnungen', 'Trophies & awards', 'Pro Auszeichnung ein/aus und wie viele Münzen sie bringt (beim Gewinnen, und wieder, wenn man sie neu gewinnt). Klein = ⅓, Mittel = ⅔, Gross = 1×, Riesig = 2× der Münzen für einen ganzen Tag.', 'Per award on/off and how many coins it gives (when won, and again when won anew). Small = ⅓, medium = ⅔, large = 1×, giant = 2× the coins for a full day.'),
       F('season_start', 'md', 'Neue Level-Saison ab', 'New level season from', 'Jedes Schuljahr starten alle wieder bei Level 1. Freigeschaltete Extras und Münzen zum Einlösen bleiben, der Bestwert wird als Abzeichen gespeichert.', 'Every school year everybody starts again at level 1. Unlocked extras and coins to redeem stay; the best level is kept as a badge.'),
       F('level_bonus', 'bool', 'Bonus-Münzen beim Level-Aufstieg', 'Bonus coins on level up', 'Ein voller Tag Münzen pro Level, drei bei einer neuen Stufe (Silber, Gold, Diamant, Rubin).', 'One full day of coins per level, three for a new tier (silver, gold, diamond, ruby).'),
-      F('coin_show', 'bool', 'Münzen als Münze zeigen', 'Show coins as a coin', 'Münzen erscheinen mit einem kleinen Münze (Silberring, Goldkern) – bei Ämtli, To-dos, Sonderämtli, Belohnungen und in der Statistik. Beim Abhaken fliegt der Münze zum Bild der Person. Aus = nur die Zahl wie bisher.', 'Coins appear with a small coin (silver ring, gold core) – on chores, to-dos, special chores, rewards and in the statistics. When ticking off, the coin flies to the person. Off = just the number as before.'),
+      F('coin_show', 'bool', 'Münzen als Münze zeigen', 'Show coins as a coin', 'Münzen erscheinen mit einem kleinen Münze (Silberring, Goldkern) – bei Ämtli, To-dos, Extras, Belohnungen und in der Statistik. Beim Abhaken fliegt der Münze zum Bild der Person. Aus = nur die Zahl wie bisher.', 'Coins appear with a small coin (silver ring, gold core) – on chores, to-dos, extras, rewards and in the statistics. When ticking off, the coin flies to the person. Off = just the number as before.'),
       F('coin_letter', 'text', 'Buchstabe auf der Münze', 'Letter on the coin', 'Ein Buchstabe oder eine Ziffer, die auf die Münze geprägt wird, z. B. der Anfangsbuchstabe eurer Familie. Leer = kleiner Ring (der Stern gehört den Tierchen-Punkten).', 'One letter or digit stamped on the coin, e.g. your family initial. Empty = a small ring (the star belongs to the pet points).', { max: 1 }),
       F('stats_period', 'select', 'Statistik: Zeitraum beim Öffnen', 'Statistics: period when opening', 'Welcher Zeitraum auf der Statistik-Seite zuerst gezeigt wird; antippen wechselt jederzeit.', 'Which period the statistics page shows first; a tap switches at any time.',
         { opts: [['w', { de: 'Woche', en: 'Week' }], ['m', { de: 'Monat', en: 'Month' }], ['q', { de: '3 Monate', en: '3 months' }]] }),
@@ -7136,7 +7142,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       F('queue_end', 'time', 'Meldungen spätestens bis', 'Messages not after', '', ''),
       F('queue_rewards', 'bool', 'Freigegebene Belohnungen ansagen', 'Announce approved rewards', '', ''),
       F('reward_hours', 'num', 'Belohnungs-Meldung gültig für', 'Reward message valid for', '0 = bis zum Tageswechsel.', '0 = until the day change.', { min: 0, max: 48, unit: 'h' }),
-      F('queue_special', 'bool', 'Besondere Ämtli ansagen', 'Announce special chores', 'Entfällt, sobald das Ämtli erledigt ist.', 'Dropped once the chore is done.'),
+      F('queue_special', 'bool', 'Ämtli mit Datum ansagen', 'Announce chores by date', 'Entfällt, sobald das Ämtli erledigt ist.', 'Dropped once the chore is done.'),
     ] },
     { id: 'seasons', icon: 'mdi:weather-partly-snowy', label: { de: 'Saisons & Wetter', en: 'Seasons & weather' }, fields: [
       F('enabled', 'bool', 'Saison-Designs', 'Season designs', 'Weihnachten, Ostern, 1. August, Ferien, Geburtstage … legen sich automatisch über das gewählte Design: Kopfbild, Hintergrund, Farbband, Avatar-Extras.', 'Christmas, Easter, Swiss National Day, holidays, birthdays … are laid over the chosen design automatically: header scene, background, band, avatar extras.'),
@@ -7173,10 +7179,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       F('jacuzzi', 'entity', 'Jacuzzi-Temperatur', 'Hot tub temperature', 'Wird von Herbst bis Frühling an trockenen Abenden vorgeschlagen, wenn keine Erwachsenen weg sind.', 'Suggested from autumn to spring on dry evenings when no adult is out.', { domain: 'sensor', classes: ['temperature'] }),
       F('jacuzzi_min', 'num', 'Jacuzzi bereit ab', 'Hot tub ready from', '', '', { min: 20, max: 42, unit: '°' }),
     ] },
-    { id: 'sonder', icon: 'mdi:star-shooting-outline', label: { de: 'Sonderämtli', en: 'Special chores' }, fields: [
-      F('enabled', 'bool', 'Sonderämtli', 'Special chores', 'Lustige Extra-Ämtli nur für Bonuspunkte: nicht erledigt oder abgelaufen verschlechtert die Zuverlässigkeit (%) nie.', 'Fun extra chores for bonus points only: not done or expired never lowers the reliability (%).'),
-      F('surprise_per_week', 'num', 'Überraschungs-Ämtli pro Kind', 'Surprise chores per child', 'Pro Woche höchstens so viele zufällig zugeteilte Sonderämtli.', 'At most this many randomly assigned special chores per week.', { min: 0, max: 14 }),
-      F('max_open', 'num', 'Höchstens gleichzeitig offen', 'At most open at the same time', 'Im Freiwillig-Feld.', 'In the volunteer tile.', { min: 1, max: 20 }),
+    { id: 'sonder', icon: 'mdi:star-shooting-outline', label: { de: 'Extras', en: 'Extras' }, fields: [
+      F('enabled', 'bool', 'Extras', 'Extras', 'Lustige Extra-Ämtli nur für Bonuspunkte: nicht erledigt oder abgelaufen verschlechtert die Zuverlässigkeit (%) nie.', 'Fun extra chores for bonus points only: not done or expired never lowers the reliability (%).'),
+      F('surprise_per_week', 'num', 'Überraschungs-Ämtli pro Kind', 'Surprise chores per child', 'Pro Woche höchstens so viele zufällig zugeteilte Extras.', 'At most this many randomly assigned extras per week.', { min: 0, max: 14 }),
+      F('max_open', 'num', 'Höchstens gleichzeitig offen', 'At most open at the same time', 'Im Feld „Extras“.', 'In the extras tile.', { min: 1, max: 20 }),
     ] },
     { id: 'pets', icon: 'mdi:paw', label: { de: 'Tierchen', en: 'Pets' }, fields: [
       F('enabled', 'bool', 'Tierchen', 'Pets', 'Jede Person hat Tierchen, die mit Ämtli wachsen: jedes Ämtli gibt gleich viele Tierchen-Punkte wie Münzen. Ausgeschaltet verschwinden Seite, Tierchen und Glücksrad – gespeichert bleibt alles.', 'Everyone has pets that grow with chores: every chore gives as many pet points as coins. Switched off, the page, pets and wheel disappear – everything stays saved.'),
@@ -7201,8 +7207,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   // tab order on the page
   const ORDER = ['pics', 'general', 'house', 'persons', 'chores', 'sonder', 'points', 'pets', 'todos', 'vacation', 'seasons', 'announce', 'screen', 'status'];
   const NAVL = { de: { planer: 'Planer', aemtliplan: 'Ämtliplan', belohnungen: 'Münzen & Belohnungen', statistik: 'Statistik', tierchen: 'Tierchen', einstellungen: 'Einstellungen' }, en: { planer: 'Planner', aemtliplan: 'Chore plan', belohnungen: 'Rewards', statistik: 'Statistics', tierchen: 'Pets', einstellungen: 'Settings' } };
-  const AWN = { de: { trophy: 'Pokal des Monats', crown: 'Krone der Woche', perfect: 'Perfekte Woche', bee: 'Fleissbiene', weekend: 'Wochenend-Held', climber: 'Aufsteiger', ontime: 'Pünktlich-Profi', volunteer: 'Freiwilligen-Champion', rescue: 'Retter in der Not', diamond: 'Diamant-Serie', milestone: 'Meilensteine', team: 'Familien-Teamwork' },
-    en: { trophy: 'Trophy of the month', crown: 'Crown of the week', perfect: 'Perfect week', bee: 'Busy bee', weekend: 'Weekend hero', climber: 'Climber', ontime: 'On-time pro', volunteer: 'Volunteer champion', rescue: 'Rescuer', diamond: 'Diamond streak', milestone: 'Milestones', team: 'Family teamwork' } };
+  const AWN = { de: { trophy: 'Pokal des Monats', crown: 'Krone der Woche', perfect: 'Perfekte Woche', bee: 'Fleissbiene', weekend: 'Wochenend-Held', climber: 'Aufsteiger', ontime: 'Pünktlich-Profi', volunteer: 'Extra-Champion', rescue: 'Retter in der Not', diamond: 'Diamant-Serie', milestone: 'Meilensteine', team: 'Familien-Teamwork' },
+    en: { trophy: 'Trophy of the month', crown: 'Crown of the week', perfect: 'Perfect week', bee: 'Busy bee', weekend: 'Weekend hero', climber: 'Climber', ontime: 'On-time pro', volunteer: 'Extra champion', rescue: 'Rescuer', diamond: 'Diamond streak', milestone: 'Milestones', team: 'Family teamwork' } };
   const AWS = { de: { none: 'Ohne Münzen', s: 'Klein', m: 'Mittel', l: 'Gross', xl: 'Riesig' }, en: { none: 'No points', s: 'Small', m: 'Medium', l: 'Large', xl: 'Giant' } };
   const SECTION = { general: 'general', vacation: 'vacation', points: 'points', todos: 'todos', announce: 'announce', seasons: 'seasons', sonder: 'sonder', pets: 'pets', screen: 'screen', house: 'house' };
   // season events in the settings (keys from the server's catalogue)
@@ -7374,7 +7380,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       if (!this._sonder) { if (!this._sonderBusy) { this._sonderBusy = true; this._sonderLoad().finally(() => { this._sonderBusy = false; }); } return `<div class="hint3">…</div>`; }
       const S = this._sonder; const ed = this._sEdit;
       const SZ = { s: lbl('Klein', 'Small'), m: lbl('Mittel', 'Medium'), l: lbl('Gross', 'Large'), own: lbl('Eigene', 'Own') };
-      const MD = { free: lbl('Freiwillig', 'Volunteer'), each: lbl('Jedes Kind', 'Every child'), surprise: lbl('Überraschung', 'Surprise'), fixed: lbl('Fix', 'Fixed') };
+      const MD = { free: lbl('Wer zuerst', 'First come'), each: lbl('Jedes Kind', 'Every child'), surprise: lbl('Überraschung', 'Surprise'), fixed: lbl('Fix', 'Fixed') };
       const WDS = lang === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
       const when = (d) => { const a = d.anchor || {}; const off = d.off || 0; const lead = off < 0 ? lbl(` · ${-off} T. vorher`, ` · ${-off} d before`) : '';
         const span = d.end_md ? lbl(` · bis ${d.end_md.slice(3)}.${d.end_md.slice(0, 2)}.`, ` · until ${d.end_md.slice(3)}/${d.end_md.slice(0, 2)}`) : lbl(` · ${d.span} T. Zeit`, ` · ${d.span} d`);
@@ -7388,7 +7394,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       if (!this._sOrd) this._sOrd = S.defs.slice().sort((x, y) => (y.on - x.on) || title(x).localeCompare(title(y))).map((d) => d.id);
       const pos = (d) => { const i = this._sOrd.indexOf(d.id); return i < 0 ? -1 : i; };
       const flt = this._sFilt || 'all'; const q = (this._sQ || '').toLowerCase();
-      const FL = [['all', lbl('Alle', 'All')], ['on', lbl('Ein', 'On')], ['off', lbl('Aus', 'Off')], ['own', lbl('Eigene', 'Own')], ['free', lbl('Freiwillig', 'Volunteer')], ['daily', lbl('Täglich', 'Daily')],
+      const FL = [['all', lbl('Alle', 'All')], ['on', lbl('Ein', 'On')], ['off', lbl('Aus', 'Off')], ['own', lbl('Eigene', 'Own')], ['free', lbl('Wer zuerst', 'First come')], ['daily', lbl('Täglich', 'Daily')],
         ['weekly', lbl('Wöchentlich', 'Weekly')], ['occasion', lbl('Anlass', 'Occasion')], ['weather', lbl('Wetter', 'Weather')], ['away', lbl('Wenn weg', 'While away')], ['secret', lbl('Geheim', 'Secret')], ['adult', lbl('Mit Erwachsenem', 'Needs adult')]];
       const shown = S.defs.filter((d) => this._sonderPass(d, flt));
       const filters = `<div class="flt">${FL.map(([k, n]) => { const c = k === 'all' ? S.defs.length : S.defs.filter((d) => this._sonderPass(d, k)).length;
@@ -7397,8 +7403,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         <span class="st"><b>${esc(title(d))}${d.secret ? ' 🤫' : ''}</b><small>${esc(when(d))} · ${esc(MD[d.mode] || d.mode)} · ${esc(SZ[d.size])}${d.size === 'own' ? ' ' + esc(d.pts) : ''}</small></span>
         <button class="sg" data-sedit="${esc(d.id)}">${lbl('Bearbeiten', 'Edit')}</button></div>${ed && ed.id === d.id ? this._sonderForm() : ''}`).join('');
       const miss = S.missing.length ? `<div class="sec2">${lbl('Vorlagen wieder hinzufügen', 'Add templates again')}</div><div class="vch">${S.missing.map((m) => `<button class="chip" data-stpl="${esc(m.id)}">${esc(m.icon)} ${esc(lang === 'en' && m.title_en ? m.title_en : m.title)}</button>`).join('')}</div>` : '';
-      return `<div class="sec2">${lbl('Sonderämtli & Vorlagen', 'Special chores & templates')}</div><div class="hint3">${esc(lbl('Eingeschaltete erscheinen zur richtigen Zeit – freiwillige im Feld „Freiwillig“ beim Planer: Wer zuerst tippt, bekommt es. Wiederkehrende kommen jedes Mal neu.', 'Switched-on ones appear at the right time – volunteer ones in the "Volunteer" tile in the planner: whoever taps first gets it. Recurring ones come back every time.'))}</div>
-        <button class="addb" data-snew>${lbl('+ Neues Sonderämtli', '+ New special chore')}</button>${ed && !ed.id ? this._sonderForm() : ''}${filters}<div class="sdl">${list || `<div class="hint3">${esc(lbl('Nichts gefunden.', 'Nothing found.'))}</div>`}</div>${miss}`;
+      return `<div class="sec2">${lbl('Extras & Vorlagen', 'Extras & templates')}</div><div class="hint3">${esc(lbl('Eingeschaltete erscheinen zur richtigen Zeit – die für alle im Feld „Extras“ beim Planer: Wer zuerst tippt, bekommt es. Wiederkehrende kommen jedes Mal neu.', 'Switched-on ones appear at the right time – the ones for everybody in the "Extras" tile in the planner: whoever taps first gets it. Recurring ones come back every time.'))}</div>
+        <button class="addb" data-snew>${lbl('+ Neues Extra', '+ New extra')}</button>${ed && !ed.id ? this._sonderForm() : ''}${filters}<div class="sdl">${list || `<div class="hint3">${esc(lbl('Nichts gefunden.', 'Nothing found.'))}</div>`}</div>${miss}`;
     }
     _sonderForm() {
       const lang = this._lang; const lbl = (de, en) => (lang === 'en' ? en : de); const d = this._sEdit; const a = d.anchor || { t: 'once' };
@@ -7425,7 +7431,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         ${row(lbl('Titel', 'Title'), `<input class="in" maxlength="80" data-sf="title" value="${esc(d.title || '')}">`)}
         ${row(lbl('Symbol', 'Symbol'), `<input class="in" style="width:80px" maxlength="8" data-sf="icon" value="${esc(d.icon || '⭐')}">`)}
         ${row(lbl('Münzen', 'Coins'), sel('size', [['s', lbl('Klein', 'Small')], ['m', lbl('Mittel', 'Medium')], ['l', lbl('Gross', 'Large')], ['own', lbl('Eigene Zahl', 'Own number')]], d.size) + (d.size === 'own' ? ` <input class="in n" type="number" min="0" max="1000" data-sf="pts" value="${esc(d.pts || 10)}">` : ''), lbl('Nur Bonus-Münzen – zählt nie für die Zuverlässigkeit.', 'Bonus coins only – never counts for reliability.'))}
-        ${row(lbl('Vergabe', 'Assignment'), sel('mode', [['free', lbl('Freiwillig (wer zuerst kommt)', 'Volunteer (first come)')], ['each', lbl('Jedes Kind bekommt eines', 'Every child gets one')], ['surprise', lbl('Überraschung (zufällig)', 'Surprise (random)')], ['fixed', lbl('Fix für die Gewählten', 'Fixed for those chosen')]], d.mode))}
+        ${row(lbl('Vergabe', 'Assignment'), sel('mode', [['free', lbl('Wer zuerst kommt', 'First come')], ['each', lbl('Jedes Kind bekommt eines', 'Every child gets one')], ['surprise', lbl('Überraschung (zufällig)', 'Surprise (random)')], ['fixed', lbl('Fix für die Gewählten', 'Fixed for those chosen')]], d.mode))}
         ${row(lbl('Für', 'For'), `<span class="ents">${persons}</span>`, lbl('Leer = alle Kinder.', 'Empty = all children.'))}
         ${row(lbl('Wann', 'When'), anchorCtl + ' ' + extra)}
         ${row(lbl('Vorlauf', 'Lead time'), `<span class="nw"><input class="in n" type="number" min="0" max="60" data-sf="lead" value="${esc(Math.max(0, -(d.off || 0)))}"><span class="u">${lbl('Tage vorher', 'days before')}</span></span>`, lbl('So früh erscheint es, z. B. Geburtstagskarte 3 Tage vorher.', 'This early it appears, e.g. a birthday card 3 days before.'))}
@@ -7452,7 +7458,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const on = t.closest('[data-son]');
       if (on && this._sonder) { const d = this._sonder.defs.find((x) => x.id === on.dataset.son); if (d) { d.on = on.checked; const { id, ...data } = d; await this._call('family_planer/sonder/save', { sonder_id: id, data }); } return true; }
       const ed = t.closest('[data-sedit]'); if (ed && this._sonder) { const d = this._sonder.defs.find((x) => x.id === ed.dataset.sedit); this._sEdit = this._sEdit && this._sEdit.id === d.id ? null : clone(d); this._render(); return true; }
-      if (t.closest('[data-snew]')) { this._sEdit = { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; this._render(); return true; }
+      if (t.closest('[data-snew]')) { this._sEdit = this._sNew(); this._render(); return true; }
       if (t.closest('[data-scancel]')) { this._sEdit = null; this._render(); return true; }
       const wd = t.closest('[data-swd]'); if (wd && this._sEdit) { const a = this._sEdit.anchor; const n = Number(wd.dataset.swd); a.days = (a.days || []).includes(n) ? a.days.filter((x) => x !== n) : [...(a.days || []), n]; this._render(); return true; }
       const sw = t.closest('[data-saw]'); if (sw && this._sEdit) { const c = this._sEdit.away || []; const k = sw.dataset.saw; this._sEdit.away = c.includes(k) ? c.filter((x) => x !== k) : [...c, k]; this._render(); return true; }
@@ -7558,7 +7564,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
             <div class="row"><span class="lt"><b>${lbl('Rolle', 'Role')}</b><small>${lbl('Kinder stehen oben im Planer und zählen für die Prognosen. Erwachsene können trotzdem Ämtli und Pokale haben.', 'Children are listed first in the planner and count for the forecasts. Adults can still have chores and trophies.')}</small></span><span class="ctl"><select class="in" data-pk="role" data-pi="${i}"><option value="kid" ${p.role !== 'adult' ? 'selected' : ''}>${lbl('Kind', 'Child')}</option><option value="adult" ${p.role === 'adult' ? 'selected' : ''}>${lbl('Erwachsen', 'Adult')}</option></select></span></div>
             <div class="row"><span class="lt"><b>${lbl('Farbe', 'Colour')}</b><small>${lbl('Gilt auch für den Kalender der Person.', 'Also used for the person\'s calendar.')}</small></span><span class="ctl"><input class="col" type="color" data-pk="color" data-pi="${i}" value="${esc(COLOR(p.color))}"></span></div>
             <div class="row"><span class="lt"><b>${lbl('Kalender', 'Calendar')}</b><small>${lbl('Termine dieser Person.', 'Events of this person.')}</small></span><span class="ctl">${this._entSelect(`data-pk="calendar" data-pi="${i}"`, 'calendar', null, p.calendar)}</span></div>
-            <div class="row"><span class="lt"><b>${lbl('Geburtstag', 'Birthday')}</b><small>${lbl('Am Geburtstag feiert der Planer: eigene Saison, animierte Zeile, doppelte Münzen. Das Jahr ist freiwillig (für „wird 10“).', 'On the birthday the planner celebrates: own season, animated row, double coins. The year is optional (for "turns 10").')}</small></span><span class="ctl"><input class="in" style="width:170px" type="date" data-pk="birthday" data-pi="${i}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.birthday || '') ? p.birthday : (p.birthday ? '2000-' + p.birthday : ''))}"></span></div>
+            <div class="row"><span class="lt"><b>${lbl('Geburtstag', 'Birthday')}</b><small>${lbl('Am Geburtstag feiert der Planer: eigene Saison, animierte Zeile, doppelte Münzen. Das Jahr ist optional (für „wird 10“).', 'On the birthday the planner celebrates: own season, animated row, double coins. The year is optional (for "turns 10").')}</small></span><span class="ctl"><input class="in" style="width:170px" type="date" data-pk="birthday" data-pi="${i}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.birthday || '') ? p.birthday : (p.birthday ? '2000-' + p.birthday : ''))}"></span></div>
             <div class="row"><span class="lt"><b>${lbl('Geburtstags-Animation', 'Birthday animation')}</b><small>${lbl('Automatisch = jedes Jahr eine andere, und bei allen verschieden.', 'Automatic = a different one every year, and different for everybody.')}</small></span><span class="ctl"><select class="in" data-pk="bday_anim" data-pi="${i}"><option value="">${lbl('Automatisch', 'Automatic')}</option>${BDA.map((b, n) => `<option value="${n}" ${p.bday_anim === n ? 'selected' : ''}>${esc(b[lang === 'en' ? 1 : 0])}</option>`).join('')}</select></span></div>
             <div class="row"><span class="lt"><b>${lbl('Spitznamen', 'Nicknames')}</b><small>${lbl('Mit Komma getrennt – Termine mit diesem Namen erscheinen bei der Person.', 'Comma separated – events with this name appear at the person.')}</small></span><span class="ctl"><input class="in" maxlength="300" data-pk="aliases" data-pi="${i}" value="${esc((p.aliases || []).join(', '))}"></span></div>
             <div class="sec2">${lbl('Schule & Stundenplan', 'School & timetable')}</div>
@@ -7569,7 +7575,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           </div>` : ''}</div>`; }).join('')}
         <button class="addb" data-padd>${esc(T.newPerson)}</button>`;
     }
+    _sNew() { return { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; }
     _render() {
+      // "+ New" → Extra: open the Extras tab with an empty form (set by the navigation before it switches pages)
+      if (window.__fpSettingsOpen === 'sonder-new') { window.__fpSettingsOpen = null; this._tab = 'sonder'; this._sEdit = this._sNew(); }
       if (!this.shadowRoot || !this._cfg) return;
       const T = this.T; const lang = this._lang;
       const style = `<style>
@@ -7636,7 +7645,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .vrl,.stl{display:flex;flex-direction:column;gap:8px;max-width:980px;margin-bottom:8px}.vr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--fp-bg2,#232323);border:1px solid var(--fp-line,#2a2a2a)}.vr .lt{flex:1;min-width:200px}
         .str{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fp-bg2,#232323);border:1px solid var(--fp-line,#2a2a2a)}.str ha-icon{color:${G}}.str.bad{border-color:#e06b6b}.str.bad ha-icon{color:#e06b6b}
         @media (max-width:700px){.row{grid-template-columns:1fr}}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>`;
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>`;
       const msg = this._msg ? `<div class="msg${this._err ? ' e' : ''}">${esc(this._msg)}</div>` : '';
       if (!this._data) {
         this.shadowRoot.innerHTML = `${style}<div class="card"><div class="top"><h2>${esc(T.title)}</h2>${this._rfBtn()}<button class="tb pin" data-unlock><ha-icon icon="mdi:shield-key-outline"></ha-icon>${esc(T.parent)}</button></div>
@@ -7648,7 +7657,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       if (tab.id === 'pics') body = this._picsView();
       else if (tab.id === 'house') body = this._houseTab();
       else if (tab.id === 'persons') body = this._personsTab();
-      else if (tab.id === 'chores') body = `<div class="hint3">${esc(lang === 'en' ? 'Tap a day to assign a chore. Special chores and to-dos: buttons at the top of the chore plan.' : 'Tag antippen, um ein Ämtli zuzuteilen. Besondere Ämtli und To-dos: Knöpfe oben im Ämtliplan.')}</div><div class="planhost"></div>`;
+      else if (tab.id === 'chores') body = `<div class="hint3">${esc(lang === 'en' ? 'Tap a day to assign a chore. Chores by date and to-dos: "+ New" at the bottom right.' : 'Tag antippen, um ein Ämtli zuzuteilen. Ämtli mit Datum und To-dos: „+ Neu“ unten rechts.')}</div><div class="planhost"></div>`;
       else if (tab.id === 'status') body = this._statusTab();
       else if (tab.id === 'sonder') { const f = this._forms.sonder; body = `<div class="rows">${tab.fields.map((fd) => this._field('sonder', fd, f[fd.k])).join('')}</div><div class="bar"><button class="sg ok" data-savetab>${esc(T.save)}</button></div>` + this._sonderTab(); }
       else {
@@ -7741,7 +7750,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .hc.on{border-color:var(--fp-accent);background:color-mix(in srgb,var(--fp-accent) 1800%,transparent);color:var(--fp-accent);font-weight:600}.hsw{width:40px;height:40px;border-radius:10px;border:3px solid var(--fp-line,#3a3a3a);cursor:pointer}.hsw.on{border-color:#fff}
         .hnote{font-size:12px;color:var(--fp-text2,#9a9a9a);margin:8px 0 0}.hpre{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));margin-top:8px}
         .hpt{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:12px;border:2px solid var(--fp-line,#3a3a3a);background:var(--fp-bg4,#2e2e2e);color:var(--fp-text,#ddd);font:inherit;font-size:13px;cursor:pointer}
-        .hpt svg{width:100%;aspect-ratio:168/152;border-radius:8px;display:block}.hpt.on{border-color:var(--fp-accent);background:color-mix(in srgb,var(--fp-accent) 1800%,transparent);color:var(--fp-accent);font-weight:600}${S.CSS || ''}.card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+        .hpt svg{width:100%;aspect-ratio:168/152;border-radius:8px;display:block}.hpt.on{border-color:var(--fp-accent);background:color-mix(in srgb,var(--fp-accent) 1800%,transparent);color:var(--fp-accent);font-weight:600}${S.CSS || ''}.card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
         <div class="hpv">${scene}</div>
         <div class="hbar"><div class="hch" style="margin:0">${[['tag', lbl('Tag', 'Day')], ['nacht', lbl('Nacht', 'Night')], ['winter', lbl('Winter', 'Winter')]].map(([k, t]) => `<button class="hc${pv === k ? ' on' : ''}" data-hpv="${k}">${esc(t)}</button>`).join('')}</div>
           <button class="hc" data-hreset ${ours ? 'disabled' : ''}>${esc(lbl('Zurück zum Standard-Haus', 'Back to the standard house'))}</button><span style="flex:1"></span><button class="sg ok" data-savetab>${esc(this.T.save)}</button></div>
@@ -8106,7 +8115,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const TXT = {
     de: { lvl: '{n} ist jetzt Level {v} – {t}! ⬆️', lvlB: ' +{b} Münzen', unl: ' · Neu: {u}', day: 'Super, {n}! Alle Ämtli erledigt 🎉', team: 'Familien-Teamwork! Alle haben alles erledigt 🤝', won: '{n}: {a}!',
       a: { trophy: 'Pokal des Monats 🏆', crown: 'Krone der Woche 👑', perfect: 'Perfekte Woche ⭐', bee: 'Fleissbiene 🐝', weekend: 'Wochenend-Held 🦸',
-        climber: 'Aufsteiger 📈', ontime: 'Pünktlich-Profi ⏰', volunteer: 'Freiwilligen-Champion 🙋', rescue: 'Retter in der Not 🛟', diamond: 'Diamant-Serie 💎', milestone: 'Meilenstein {v} 🏅', team: 'Familien-Teamwork 🤝' } },
+        climber: 'Aufsteiger 📈', ontime: 'Pünktlich-Profi ⏰', volunteer: 'Extra-Champion 🙋', rescue: 'Retter in der Not 🛟', diamond: 'Diamant-Serie 💎', milestone: 'Meilenstein {v} 🏅', team: 'Familien-Teamwork 🤝' } },
     en: { lvl: '{n} is now level {v} – {t}! ⬆️', lvlB: ' +{b} points', unl: ' · New: {u}', day: 'Well done, {n}! Every chore done 🎉', team: 'Family teamwork! Everybody did everything 🤝', won: '{n}: {a}!',
       a: { trophy: 'Trophy of the month 🏆', crown: 'Crown of the week 👑', perfect: 'Perfect week ⭐', bee: 'Busy bee 🐝', weekend: 'Weekend hero 🦸',
         climber: 'Climber 📈', ontime: 'On-time pro ⏰', volunteer: 'Volunteer champion 🙋', rescue: 'Rescuer 🛟', diamond: 'Diamond streak 💎', milestone: 'Milestone {v} 🏅', team: 'Family teamwork 🤝' } },
@@ -8150,7 +8159,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     };
     window.requestAnimationFrame(frame);
   }
-  const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // motion setting (Full / Calm / Off): confetti only with Full; the device's "reduce motion" counts as Calm
+  const reduce = () => (window.FPMOTION ? !window.FPMOTION.celebrate() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const shade = (hex, f) => {
     const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex || '#F5C542';
     const n = parseInt(m[1], 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))));
@@ -8235,7 +8245,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         : c.kind === 'day' ? fmt(T.day, { n: name }) : c.kind === 'team' && !c.pid ? T.team
         : fmt(T.won, { n: name, a: fmt(T.a[c.kind] || c.kind, { v: c.value }) });
       if (c.kind === 'team' && c.pid) continue; // the family celebration covers everybody
-      queue.push({ fx: c.fx || 's', color: c.color || '#F5C542', text, rainbow: s.theme === 'rainbow' || c.kind === 'team' });
+      queue.push({ fx: c.fx || 's', color: c.color || '#F5C542', text, rainbow: c.kind === 'team' });
     }
     if (changed) seenPut(store, seen);
     run();
@@ -8987,7 +8997,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const msg = { type: 'family_planer/subscribe' }; if (this.entryId) msg.entry_id = this.entryId;
       this.unsub = this.conn.subscribeMessage((s) => {
         if (s && s.reload) { this._resubscribe(); return; }
-        this.snap = s; this.err = null; if (window.FPSEASON) window.FPSEASON.setSnap(s); if (window.FPAVS) window.FPAVS.setPersons(s.persons); this.subs.forEach((f) => f());
+        this.snap = s; this.err = null; window.__fpDesign = { accent: s.accent, motion: s.motion }; if (window.FPSEASON) window.FPSEASON.setSnap(s); if (window.FPAVS) window.FPAVS.setPersons(s.persons); this.subs.forEach((f) => f());
         if (window.FPCONFETTI) window.FPCONFETTI.check(this);
       }, msg).catch((e) => {
         if (tries > 0 && tries < 30) { setTimeout(() => this._subscribe(tries + 1), 2000); return; }
@@ -9130,25 +9140,28 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       line: 'var(--divider-color,#333)', text: 'var(--primary-text-color,#eee)', text2: 'var(--secondary-text-color,#aaa)', text3: 'var(--disabled-text-color,#777)',
       accent: 'var(--primary-color,#03a9f4)', 'on-accent': 'var(--text-primary-color,#fff)', radius: 'var(--ha-card-border-radius,12px)', font: 'var(--ha-font-family-body,Roboto,sans-serif)',
       grad: 'var(--primary-color,#03a9f4)', page: 'var(--lovelace-background,var(--primary-background-color,#111))', glow: 'none' },
-    light: { bg0: '#eef1f6', bg1: '#ffffff', bg2: '#f6f8fb', bg3: '#eef2f7', bg4: '#e2e8f0', line: '#dbe2ea', text: '#18202b', text2: '#4f5b6a', text3: '#8a95a5',
-      accent: '#2F6FED', 'on-accent': '#ffffff', radius: '18px', font: SYS, grad: 'linear-gradient(90deg,#2F6FED,#21B5C9)',
-      page: 'radial-gradient(900px 500px at 0% 0%,#dfe9ff 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#dff7f2 0%,transparent 60%),#eef1f6', glow: '0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06)' },
-    dark: { bg0: '#0f1115', bg1: '#171a20', bg2: '#1c2027', bg3: '#232831', bg4: '#2c323d', line: '#2f3541', text: '#eef1f5', text2: '#a9b1bd', text3: '#6f7886',
-      accent: '#69C350', 'on-accent': '#0f1115', radius: '16px', font: SYS, grad: 'linear-gradient(90deg,#69C350,#3FBF9B)',
-      page: 'radial-gradient(1200px 600px at 10% -10%,#1d2531 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#16241c 0%,transparent 55%),#0f1115', glow: '0 6px 20px rgba(0,0,0,.35)' },
-    rainbow: { bg0: '#121018', bg1: '#1a1722', bg2: '#201c2a', bg3: '#272233', bg4: '#30293e', line: '#3b3350', text: '#f6f3fb', text2: '#bcb3cc', text3: '#82799a',
-      accent: '#FF6FAE', 'on-accent': '#1a0f18', radius: '20px', font: SYS, grad: 'linear-gradient(135deg,#FF6FAE,#8F6BFF)', band: RAINBOW,
-      page: 'radial-gradient(700px 420px at 0% 0%,rgba(255,95,109,.22),transparent 60%),radial-gradient(700px 420px at 100% 10%,rgba(79,163,224,.22),transparent 60%),radial-gradient(800px 500px at 50% 110%,rgba(143,107,255,.25),transparent 60%),#121018', glow: '0 8px 28px rgba(255,111,174,.12)' },
-    space: { bg0: '#0a0c1d', bg1: '#11142b', bg2: '#161a36', bg3: '#1c2142', bg4: '#252b52', line: '#2b3263', text: '#eef0ff', text2: '#aab1d8', text3: '#6e76a6',
-      accent: '#7C9CFF', 'on-accent': '#0a0c1d', radius: '18px', font: SYS, grad: 'linear-gradient(90deg,#7C9CFF,#B07CFF,#5CE1E6)',
-      page: STARS + ',radial-gradient(900px 600px at 80% -10%,rgba(124,92,255,.35),transparent 60%),radial-gradient(800px 600px at -10% 110%,rgba(92,225,230,.18),transparent 60%),linear-gradient(180deg,#0a0c1d,#140f2e)', glow: '0 0 0 1px rgba(124,156,255,.08),0 10px 30px rgba(8,10,30,.5)' },
+    // shared design (14.12.2026): HA neutrals, HA blue for buttons and choices; colour only in the accent line
+    light: { bg0: '#fafafa', bg1: '#ffffff', bg2: '#f3f3f3', bg3: '#eeeeee', bg4: '#e3e3e3', line: 'rgba(0,0,0,.12)', text: '#141414', text2: '#5e5e5e', text3: '#8a8a8a',
+      accent: '#009ac7', 'on-accent': '#ffffff', radius: '12px', font: 'Roboto,Noto,system-ui,sans-serif', grad: '#009ac7', page: '#fafafa', glow: 'none' },
+    dark: { bg0: '#111111', bg1: '#1c1c1c', bg2: '#202020', bg3: '#282828', bg4: '#323232', line: 'rgba(225,225,225,.12)', text: '#e1e1e1', text2: '#9b9b9b', text3: '#6f6f6f',
+      accent: '#009ac7', 'on-accent': '#ffffff', radius: '12px', font: 'Roboto,Noto,system-ui,sans-serif', grad: '#009ac7', page: '#111111', glow: 'none' },
   };
-  const THEME_ALIAS = { loxone: 'dark', apple: 'dark', google: 'dark', nord: 'dark' };
+  // accents: only the 3-px line under the top bar, data and celebrations (never buttons, text or surfaces)
+  const ACCENTS = { normal: ['#009ac7', '#009ac7', '#009ac7', '#009ac7'], neon: ['#8b5cff', '#ff2d95', '#ff8a00', '#00d4c8'], aurora: ['#00d4c8', '#3ee08a', '#4d7cff', '#8b5cff'] };
+  const ACCENT_NAMES = { normal: { de: 'Normal', en: 'Normal' }, neon: { de: 'Neon', en: 'Neon' }, aurora: { de: 'Aurora', en: 'Aurora' } };
+  const MOTION_NAMES = { full: { de: 'Voll', en: 'Full' }, calm: { de: 'Ruhig', en: 'Calm' }, off: { de: 'Aus', en: 'Off' } };
+  const accentName = (a) => (ACCENTS[a] ? a : 'neon');
+  // motion: full = everything · calm = no confetti or big celebrations · off = nothing moves; the device's "reduce motion" counts as calm
+  const reducedOS = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  window.FPMOTION = {
+    level: () => { const m = (window.__fpDesign || {}).motion; const l = m === 'calm' || m === 'off' ? m : 'full'; return l === 'full' && reducedOS() ? 'calm' : l; },
+    celebrate: () => window.FPMOTION.level() === 'full',
+    still: () => window.FPMOTION.level() === 'off' || reducedOS(),
+  };
+  const THEME_ALIAS = { loxone: 'dark', apple: 'dark', google: 'dark', nord: 'dark', rainbow: 'dark', space: 'dark' };
   const themeName = (n) => (THEMES[n] ? n : THEMES[THEME_ALIAS[n]] ? THEME_ALIAS[n] : 'ha');
-  const STYLES = ['standard', 'transparent', 'glass'];
-  const THEME_NAMES = { ha: { de: 'Standard', en: 'Standard' }, light: { de: 'Hell', en: 'Light' }, dark: { de: 'Dunkel', en: 'Dark' },
-    rainbow: { de: 'Regenbogen', en: 'Rainbow' }, space: { de: 'Weltall', en: 'Space' } };
-  const STYLE_NAMES = { standard: { de: 'Standard', en: 'Standard' }, transparent: { de: 'Transparent', en: 'Transparent' }, glass: { de: 'Glas', en: 'Glass' } };
+  const STYLES = ['standard'];
+  const THEME_NAMES = { ha: { de: 'Standard', en: 'Standard' }, light: { de: 'Hell', en: 'Light' }, dark: { de: 'Dunkel', en: 'Dark' } };
   // surfaces of a design in a style: transparent = see-through, glass = see-through + frosted blur + light edge
   const surfaces = (t, style) => {
     if (style === 'transparent' || style === 'glass') {
@@ -9174,7 +9187,15 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const themeSwatch = (name) => { const t = THEMES[themeName(name)];
     return `<span class="sw" style="background:${t.bg1};border-color:${t.line}"><i style="background:${t.grad}"></i><i style="background:${t.bg4}"></i><i style="background:${t.text2}"></i></span>`; };
   const applyTheme = (el, name, style) => {
-    const n = themeName(name); const t = THEMES[n]; const st = STYLES.includes(style) ? style : 'standard'; const f = surfaces(t, st);
+    const n = themeName(name); const t = THEMES[n]; const st = 'standard'; const f = surfaces(t, st);
+    const dz = window.__fpDesign || {}; const ac = ACCENTS[accentName(dz.accent)];
+    const dark = n === 'dark' || (n === 'ha' && !!(document.documentElement.matches && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    const acc = { 'akzent-1': ac[0], 'akzent-2': ac[1], 'akzent-3': ac[2], 'akzent-4': ac[3],
+      'akzent-linie': accentName(dz.accent) === 'normal' ? ac[0] : `linear-gradient(90deg,${ac.join(',')})`,
+      'akzent-glow': dark && accentName(dz.accent) !== 'normal' ? `0 0 8px color-mix(in srgb,${ac[0]} 60%,transparent)` : 'none',
+      motion: window.FPMOTION.level() };
+    Object.entries(acc).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));
+    el.dataset.fpMotion = window.FPMOTION.level();
     const SE = window.FPSEASON; const sPage = SE ? SE.page() : ''; const sBand = SE ? SE.band() : '';
     const page = sPage ? `${sPage},${t.page}` : t.page;
     Object.entries({ band: 'none', ...t, pop: t.bg1, ...f, ...(sBand ? { band: sBand } : {}), page }).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));
@@ -9182,6 +9203,29 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     // the page background is also offered globally, so a dashboard view can use background: var(--fp-page)
     document.documentElement.style.setProperty('--fp-page', page);
   };
+  // the form for a new Ämtli (by date) or To-do in a window of its own (chore plan and "+ Neu")
+  const openAdd = (store, kind, lang, cfg) => {
+    if (kind !== 'special' && kind !== 'todo') return;
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,10,.72);padding:6vh 3vw;overflow:auto;box-sizing:border-box';
+    const box = document.createElement('div'); box.style.cssText = 'position:relative;width:min(760px,100%)';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Schliessen');
+    x.style.cssText = 'position:absolute;right:10px;top:12px;z-index:5;width:44px;height:44px;border-radius:22px;border:1px solid var(--fp-line,#3a3a3a);background:var(--fp-bg3,#2b2b2b);color:var(--fp-text,#ddd);font-size:18px;cursor:pointer';
+    const el = document.createElement(kind === 'special' ? 'fp-special-inner' : 'fp-todos-inner'); el.store = store; el.setConfig({ lang, dialog: true });
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    x.addEventListener('click', close); ov.addEventListener('click', (e) => { if (e.target === ov) close(); }); el.addEventListener('fp-dialog-close', close);
+    document.addEventListener('keydown', esc);
+    box.append(x, el); ov.appendChild(box); document.body.appendChild(ov); // on body: a card above must not clip it
+    const sn = store.snap; if (sn) applyTheme(ov, (cfg && cfg.theme) || sn.theme, 'standard');
+    if (kind === 'special') el.openAdd(); else setTimeout(() => el.focusAdd && el.focusAdd(), 50);
+  };
+  // the three kinds: same icon, word and colour everywhere (shared design 14.12.2026)
+  const KINDS = [
+    { k: 'special', icon: 'mdi:autorenew', c: '#009ac7', de: ['Ämtli', 'Kommt wieder – nach Datum oder alle paar Tage.'], en: ['Chore', 'Comes back – by date or every few days.'] },
+    { k: 'todo', icon: 'mdi:checkbox-marked-outline', c: '#43a047', de: ['To-do', 'Einmal, ohne Datum. Bleibt, bis es erledigt ist.'], en: ['To-do', 'Once, without a date. Stays until it is done.'] },
+    { k: 'extra', icon: 'mdi:star', c: '#ffc107', de: ['Extra', 'Bonus-Münzen. Wer zuerst kommt, jedes Kind oder als Überraschung.'], en: ['Extra', 'Bonus coins. First come, every child or as a surprise.'] },
+  ];
   const MSG = { de: { off: 'Das Modul „{m}“ ist ausgeschaltet. Einschalten unter Einstellungen → Geräte & Dienste → Family Planer → Konfigurieren → Module.', week: 'Wochenplan', moved: 'Die Listen sind seit Version 0.25.0 in der eigenen Integration „Family Lists“. Bitte diese Karte durch die Karte von Family Lists ersetzen.' },
     en: { off: 'The module "{m}" is switched off. Switch it on under Settings → Devices & services → Family Planer → Configure → Modules.', week: 'Week plan', moved: 'Since version 0.25.0 the lists live in the separate integration "Family Lists". Please replace this card with the Family Lists card.' } };
 
@@ -9217,23 +9261,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       }
       return this._winBox;
     }
-    // "+ Special chore" / "+ To-do" of the chore plan: the form opens in a window of its own
-    _addDialog(kind, lang) {
-      if (kind !== 'special' && kind !== 'todo') return;
-      const ov = document.createElement('div');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,10,10,.72);padding:6vh 3vw;overflow:auto;box-sizing:border-box';
-      const box = document.createElement('div'); box.style.cssText = 'position:relative;width:min(760px,100%)';
-      const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', lang === 'en' ? 'Close' : 'Schliessen');
-      x.style.cssText = 'position:absolute;right:10px;top:12px;z-index:5;width:40px;height:40px;border-radius:20px;border:1px solid #3a3a3a;background:#2b2b2b;color:#ddd;font-size:18px;cursor:pointer';
-      const el = document.createElement(kind === 'special' ? 'fp-special-inner' : 'fp-todos-inner'); el.store = this._store; el.setConfig({ lang, dialog: true });
-      const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
-      const esc = (e) => { if (e.key === 'Escape') close(); };
-      x.addEventListener('click', close); ov.addEventListener('click', (e) => { if (e.target === ov) close(); }); el.addEventListener('fp-dialog-close', close);
-      document.addEventListener('keydown', esc);
-      box.append(x, el); ov.appendChild(box); document.body.appendChild(ov);  // on body: a glass card above must not clip it
-      const sn = this._store.snap; if (sn) applyTheme(ov, this._cfg.theme || sn.theme, this._cfg.style || sn.style);
-      if (kind === 'special') el.openAdd(); else setTimeout(() => el.focusAdd && el.focusAdd(), 50);
-    }
+    // "+ Ämtli mit Datum" / "+ To-do" of the chore plan: the form opens in a window of its own
+    _addDialog(kind, lang) { openAdd(this._store, kind, lang, this._cfg); }
     _showTodos(on, add) { if (this._win) this._win.style.display = on ? 'flex' : 'none'; if (on && this._todos) { this._todos.update(); if (add && this._todos.focusAdd) setTimeout(() => this._todos.focusAdd(), 50); } }
     getCardSize() { return this._cfg && this._cfg.view === 'plan' ? 10 : 12; }
     getGridOptions() { return { columns: 'full', min_rows: 6 }; }
@@ -9308,11 +9337,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const NAV_VIEW = { planer: 'week', aemtliplan: 'plan', belohnungen: 'rewards', statistik: 'stats', tierchen: 'pets', einstellungen: 'settings' };
   const NAV_T = {
     de: { wd: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], mon: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
-      design: 'Design', refresh: 'Kalender und Listen aktualisieren', style: 'Stil', err: 'Konnte nicht gespeichert werden.', vac: 'Ferien prüfen', vacHint: 'In den nächsten zwei Wochen stehen Ferien im Kalender. Für wen gelten sie, und seid ihr weg oder hier?', vacEmpty: 'In den nächsten zwei Wochen steht keine Abwesenheit im Kalender.', awWho: 'Wer ist weg?', awNone: 'Gerade ist niemand weg.', awUntil: 'weg bis {d}', awAt: 'heute ab {t} weg', awTomAt: 'morgen ab {t} weg', awTom: 'ab morgen weg', wds: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+      design: 'Design', refresh: 'Kalender und Listen aktualisieren', style: 'Stil', accent: 'Akzent', accentHint: 'Farbe der Linie oben, der Diagramme und der Feiern. Knöpfe bleiben blau.', motion: 'Bewegung', motionHint: 'Ruhig: kein Konfetti. Aus: nichts bewegt sich.', err: 'Konnte nicht gespeichert werden.', vac: 'Ferien prüfen', vacHint: 'In den nächsten zwei Wochen stehen Ferien im Kalender. Für wen gelten sie, und seid ihr weg oder hier?', vacEmpty: 'In den nächsten zwei Wochen steht keine Abwesenheit im Kalender.', awWho: 'Wer ist weg?', awNone: 'Gerade ist niemand weg.', awUntil: 'weg bis {d}', awAt: 'heute ab {t} weg', awTomAt: 'morgen ab {t} weg', awTom: 'ab morgen weg', wds: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
       lblQ: 'Anzeigen als', lblF: 'Ferien', lblW: 'Abwesend', away: 'Weg – Ämtli pausieren', home: 'Hier – Ämtli laufen weiter', close: 'Schliessen', open: 'offen', all: 'alle', fam: 'Ganze Familie', opt: 'Optional – lange Termine', optHint: 'Keine Ferien-Wörter, aber länger als die eingestellte Stundenzahl. Ohne Entscheid laufen die Ämtli weiter.',
       miss: 'Ansicht „{p}“ fehlt in diesem Dashboard. Ansicht mit diesem Pfad anlegen oder in der Navigationskarte unter paths: anpassen.' },
     en: { wd: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], mon: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-      design: 'Design', refresh: 'Refresh calendars and lists', style: 'Style', err: 'Could not be saved.', vac: 'Check holidays', vacHint: 'Your calendar has holidays in the next two weeks. Who do they apply to, and are you away or here?', vacEmpty: 'No absence in the calendar for the next two weeks.', awWho: 'Who is away?', awNone: 'Nobody is away right now.', awUntil: 'away until {d}', awAt: 'away from {t} today', awTomAt: 'away tomorrow from {t}', awTom: 'away from tomorrow', wds: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      design: 'Design', refresh: 'Refresh calendars and lists', style: 'Style', accent: 'Accent', accentHint: 'Colour of the line at the top, of charts and of celebrations. Buttons stay blue.', motion: 'Motion', motionHint: 'Calm: no confetti. Off: nothing moves.', err: 'Could not be saved.', vac: 'Check holidays', vacHint: 'Your calendar has holidays in the next two weeks. Who do they apply to, and are you away or here?', vacEmpty: 'No absence in the calendar for the next two weeks.', awWho: 'Who is away?', awNone: 'Nobody is away right now.', awUntil: 'away until {d}', awAt: 'away from {t} today', awTomAt: 'away tomorrow from {t}', awTom: 'away from tomorrow', wds: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       lblQ: 'Show as', lblF: 'Holiday', lblW: 'Away', away: 'Away – pause chores', home: 'Here – chores go on', close: 'Close', open: 'open', all: 'all', fam: 'Whole family', opt: 'Optional – long events', optHint: 'No holiday words, but longer than the set number of hours. Without a decision chores go on.',
       miss: 'View "{p}" is missing in this dashboard. Add a view with this path or change it under paths: in the navigation card.' } };
   const NAV_POPCSS = `.pop .aw{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;margin:4px 0;border-radius:10px;background:var(--fp-bg2);font-size:13px}.pop .vb button.sel{outline:2px solid var(--fp-accent)}
@@ -9324,9 +9353,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .oh{font-size:12px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1px;margin:14px 2px 4px}.oh2{font-size:12px;color:var(--fp-text3);margin:0 2px 8px}
         .pop{width:min(620px,calc(100vw - 16px));box-sizing:border-box;max-height:calc(100vh - 90px);overflow:auto;background:var(--fp-pop,var(--fp-bg1));color:var(--fp-text);font-family:var(--fp-font);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);box-shadow:0 14px 40px rgba(0,0,0,.45);padding:14px;-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none)}
         .ph{font-size:12px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1px;margin:2px 2px 10px;display:flex;align-items:center;gap:6px}.ph .x{margin-left:auto;height:30px;padding:0 10px}
-        .tg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-        .tg button,.sg button{height:auto;flex-direction:column;align-items:stretch;padding:7px;gap:6px;border-radius:12px;font-size:12px;color:var(--fp-text)}
-        .tg button.on,.sg button.on{border-width:2px}
+        .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sg,.ag{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.asw{display:block;height:6px;border-radius:3px}
+        .tg button,.sg button,.ag button{height:auto;min-height:44px;flex-direction:column;align-items:stretch;padding:7px;gap:6px;border-radius:12px;font-size:12px;color:var(--fp-text)}
+        .tg button.on,.sg button.on,.ag button.on{border-width:2px}
         .tn{display:flex;align-items:center;justify-content:center;gap:4px}.tn ha-icon{--mdc-icon-size:14px}
         .mini{display:block;padding:5px;box-sizing:border-box}.mini b{display:block}
         .vl{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}.vi{border:1px solid var(--fp-line);border-radius:12px;padding:10px 12px;background:var(--fp-bg2)}
@@ -9354,13 +9383,21 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           if (e.target.closest('[data-menu]')) { this.dispatchEvent(new Event('hass-toggle-menu', { bubbles: true, composed: true })); return; }
           const b = e.target.closest('[data-go]');
           if (b && window.FPX) { window.FPX.fpNavigate(b.dataset.go); return; }
+          if (e.target.closest('[data-neu]')) { this._open = this._open === 'neu' ? null : 'neu'; this._render(); return; }
+          const nk = e.target.closest('[data-nkind]');
+          if (nk) {
+            const kind = nk.dataset.nkind; this._open = null; this._render();
+            if (kind === 'extra') { window.__fpSettingsOpen = 'sonder-new'; if (window.FPX) window.FPX.fpNavigate(this._paths.einstellungen || 'einstellungen'); return; }
+            openAdd(this._store, kind, this._lang(), this._cfg); return;
+          }
           if (e.target.closest('[data-themes]')) { this._open = this._open === 'theme' ? null : 'theme'; this._render(); return; }
           if (this._sceneTap(e)) return;
           if (e.target.closest('[data-funinfo]')) { this._open = this._open === 'fun' ? null : 'fun'; this._render(); return; }
           if (e.target.closest('[data-vac]')) { this._open = this._open === 'vac' ? null : 'vac'; this._render(); return; }
           if (e.target.closest('[data-x]')) { this._open = null; this._render(); return; }
           const th = e.target.closest('[data-theme]'); if (th) { this._save({ theme: th.dataset.theme }); return; }
-          const sy = e.target.closest('[data-style]'); if (sy) { this._save({ style: sy.dataset.style }); return; }
+          const ac = e.target.closest('[data-accent]'); if (ac) { this._save({ accent: ac.dataset.accent }); return; }
+          const mo = e.target.closest('[data-motion]'); if (mo) { this._save({ motion: mo.dataset.motion }); return; }
           const vf = e.target.closest('[data-vfam]'); if (vf) { const c = this._vacChoice(vf.dataset.key); c.family = !c.family; this._render(); return; }
           const vp = e.target.closest('[data-vper]'); if (vp) { const c = this._vacChoice(vp.dataset.key); c.family = false; const i = c.persons.indexOf(vp.dataset.vper); if (i >= 0) c.persons.splice(i, 1); else c.persons.push(vp.dataset.vper); this._render(); return; }
           const vl = e.target.closest('[data-vlabel]'); if (vl) { const c = this._vacChoice(vl.dataset.key); c.label = vl.dataset.vlabel;
@@ -9523,7 +9560,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _flash(msg) { this._err = msg; clearTimeout(this._et); this._et = setTimeout(() => { this._err = ''; this._render(); }, 3500); this._render(); }
     async _save(data) {
       const s = this._store && this._store.snap; if (!s || !window.FPPIN) return;
-      if ((data.theme && data.theme === s.theme) || (data.style && data.style === s.style)) return;
+      if ((data.theme && data.theme === s.theme) || (data.accent && data.accent === s.accent) || (data.motion && data.motion === s.motion)) return;
       try { await window.FPPIN.call(this._store, 'family_planer/theme/set', data, { lang: this._lang(), host: this }); }
       catch (e) { if (e !== window.FPPIN.CANCEL) this._flash(NAV_T[this._lang()].err); }
     }
@@ -9615,7 +9652,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       this._wxNow = sc.wx || null; if (sc.wx && ['rainy', 'pouring', 'lightning'].includes(sc.wx.kind)) this._rainAt = Date.now();
       this.shadowRoot.innerHTML = `<style>${window.FPSEASON ? window.FPSEASON.CSS : ''}${this._tapCss && window.FPTAPS ? window.FPTAPS.css() : ''}
         :host{display:block;contain:inline-size;margin-bottom:8px}
-        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
+        .bar::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}.neu{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;align-items:center;gap:8px;height:56px;padding:0 22px 0 18px;border-radius:28px;border:0;background:var(--fp-accent);color:var(--fp-on-accent);font:inherit;font-size:16px;font-weight:500;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;transition:transform .15s}.neu:active{transform:scale(.96)}.neu ha-icon{--mdc-icon-size:22px}
+        .nch{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:8;width:min(340px,calc(100vw - 32px));background:var(--fp-pop,var(--fp-bg1));border:1px solid var(--fp-line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:8px;display:grid;gap:4px}
+        .nch .nh{font-size:13px;color:var(--fp-text2);padding:6px 10px 2px}.nch button{height:auto;min-height:56px;justify-content:flex-start;gap:12px;padding:8px 12px;border:0;background:transparent;color:var(--fp-text);text-align:left;border-radius:12px}.nch button:hover{background:var(--fp-bg3)}
+        .nch .ki{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;flex:none;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent)}.nch b{display:block;font-size:15px;font-weight:500}.nch small{display:block;font-size:12px;color:var(--fp-text2);line-height:1.3}
+        .bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
         .t{display:flex;align-items:center;gap:10px;min-width:0}
         .clk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;white-space:nowrap}.dl{display:flex;align-items:center;gap:8px;min-width:0}.clk b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--fp-accent);line-height:1}
         .clk .dt{font-size:13px;color:var(--fp-text2);color:var(--fp-text);overflow:hidden;text-overflow:ellipsis}.ttl{font-size:10px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1.2px;display:block}
@@ -9655,7 +9696,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         button.slab{font:inherit;font-size:12px;cursor:pointer;color:inherit;border:1px solid transparent}.hint.fi{max-width:340px;line-height:1.45}.slab.fun{border-color:var(--fp-acc,#69C350)}.slab.fun ha-icon{--mdc-icon-size:15px;opacity:.8}.slab.fun.on{background:var(--fp-bg3)}@media (max-width:700px){.sug,.wxn span,.slab{display:none}.slab.fun{display:inline-flex}}
       </style><div class="bar${sc.key ? ' sc' : ''}" data-fp-head><span class="t">${this._cfg.menu ? '<button class="menu" data-menu><ha-icon icon="mdi:menu"></ha-icon></button>' : ''}<span class="lft"><span class="clk">${showTitle ? `<i class="ttl">${escN(title)}</i>` : ''}<span class="tl"><b>${p2(n.getHours())}:${p2(n.getMinutes())}</b><span class="dt">${T.wd[n.getDay()]}, ${n.getDate()}. ${T.mon[n.getMonth()]}</span>${this._seasonLabel(s, lang)}</span></span>
         <div class="mid">${btns.filter((k) => k !== 'einstellungen').map((k) => `<button class="${(this._inline ? this._inline === k : this._paths[k] === cur) ? 'on' : ''}${this._editing() && this._views && !this._views.has(this._paths[k]) ? ' miss' : ''}" data-go="${escN(this._paths[k])}" aria-label="${escN(NAV[lang][k])}" title="${escN(this._views && !this._views.has(this._paths[k]) ? T.miss.replace('{p}', this._paths[k]) : NAV[lang][k])}"><ha-icon icon="${NAV_ICON[k]}"></ha-icon><span class="l">${escN(NAV[lang][k])}</span></button>`).join('')}</div></span></span>
-        ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>`;
+        ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>${s && mods.week !== false ? this._neuHtml(lang) : ''}`;
       const bar = this.shadowRoot.querySelector('.bar');
       if (sc.key && bar) {
         if (keepScn) bar.prepend(keepScn);
@@ -9701,10 +9742,18 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const sg = window.FPSEASON && window.FPSEASON.suggest(s, this._hass, wx, this._fc, new Date());
       return `<span class="wxc${sg ? '' : ' one'}"><span class="wxn" title="${escN(wx.text)}"><i>${wx.icon}</i>${wx.temp != null ? `<b>${wx.temp}°</b>` : ''}<span>${escN(wx.text)}</span></span>${sg ? `<button type="button" class="sug" title="${escN(sg.text)}" aria-label="${escN(sg.title)}"><i>${sg.icon}</i><span><b>${escN(sg.title)}</b><span>${escN(sg.text)}</span></span></button>` : ''}</span>`;
     }
+    // "+ Neu": one button on every page, bottom right; asks first "what?" (Ämtli, To-do, Extra)
+    _neuHtml(lang) {
+      const L = lang === 'en' ? 'en' : 'de'; const open = this._open === 'neu';
+      return `${open ? `<div class="nch" role="dialog" aria-label="${L === 'en' ? 'What do you want to add?' : 'Was willst du erfassen?'}"><div class="nh">${L === 'en' ? 'What do you want to add?' : 'Was willst du erfassen?'}</div>
+        ${KINDS.map((k) => `<button type="button" data-nkind="${k.k}" style="--kc:${k.c}"><span class="ki"><ha-icon icon="${k.icon}"></ha-icon></span><span><b>${k[L][0]}</b><small>${k[L][1]}</small></span></button>`).join('')}</div>` : ''}
+        <button type="button" class="neu" data-neu aria-expanded="${open}" aria-label="${L === 'en' ? 'Add new' : 'Neu erfassen'}"><ha-icon icon="${open ? 'mdi:close' : 'mdi:plus'}"></ha-icon>${L === 'en' ? 'New' : 'Neu'}</button>`;
+    }
     _right(s, lang, review, pending, setBtn = '') {
       if (!s) return '<span></span>';
-      const T = NAV_T[lang]; const cur = themeName(s.theme); const sty = STYLES.includes(s.style) ? s.style : 'standard';
-      const nm = (k) => THEME_NAMES[k][lang === 'en' ? 'en' : 'de']; const sn = (k) => STYLE_NAMES[k][lang === 'en' ? 'en' : 'de'];
+      const T = NAV_T[lang]; const cur = themeName(s.theme); const sty = 'standard'; const L = lang === 'en' ? 'en' : 'de';
+      const nm = (k) => THEME_NAMES[k][L]; const curA = accentName(s.accent); const curM = ['full', 'calm', 'off'].includes(s.motion) ? s.motion : 'full';
+      const aSw = (k) => `<span class="asw" style="background:${k === 'normal' ? ACCENTS[k][0] : `linear-gradient(90deg,${ACCENTS[k].join(',')})`}"></span>`;
       const fmtD = (d) => { const x = new Date(d + 'T00:00'); return `${x.getDate()}.${x.getMonth() + 1}.`; };
       const allRev = (s.vacation_review || []); const vacOn = ((s.vacation || {}).enabled !== false) && s.modules && s.modules.week;
       const vac = vacOn || allRev.length ? `<button class="ic sq vac${this._open === 'vac' ? ' on' : ''}${pending ? '' : ' quiet'}" data-vac title="${escN(T.vac)}"><ha-icon icon="mdi:beach"></ha-icon>${pending ? `<b class="dot">${pending}</b>` : ''}</button>` : '';
@@ -9716,8 +9765,12 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const pop = this._open === 'fun' && fn ? `<div class="pop" role="dialog"><div class="ph">${escN(fn.icon || '')} ${escN(lang === 'en' ? fn.label.en : fn.label.de)}<button class="x" data-x>✕</button></div><div class="hint fi">${escN(lang === 'en' ? fn.info.en : fn.info.de)}</div></div>`
         : this._open === 'theme' ? `<div class="pop" role="dialog"><div class="ph"><ha-icon icon="mdi:palette-outline"></ha-icon>${T.design}<button class="x" data-x>✕</button></div>
           <div class="tg">${Object.keys(THEMES).map((k) => `<button class="${k === cur ? 'on' : ''}" data-theme="${k}">${themeMini(k, sty)}<span class="tn">${k === cur ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${nm(k)}</span></button>`).join('')}</div>
-          <div class="ph" style="margin-top:14px"><ha-icon icon="mdi:layers-outline"></ha-icon>${T.style}</div>
-          <div class="sg">${STYLES.map((k) => `<button class="${k === sty ? 'on' : ''}" data-style="${k}">${themeMini(cur, k)}<span class="tn">${k === sty ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${sn(k)}</span></button>`).join('')}</div></div>`
+          <div class="ph" style="margin-top:14px"><ha-icon icon="mdi:creation-outline"></ha-icon>${T.accent}</div>
+          <div class="ag">${Object.keys(ACCENTS).map((k) => `<button class="${k === curA ? 'on' : ''}" data-accent="${k}" aria-pressed="${k === curA}">${aSw(k)}<span class="tn">${k === curA ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${ACCENT_NAMES[k][L]}</span></button>`).join('')}</div>
+          <div class="hint">${T.accentHint}</div>
+          <div class="ph" style="margin-top:14px"><ha-icon icon="mdi:motion-outline"></ha-icon>${T.motion}</div>
+          <div class="ag">${Object.keys(MOTION_NAMES).map((k) => `<button class="${k === curM ? 'on' : ''}" data-motion="${k}" aria-pressed="${k === curM}"><span class="tn">${k === curM ? '<ha-icon icon="mdi:check"></ha-icon>' : ''}${MOTION_NAMES[k][L]}</span></button>`).join('')}</div>
+          <div class="hint">${T.motionHint}</div></div>`
         : this._open === 'vac' ? `<div class="pop" role="dialog"><div class="ph"><ha-icon icon="mdi:beach"></ha-icon>${T.vac}<button class="x" data-x>✕</button></div>
           <div class="oh">${T.awWho}</div>${awayList || `<div class="hint">${T.awNone}</div>`}
           ${allRev.length ? `<div class="hint">${T.vacHint}</div>` : `<div class="hint">${T.vacEmpty}</div>`}

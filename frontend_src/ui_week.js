@@ -4,7 +4,7 @@
 // Datenhaltung: todo.amtli_plan (Plan), todo.amtli_heute (heutige Ämtli), todo.amtli_verlauf (Tagesbilanz)
 // Beschreibungen: "fp1:" + JSON   Plan {k,t:[1..7]}   Heute {k,d,c}   Verlauf {s:[[kind,erledigt,total]],x:[[kind,text]]}
 const G = '#69C350';
-const HIDE_DONE_MS = 30000; // "All": done chores, special chores and to-dos leave the view 30 s after ticking
+const HIDE_DONE_MS = 30000; // "All": done chores, extras and to-dos leave the view 30 s after ticking
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -36,12 +36,12 @@ const durTxt = (ms, short) => { const m = Math.max(0, Math.round(ms / 60000)); c
 const SOON_T = ['in {n} Min', 'in {n} Std'];
 const FPL = 'de';
 const TX = {
-  de: { fer: 'Ferien', awy: 'Nicht da', today: 'Heute', week: 'Woche', since: 'seit {n} T.', more: '+{n} weitere', less: 'weniger', vol: 'Freiwillig', volSub: 'Wer zuerst kommt …', take: 'Ich nehm\'s!', who: 'Wer nimmt es?',
-    secret: '🤫 Geheim-Ämtli', reveal: 'Anzeigen', pts: '{n} M.', x2: 'Münzen x2', bday: 'Geburtstag', spc: 'Sonder', spcH: 'Sonderämtli', open: '{n} offen', rel: 'Zuverlässigkeit', cancel: 'Abbrechen', none: 'Nichts geplant – frei!',
+  de: { fer: 'Ferien', awy: 'Nicht da', today: 'Heute', week: 'Woche', since: 'seit {n} T.', more: '+{n} weitere', less: 'weniger', vol: 'Extras', volSub: 'Wer zuerst kommt …', take: 'Ich nehm\'s!', who: 'Wer nimmt es?',
+    secret: '🤫 Geheim-Ämtli', reveal: 'Anzeigen', pts: '{n} M.', x2: 'Münzen x2', bday: 'Geburtstag', spc: 'Extra', spcH: 'Extra', open: '{n} offen', rel: 'Zuverlässigkeit', cancel: 'Abbrechen', none: 'Nichts geplant – frei!',
     school: 'Schule', events: 'Termine', chores: 'Ämtli', todos: 'To-dos', allDone: 'Alles erledigt!', of: '{a} von {b}', plan: 'Geplant', tomS: 'Morgen', nextS: 'Als Nächstes',
     awNow: 'weg bis {d}', awToday: 'heute weg', awTom: 'ab morgen weg', awTomAt: 'morgen ab {t} weg', awAt: 'ab {t} weg', wd: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] },
-  en: { fer: 'Holiday', awy: 'Away', today: 'Today', week: 'Week', since: 'for {n} d', more: '+{n} more', less: 'less', vol: 'Volunteer', volSub: 'First come, first served …', take: 'I\'ll take it!', who: 'Who takes it?',
-    secret: '🤫 Secret job', reveal: 'Show', pts: '{n} pts', x2: 'Points x2', bday: 'Birthday', spc: 'Extra', spcH: 'Special chores', open: '{n} open', rel: 'Reliability', cancel: 'Cancel', none: 'Nothing planned – free!',
+  en: { fer: 'Holiday', awy: 'Away', today: 'Today', week: 'Week', since: 'for {n} d', more: '+{n} more', less: 'less', vol: 'Extras', volSub: 'First come, first served …', take: 'I\'ll take it!', who: 'Who takes it?',
+    secret: '🤫 Secret job', reveal: 'Show', pts: '{n} pts', x2: 'Points x2', bday: 'Birthday', spc: 'Extra', spcH: 'Extra', open: '{n} open', rel: 'Reliability', cancel: 'Cancel', none: 'Nothing planned – free!',
     school: 'School', events: 'Events', chores: 'Chores', todos: 'To-dos', allDone: 'All done!', of: '{a} of {b}', plan: 'Planned', tomS: 'Tomorrow', nextS: 'Next up',
     awNow: 'away until {d}', awToday: 'away today', awTom: 'away from tomorrow', awTomAt: 'away tomorrow from {t}', awAt: 'away from {t}', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
 }[FPL];
@@ -88,8 +88,8 @@ const AWT = {
   weekend: ['Wochenend-Held', 'Am Wochenende alles erledigt.'],
   climber: ['Aufsteiger', 'Am meisten verbessert gegenüber der Vorwoche.'],
   ontime: ['Pünktlich-Profi', 'Den grössten Teil der Ämtli rechtzeitig erledigt (bis {t} Uhr am letzten Tag).'],
-  volunteer: ['Freiwilligen-Champion', 'Am meisten freiwillige Ämtli übernommen und erledigt.'],
-  rescue: ['Retter in der Not', 'Ein freiwilliges Ämtli übernommen, das am längsten offen war.'],
+  volunteer: ['Extra-Champion', 'Am meisten Extras übernommen und erledigt.'],
+  rescue: ['Retter in der Not', 'Ein Extra übernommen, das am längsten offen war.'],
   diamond: ['Diamant-Serie', '{n} Tage am Stück alles erledigt.'],
   milestone: ['Meilenstein {n}', '{n} Tage mit allen eigenen Ämtli erledigt.'],
   team: ['Familien-Teamwork', 'Gestern hat die ganze Familie alles erledigt.'],
@@ -104,8 +104,8 @@ const AWR = [
   ['weekend', 'mdi:shield-star', '#E06B6B', 'Wochenend-Held', 'Samstag und Sonntag alles erledigt.'],
   ['climber', 'mdi:trending-up', '#4FD1C5', 'Aufsteiger', 'Mindestens 15 Prozentpunkte besser als in der Vorwoche.'],
   ['ontime', 'mdi:clock-check-outline', '#FFB74D', 'Pünktlich-Profi', 'Mindestens 80 % der Ämtli einer Woche rechtzeitig erledigt – vor dem letzten Tag oder an diesem bis {t} Uhr. Abend-Ämtli zählen also auch.'],
-  ['volunteer', 'mdi:hand-heart', '#8BC34A', 'Freiwilligen-Champion', 'Am meisten freiwillige Ämtli einer Woche übernommen und erledigt.'],
-  ['rescue', 'mdi:lifebuoy', '#FF7043', 'Retter in der Not', 'Ein freiwilliges Ämtli übernommen, das am längsten (mind. einen Tag) offen war.'],
+  ['volunteer', 'mdi:hand-heart', '#8BC34A', 'Extra-Champion', 'Am meisten Extras einer Woche übernommen und erledigt.'],
+  ['rescue', 'mdi:lifebuoy', '#FF7043', 'Retter in der Not', 'Ein Extra übernommen, das am längsten (mind. einen Tag) offen war.'],
   ['diamond', 'mdi:diamond-stone', '#7FDBFF', 'Diamant-Serie', '30 Tage am Stück alles erledigt.'],
   ['milestone', 'mdi:medal', '#E0A84F', 'Meilenstein', '25, 100 und 250 Tage mit allen eigenen Ämtli erledigt – fair, egal wie viele Ämtli jemand hat.'],
   ['team', 'mdi:account-group', '#C771D6', 'Familien-Teamwork', 'An einem Tag erledigt die ganze Familie alles.'],
@@ -1162,7 +1162,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };

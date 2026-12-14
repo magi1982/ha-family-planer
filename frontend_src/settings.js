@@ -33,9 +33,11 @@
       F('language', 'select', 'Sprache des Family Planers', 'Family Planer language', 'Automatisch wie Profil/Home Assistant, oder fest Deutsch bzw. Englisch – unabhängig von Home Assistant.', 'Automatic like your profile/Home Assistant, or fixed German or English – independent of Home Assistant.',
         { opts: [['auto', { de: 'Automatisch', en: 'Automatic' }], ['de', 'Deutsch'], ['en', 'English']] }),
       F('theme', 'select', 'Design', 'Design', 'Farben des Planers.', 'Colours of the planner.',
-        { opts: [['ha', { de: 'Standard (wie Home Assistant)', en: 'Standard (like Home Assistant)' }], ['light', { de: 'Hell', en: 'Light' }], ['dark', { de: 'Dunkel', en: 'Dark' }], ['rainbow', { de: 'Regenbogen', en: 'Rainbow' }], ['space', { de: 'Weltall', en: 'Space' }]] }),
-      F('style', 'select', 'Stil der Flächen', 'Surface style', 'Transparent und Glas lassen den Hintergrund des Designs durchscheinen.', 'Transparent and glass let the design\'s background shine through.',
-        { opts: [['standard', { de: 'Standard', en: 'Standard' }], ['transparent', { de: 'Transparent', en: 'Transparent' }], ['glass', { de: 'Glas', en: 'Glass' }]] }),
+        { opts: [['ha', { de: 'Standard (wie Home Assistant)', en: 'Standard (like Home Assistant)' }], ['light', { de: 'Hell', en: 'Light' }], ['dark', { de: 'Dunkel', en: 'Dark' }]] }),
+      F('accent', 'select', 'Akzent', 'Accent', 'Farbe der feinen Linie unter der Kopfzeile, der Diagramme und der Feiern. Knöpfe bleiben in der Home-Assistant-Farbe.', 'Colour of the thin line under the top bar, of charts and of celebrations. Buttons keep the Home Assistant colour.',
+        { opts: [['normal', { de: 'Normal (Blau)', en: 'Normal (blue)' }], ['neon', { de: 'Neon (Violett, Magenta, Orange, Türkis)', en: 'Neon (violet, magenta, orange, turquoise)' }], ['aurora', { de: 'Aurora (Türkis, Grün, Blau, Violett)', en: 'Aurora (turquoise, green, blue, violet)' }]] }),
+      F('motion', 'select', 'Bewegung', 'Motion', 'Voll: alle Animationen. Ruhig: kurze Übergänge, kein Konfetti. Aus: nichts bewegt sich.', 'Full: all animations. Calm: short transitions, no confetti. Off: nothing moves.',
+        { opts: [['full', { de: 'Voll', en: 'Full' }], ['calm', { de: 'Ruhig', en: 'Calm' }], ['off', { de: 'Aus', en: 'Off' }]] }),
       F('nav', 'nav', 'Navigation: Reihenfolge und sichtbare Knöpfe', 'Navigation: order and visible buttons', 'Mit den Pfeilen verschieben, mit dem Schalter ein- oder ausblenden. „Einstellungen“ bleibt immer sichtbar. Der Ämtliplan steckt jetzt auch unter Einstellungen → Ämtli.', 'Move with the arrows, show or hide with the switch. "Settings" always stays visible. The chore plan is now also under Settings → Chores.'),
       F('nav_title', 'bool', 'Titel statt Uhrzeit in der Navigation', 'Title instead of the time in the navigation', 'Zeigt links den Namen des Planers statt Uhrzeit und Datum.', 'Shows the planner\'s name on the left instead of the time and date.'),
       F('fullscreen_dblclick', 'bool', 'Vollbild per Doppeltippen', 'Fullscreen on double tap', 'Doppeltippen auf eine freie Stelle blendet Kopfzeile und Seitenleiste aus; nochmals doppeltippen holt sie zurück.', 'Double-tap an empty spot to hide header and sidebar; double-tap again to bring them back.'),
@@ -54,7 +56,7 @@
       F('school_window', 'num', 'Schule nur rund um die Schulzeit zeigen', 'Show school only around school time', 'So viele Minuten vor dem Losgehen bis nach dem Heimkommen erscheint der Schulblock in der Ansicht „Alles“ (0 = immer).', 'Minutes before leaving and after being home in which the school block shows in the "All" view (0 = always).', { min: 0, max: 240, unit: 'min' }),
       F('school_calendar', 'bool', 'Schul-Kalender als Entität', 'School calendar as entity', 'Pro Person mit Stundenplan ein Kalender in Home Assistant (calendar.…_schule): ein Termin pro Schulblock, in der Beschreibung „los“, „zuhause“ und die Lektionen mit Zimmer. Für Kalender-Karten und Automationen.', 'One calendar per person with a timetable in Home Assistant (calendar.…_school): one event per school block, the description holds "leave", "home" and the lessons with room. For calendar cards and automations.'),
       F('school_sensors', 'bool', 'Sensoren „Schule: los“ und „Schule: zuhause“', 'Sensors "School: leave" and "School: home"', 'Pro Person mit Stundenplan zwei Zeit-Sensoren mit dem nächsten Losgehen und Heimkommen – z. B. für eine Ansage 10 Minuten vor dem Losgehen.', 'Two time sensors per person with a timetable with the next leaving and coming home – e.g. for an announcement 10 minutes before leaving.'),
-      F('hide_done', 'bool', 'Erledigtes in „Alles“ ausblenden', 'Hide done items in "All"', 'Erledigte Ämtli, Sonderämtli und To-dos verschwinden 30 Sekunden nach dem Abhaken aus „Alles“ – so wird die Ansicht gegen Abend übersichtlicher. Unter „Ämtli“ bzw. „Extras“ sieht man sie weiterhin und kann sie dort zurücknehmen.', 'Done chores, special chores and to-dos leave the "All" view 30 seconds after ticking – keeps it tidy towards the evening. They still show under "Chores" or "Extras", where they can be undone.'),
+      F('hide_done', 'bool', 'Erledigtes in „Alles“ ausblenden', 'Hide done items in "All"', 'Erledigte Ämtli, Extras und To-dos verschwinden 30 Sekunden nach dem Abhaken aus „Alles“ – so wird die Ansicht gegen Abend übersichtlicher. Unter „Ämtli“ bzw. „Extras“ sieht man sie weiterhin und kann sie dort zurücknehmen.', 'Done chores, extras and to-dos leave the "All" view 30 seconds after ticking – keeps it tidy towards the evening. They still show under "Chores" or "Extras", where they can be undone.'),
       F('hide_past', 'num', 'Vergangene Termine in „Alles“ ausblenden nach', 'Hide past events in "All" after', 'So viele Minuten nach dem Ende verschwindet ein Termin aus „Alles“ (0 = nie). Unter „Termine“ bleibt er sichtbar.', 'Minutes after its end an event leaves the "All" view (0 = never). It stays under "Events".', { min: 0, max: 240, unit: 'min' }),
     ] },
     { id: 'house', icon: 'mdi:home-edit-outline', label: { de: 'Haus', en: 'House' } },
@@ -72,7 +74,7 @@
     { id: 'points', icon: 'mdi:star-circle-outline', label: { de: 'Münzen', en: 'Coins' }, fields: [
       F('mode', 'select', 'Münzen verteilen', 'How coins are given', 'Fair: ein ganz erledigter Tag ist für alle gleich viel wert. Pro Ämtli: mehr Ämtli, mehr Münzen.', 'Fair: a fully completed day is worth the same for everybody. Per chore: more chores, more coins.',
         { opts: [['fair', { de: 'Fair', en: 'Fair' }], ['per_chore', { de: 'Pro Ämtli', en: 'Per chore' }]] }),
-      F('day_points', 'num', 'Münzen für einen ganzen Tag (fair)', 'Points for a full day (fair)', 'Wird auf die Ämtli des Tages verteilt. ⭐ Spezial-Ämtli behalten ihre eigenen Punkte obendrauf.', 'Split across the day\'s chores. ⭐ Special chores keep their own points on top.', { min: 0, max: 1000 }),
+      F('day_points', 'num', 'Münzen für einen ganzen Tag (fair)', 'Points for a full day (fair)', 'Wird auf die Ämtli des Tages verteilt. ⭐ Spezial-Ämtli behalten ihre eigenen Punkte obendrauf.', 'Split across the day\'s chores. ⭐ Chores by date keep their own points on top.', { min: 0, max: 1000 }),
       F('default_points', 'num', 'Münzen pro Ämtli (Standard bzw. Gewicht)', 'Points per chore (default or weight)', 'Pro Ämtli im Ämtliplan änderbar.', 'Can be changed per chore in the chore plan.', { min: 0, max: 1000 }),
       F('day_bonus', 'num', 'Tagesbonus', 'Day bonus', 'Für einen ganz erledigten Tag.', 'For a fully completed day.', { min: 0, max: 1000 }),
       F('streak_bonus', 'num', 'Serienbonus', 'Streak bonus', 'Für jede 7-Tage-Serie.', 'For every 7-day streak.', { min: 0, max: 1000 }),
@@ -81,7 +83,7 @@
       F('awards', 'awards', 'Pokale & Auszeichnungen', 'Trophies & awards', 'Pro Auszeichnung ein/aus und wie viele Münzen sie bringt (beim Gewinnen, und wieder, wenn man sie neu gewinnt). Klein = ⅓, Mittel = ⅔, Gross = 1×, Riesig = 2× der Münzen für einen ganzen Tag.', 'Per award on/off and how many coins it gives (when won, and again when won anew). Small = ⅓, medium = ⅔, large = 1×, giant = 2× the coins for a full day.'),
       F('season_start', 'md', 'Neue Level-Saison ab', 'New level season from', 'Jedes Schuljahr starten alle wieder bei Level 1. Freigeschaltete Extras und Münzen zum Einlösen bleiben, der Bestwert wird als Abzeichen gespeichert.', 'Every school year everybody starts again at level 1. Unlocked extras and coins to redeem stay; the best level is kept as a badge.'),
       F('level_bonus', 'bool', 'Bonus-Münzen beim Level-Aufstieg', 'Bonus coins on level up', 'Ein voller Tag Münzen pro Level, drei bei einer neuen Stufe (Silber, Gold, Diamant, Rubin).', 'One full day of coins per level, three for a new tier (silver, gold, diamond, ruby).'),
-      F('coin_show', 'bool', 'Münzen als Münze zeigen', 'Show coins as a coin', 'Münzen erscheinen mit einem kleinen Münze (Silberring, Goldkern) – bei Ämtli, To-dos, Sonderämtli, Belohnungen und in der Statistik. Beim Abhaken fliegt der Münze zum Bild der Person. Aus = nur die Zahl wie bisher.', 'Coins appear with a small coin (silver ring, gold core) – on chores, to-dos, special chores, rewards and in the statistics. When ticking off, the coin flies to the person. Off = just the number as before.'),
+      F('coin_show', 'bool', 'Münzen als Münze zeigen', 'Show coins as a coin', 'Münzen erscheinen mit einem kleinen Münze (Silberring, Goldkern) – bei Ämtli, To-dos, Extras, Belohnungen und in der Statistik. Beim Abhaken fliegt der Münze zum Bild der Person. Aus = nur die Zahl wie bisher.', 'Coins appear with a small coin (silver ring, gold core) – on chores, to-dos, extras, rewards and in the statistics. When ticking off, the coin flies to the person. Off = just the number as before.'),
       F('coin_letter', 'text', 'Buchstabe auf der Münze', 'Letter on the coin', 'Ein Buchstabe oder eine Ziffer, die auf die Münze geprägt wird, z. B. der Anfangsbuchstabe eurer Familie. Leer = kleiner Ring (der Stern gehört den Tierchen-Punkten).', 'One letter or digit stamped on the coin, e.g. your family initial. Empty = a small ring (the star belongs to the pet points).', { max: 1 }),
       F('stats_period', 'select', 'Statistik: Zeitraum beim Öffnen', 'Statistics: period when opening', 'Welcher Zeitraum auf der Statistik-Seite zuerst gezeigt wird; antippen wechselt jederzeit.', 'Which period the statistics page shows first; a tap switches at any time.',
         { opts: [['w', { de: 'Woche', en: 'Week' }], ['m', { de: 'Monat', en: 'Month' }], ['q', { de: '3 Monate', en: '3 months' }]] }),
@@ -125,7 +127,7 @@
       F('queue_end', 'time', 'Meldungen spätestens bis', 'Messages not after', '', ''),
       F('queue_rewards', 'bool', 'Freigegebene Belohnungen ansagen', 'Announce approved rewards', '', ''),
       F('reward_hours', 'num', 'Belohnungs-Meldung gültig für', 'Reward message valid for', '0 = bis zum Tageswechsel.', '0 = until the day change.', { min: 0, max: 48, unit: 'h' }),
-      F('queue_special', 'bool', 'Besondere Ämtli ansagen', 'Announce special chores', 'Entfällt, sobald das Ämtli erledigt ist.', 'Dropped once the chore is done.'),
+      F('queue_special', 'bool', 'Ämtli mit Datum ansagen', 'Announce chores by date', 'Entfällt, sobald das Ämtli erledigt ist.', 'Dropped once the chore is done.'),
     ] },
     { id: 'seasons', icon: 'mdi:weather-partly-snowy', label: { de: 'Saisons & Wetter', en: 'Seasons & weather' }, fields: [
       F('enabled', 'bool', 'Saison-Designs', 'Season designs', 'Weihnachten, Ostern, 1. August, Ferien, Geburtstage … legen sich automatisch über das gewählte Design: Kopfbild, Hintergrund, Farbband, Avatar-Extras.', 'Christmas, Easter, Swiss National Day, holidays, birthdays … are laid over the chosen design automatically: header scene, background, band, avatar extras.'),
@@ -162,10 +164,10 @@
       F('jacuzzi', 'entity', 'Jacuzzi-Temperatur', 'Hot tub temperature', 'Wird von Herbst bis Frühling an trockenen Abenden vorgeschlagen, wenn keine Erwachsenen weg sind.', 'Suggested from autumn to spring on dry evenings when no adult is out.', { domain: 'sensor', classes: ['temperature'] }),
       F('jacuzzi_min', 'num', 'Jacuzzi bereit ab', 'Hot tub ready from', '', '', { min: 20, max: 42, unit: '°' }),
     ] },
-    { id: 'sonder', icon: 'mdi:star-shooting-outline', label: { de: 'Sonderämtli', en: 'Special chores' }, fields: [
-      F('enabled', 'bool', 'Sonderämtli', 'Special chores', 'Lustige Extra-Ämtli nur für Bonuspunkte: nicht erledigt oder abgelaufen verschlechtert die Zuverlässigkeit (%) nie.', 'Fun extra chores for bonus points only: not done or expired never lowers the reliability (%).'),
-      F('surprise_per_week', 'num', 'Überraschungs-Ämtli pro Kind', 'Surprise chores per child', 'Pro Woche höchstens so viele zufällig zugeteilte Sonderämtli.', 'At most this many randomly assigned special chores per week.', { min: 0, max: 14 }),
-      F('max_open', 'num', 'Höchstens gleichzeitig offen', 'At most open at the same time', 'Im Freiwillig-Feld.', 'In the volunteer tile.', { min: 1, max: 20 }),
+    { id: 'sonder', icon: 'mdi:star-shooting-outline', label: { de: 'Extras', en: 'Extras' }, fields: [
+      F('enabled', 'bool', 'Extras', 'Extras', 'Lustige Extra-Ämtli nur für Bonuspunkte: nicht erledigt oder abgelaufen verschlechtert die Zuverlässigkeit (%) nie.', 'Fun extra chores for bonus points only: not done or expired never lowers the reliability (%).'),
+      F('surprise_per_week', 'num', 'Überraschungs-Ämtli pro Kind', 'Surprise chores per child', 'Pro Woche höchstens so viele zufällig zugeteilte Extras.', 'At most this many randomly assigned extras per week.', { min: 0, max: 14 }),
+      F('max_open', 'num', 'Höchstens gleichzeitig offen', 'At most open at the same time', 'Im Feld „Extras“.', 'In the extras tile.', { min: 1, max: 20 }),
     ] },
     { id: 'pets', icon: 'mdi:paw', label: { de: 'Tierchen', en: 'Pets' }, fields: [
       F('enabled', 'bool', 'Tierchen', 'Pets', 'Jede Person hat Tierchen, die mit Ämtli wachsen: jedes Ämtli gibt gleich viele Tierchen-Punkte wie Münzen. Ausgeschaltet verschwinden Seite, Tierchen und Glücksrad – gespeichert bleibt alles.', 'Everyone has pets that grow with chores: every chore gives as many pet points as coins. Switched off, the page, pets and wheel disappear – everything stays saved.'),
@@ -190,8 +192,8 @@
   // tab order on the page
   const ORDER = ['pics', 'general', 'house', 'persons', 'chores', 'sonder', 'points', 'pets', 'todos', 'vacation', 'seasons', 'announce', 'screen', 'status'];
   const NAVL = { de: { planer: 'Planer', aemtliplan: 'Ämtliplan', belohnungen: 'Münzen & Belohnungen', statistik: 'Statistik', tierchen: 'Tierchen', einstellungen: 'Einstellungen' }, en: { planer: 'Planner', aemtliplan: 'Chore plan', belohnungen: 'Rewards', statistik: 'Statistics', tierchen: 'Pets', einstellungen: 'Settings' } };
-  const AWN = { de: { trophy: 'Pokal des Monats', crown: 'Krone der Woche', perfect: 'Perfekte Woche', bee: 'Fleissbiene', weekend: 'Wochenend-Held', climber: 'Aufsteiger', ontime: 'Pünktlich-Profi', volunteer: 'Freiwilligen-Champion', rescue: 'Retter in der Not', diamond: 'Diamant-Serie', milestone: 'Meilensteine', team: 'Familien-Teamwork' },
-    en: { trophy: 'Trophy of the month', crown: 'Crown of the week', perfect: 'Perfect week', bee: 'Busy bee', weekend: 'Weekend hero', climber: 'Climber', ontime: 'On-time pro', volunteer: 'Volunteer champion', rescue: 'Rescuer', diamond: 'Diamond streak', milestone: 'Milestones', team: 'Family teamwork' } };
+  const AWN = { de: { trophy: 'Pokal des Monats', crown: 'Krone der Woche', perfect: 'Perfekte Woche', bee: 'Fleissbiene', weekend: 'Wochenend-Held', climber: 'Aufsteiger', ontime: 'Pünktlich-Profi', volunteer: 'Extra-Champion', rescue: 'Retter in der Not', diamond: 'Diamant-Serie', milestone: 'Meilensteine', team: 'Familien-Teamwork' },
+    en: { trophy: 'Trophy of the month', crown: 'Crown of the week', perfect: 'Perfect week', bee: 'Busy bee', weekend: 'Weekend hero', climber: 'Climber', ontime: 'On-time pro', volunteer: 'Extra champion', rescue: 'Rescuer', diamond: 'Diamond streak', milestone: 'Milestones', team: 'Family teamwork' } };
   const AWS = { de: { none: 'Ohne Münzen', s: 'Klein', m: 'Mittel', l: 'Gross', xl: 'Riesig' }, en: { none: 'No points', s: 'Small', m: 'Medium', l: 'Large', xl: 'Giant' } };
   const SECTION = { general: 'general', vacation: 'vacation', points: 'points', todos: 'todos', announce: 'announce', seasons: 'seasons', sonder: 'sonder', pets: 'pets', screen: 'screen', house: 'house' };
   // season events in the settings (keys from the server's catalogue)
@@ -363,7 +365,7 @@
       if (!this._sonder) { if (!this._sonderBusy) { this._sonderBusy = true; this._sonderLoad().finally(() => { this._sonderBusy = false; }); } return `<div class="hint3">…</div>`; }
       const S = this._sonder; const ed = this._sEdit;
       const SZ = { s: lbl('Klein', 'Small'), m: lbl('Mittel', 'Medium'), l: lbl('Gross', 'Large'), own: lbl('Eigene', 'Own') };
-      const MD = { free: lbl('Freiwillig', 'Volunteer'), each: lbl('Jedes Kind', 'Every child'), surprise: lbl('Überraschung', 'Surprise'), fixed: lbl('Fix', 'Fixed') };
+      const MD = { free: lbl('Wer zuerst', 'First come'), each: lbl('Jedes Kind', 'Every child'), surprise: lbl('Überraschung', 'Surprise'), fixed: lbl('Fix', 'Fixed') };
       const WDS = lang === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
       const when = (d) => { const a = d.anchor || {}; const off = d.off || 0; const lead = off < 0 ? lbl(` · ${-off} T. vorher`, ` · ${-off} d before`) : '';
         const span = d.end_md ? lbl(` · bis ${d.end_md.slice(3)}.${d.end_md.slice(0, 2)}.`, ` · until ${d.end_md.slice(3)}/${d.end_md.slice(0, 2)}`) : lbl(` · ${d.span} T. Zeit`, ` · ${d.span} d`);
@@ -377,7 +379,7 @@
       if (!this._sOrd) this._sOrd = S.defs.slice().sort((x, y) => (y.on - x.on) || title(x).localeCompare(title(y))).map((d) => d.id);
       const pos = (d) => { const i = this._sOrd.indexOf(d.id); return i < 0 ? -1 : i; };
       const flt = this._sFilt || 'all'; const q = (this._sQ || '').toLowerCase();
-      const FL = [['all', lbl('Alle', 'All')], ['on', lbl('Ein', 'On')], ['off', lbl('Aus', 'Off')], ['own', lbl('Eigene', 'Own')], ['free', lbl('Freiwillig', 'Volunteer')], ['daily', lbl('Täglich', 'Daily')],
+      const FL = [['all', lbl('Alle', 'All')], ['on', lbl('Ein', 'On')], ['off', lbl('Aus', 'Off')], ['own', lbl('Eigene', 'Own')], ['free', lbl('Wer zuerst', 'First come')], ['daily', lbl('Täglich', 'Daily')],
         ['weekly', lbl('Wöchentlich', 'Weekly')], ['occasion', lbl('Anlass', 'Occasion')], ['weather', lbl('Wetter', 'Weather')], ['away', lbl('Wenn weg', 'While away')], ['secret', lbl('Geheim', 'Secret')], ['adult', lbl('Mit Erwachsenem', 'Needs adult')]];
       const shown = S.defs.filter((d) => this._sonderPass(d, flt));
       const filters = `<div class="flt">${FL.map(([k, n]) => { const c = k === 'all' ? S.defs.length : S.defs.filter((d) => this._sonderPass(d, k)).length;
@@ -386,8 +388,8 @@
         <span class="st"><b>${esc(title(d))}${d.secret ? ' 🤫' : ''}</b><small>${esc(when(d))} · ${esc(MD[d.mode] || d.mode)} · ${esc(SZ[d.size])}${d.size === 'own' ? ' ' + esc(d.pts) : ''}</small></span>
         <button class="sg" data-sedit="${esc(d.id)}">${lbl('Bearbeiten', 'Edit')}</button></div>${ed && ed.id === d.id ? this._sonderForm() : ''}`).join('');
       const miss = S.missing.length ? `<div class="sec2">${lbl('Vorlagen wieder hinzufügen', 'Add templates again')}</div><div class="vch">${S.missing.map((m) => `<button class="chip" data-stpl="${esc(m.id)}">${esc(m.icon)} ${esc(lang === 'en' && m.title_en ? m.title_en : m.title)}</button>`).join('')}</div>` : '';
-      return `<div class="sec2">${lbl('Sonderämtli & Vorlagen', 'Special chores & templates')}</div><div class="hint3">${esc(lbl('Eingeschaltete erscheinen zur richtigen Zeit – freiwillige im Feld „Freiwillig“ beim Planer: Wer zuerst tippt, bekommt es. Wiederkehrende kommen jedes Mal neu.', 'Switched-on ones appear at the right time – volunteer ones in the "Volunteer" tile in the planner: whoever taps first gets it. Recurring ones come back every time.'))}</div>
-        <button class="addb" data-snew>${lbl('+ Neues Sonderämtli', '+ New special chore')}</button>${ed && !ed.id ? this._sonderForm() : ''}${filters}<div class="sdl">${list || `<div class="hint3">${esc(lbl('Nichts gefunden.', 'Nothing found.'))}</div>`}</div>${miss}`;
+      return `<div class="sec2">${lbl('Extras & Vorlagen', 'Extras & templates')}</div><div class="hint3">${esc(lbl('Eingeschaltete erscheinen zur richtigen Zeit – die für alle im Feld „Extras“ beim Planer: Wer zuerst tippt, bekommt es. Wiederkehrende kommen jedes Mal neu.', 'Switched-on ones appear at the right time – the ones for everybody in the "Extras" tile in the planner: whoever taps first gets it. Recurring ones come back every time.'))}</div>
+        <button class="addb" data-snew>${lbl('+ Neues Extra', '+ New extra')}</button>${ed && !ed.id ? this._sonderForm() : ''}${filters}<div class="sdl">${list || `<div class="hint3">${esc(lbl('Nichts gefunden.', 'Nothing found.'))}</div>`}</div>${miss}`;
     }
     _sonderForm() {
       const lang = this._lang; const lbl = (de, en) => (lang === 'en' ? en : de); const d = this._sEdit; const a = d.anchor || { t: 'once' };
@@ -414,7 +416,7 @@
         ${row(lbl('Titel', 'Title'), `<input class="in" maxlength="80" data-sf="title" value="${esc(d.title || '')}">`)}
         ${row(lbl('Symbol', 'Symbol'), `<input class="in" style="width:80px" maxlength="8" data-sf="icon" value="${esc(d.icon || '⭐')}">`)}
         ${row(lbl('Münzen', 'Coins'), sel('size', [['s', lbl('Klein', 'Small')], ['m', lbl('Mittel', 'Medium')], ['l', lbl('Gross', 'Large')], ['own', lbl('Eigene Zahl', 'Own number')]], d.size) + (d.size === 'own' ? ` <input class="in n" type="number" min="0" max="1000" data-sf="pts" value="${esc(d.pts || 10)}">` : ''), lbl('Nur Bonus-Münzen – zählt nie für die Zuverlässigkeit.', 'Bonus coins only – never counts for reliability.'))}
-        ${row(lbl('Vergabe', 'Assignment'), sel('mode', [['free', lbl('Freiwillig (wer zuerst kommt)', 'Volunteer (first come)')], ['each', lbl('Jedes Kind bekommt eines', 'Every child gets one')], ['surprise', lbl('Überraschung (zufällig)', 'Surprise (random)')], ['fixed', lbl('Fix für die Gewählten', 'Fixed for those chosen')]], d.mode))}
+        ${row(lbl('Vergabe', 'Assignment'), sel('mode', [['free', lbl('Wer zuerst kommt', 'First come')], ['each', lbl('Jedes Kind bekommt eines', 'Every child gets one')], ['surprise', lbl('Überraschung (zufällig)', 'Surprise (random)')], ['fixed', lbl('Fix für die Gewählten', 'Fixed for those chosen')]], d.mode))}
         ${row(lbl('Für', 'For'), `<span class="ents">${persons}</span>`, lbl('Leer = alle Kinder.', 'Empty = all children.'))}
         ${row(lbl('Wann', 'When'), anchorCtl + ' ' + extra)}
         ${row(lbl('Vorlauf', 'Lead time'), `<span class="nw"><input class="in n" type="number" min="0" max="60" data-sf="lead" value="${esc(Math.max(0, -(d.off || 0)))}"><span class="u">${lbl('Tage vorher', 'days before')}</span></span>`, lbl('So früh erscheint es, z. B. Geburtstagskarte 3 Tage vorher.', 'This early it appears, e.g. a birthday card 3 days before.'))}
@@ -441,7 +443,7 @@
       const on = t.closest('[data-son]');
       if (on && this._sonder) { const d = this._sonder.defs.find((x) => x.id === on.dataset.son); if (d) { d.on = on.checked; const { id, ...data } = d; await this._call('family_planer/sonder/save', { sonder_id: id, data }); } return true; }
       const ed = t.closest('[data-sedit]'); if (ed && this._sonder) { const d = this._sonder.defs.find((x) => x.id === ed.dataset.sedit); this._sEdit = this._sEdit && this._sEdit.id === d.id ? null : clone(d); this._render(); return true; }
-      if (t.closest('[data-snew]')) { this._sEdit = { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; this._render(); return true; }
+      if (t.closest('[data-snew]')) { this._sEdit = this._sNew(); this._render(); return true; }
       if (t.closest('[data-scancel]')) { this._sEdit = null; this._render(); return true; }
       const wd = t.closest('[data-swd]'); if (wd && this._sEdit) { const a = this._sEdit.anchor; const n = Number(wd.dataset.swd); a.days = (a.days || []).includes(n) ? a.days.filter((x) => x !== n) : [...(a.days || []), n]; this._render(); return true; }
       const sw = t.closest('[data-saw]'); if (sw && this._sEdit) { const c = this._sEdit.away || []; const k = sw.dataset.saw; this._sEdit.away = c.includes(k) ? c.filter((x) => x !== k) : [...c, k]; this._render(); return true; }
@@ -547,7 +549,7 @@
             <div class="row"><span class="lt"><b>${lbl('Rolle', 'Role')}</b><small>${lbl('Kinder stehen oben im Planer und zählen für die Prognosen. Erwachsene können trotzdem Ämtli und Pokale haben.', 'Children are listed first in the planner and count for the forecasts. Adults can still have chores and trophies.')}</small></span><span class="ctl"><select class="in" data-pk="role" data-pi="${i}"><option value="kid" ${p.role !== 'adult' ? 'selected' : ''}>${lbl('Kind', 'Child')}</option><option value="adult" ${p.role === 'adult' ? 'selected' : ''}>${lbl('Erwachsen', 'Adult')}</option></select></span></div>
             <div class="row"><span class="lt"><b>${lbl('Farbe', 'Colour')}</b><small>${lbl('Gilt auch für den Kalender der Person.', 'Also used for the person\'s calendar.')}</small></span><span class="ctl"><input class="col" type="color" data-pk="color" data-pi="${i}" value="${esc(COLOR(p.color))}"></span></div>
             <div class="row"><span class="lt"><b>${lbl('Kalender', 'Calendar')}</b><small>${lbl('Termine dieser Person.', 'Events of this person.')}</small></span><span class="ctl">${this._entSelect(`data-pk="calendar" data-pi="${i}"`, 'calendar', null, p.calendar)}</span></div>
-            <div class="row"><span class="lt"><b>${lbl('Geburtstag', 'Birthday')}</b><small>${lbl('Am Geburtstag feiert der Planer: eigene Saison, animierte Zeile, doppelte Münzen. Das Jahr ist freiwillig (für „wird 10“).', 'On the birthday the planner celebrates: own season, animated row, double coins. The year is optional (for "turns 10").')}</small></span><span class="ctl"><input class="in" style="width:170px" type="date" data-pk="birthday" data-pi="${i}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.birthday || '') ? p.birthday : (p.birthday ? '2000-' + p.birthday : ''))}"></span></div>
+            <div class="row"><span class="lt"><b>${lbl('Geburtstag', 'Birthday')}</b><small>${lbl('Am Geburtstag feiert der Planer: eigene Saison, animierte Zeile, doppelte Münzen. Das Jahr ist optional (für „wird 10“).', 'On the birthday the planner celebrates: own season, animated row, double coins. The year is optional (for "turns 10").')}</small></span><span class="ctl"><input class="in" style="width:170px" type="date" data-pk="birthday" data-pi="${i}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(p.birthday || '') ? p.birthday : (p.birthday ? '2000-' + p.birthday : ''))}"></span></div>
             <div class="row"><span class="lt"><b>${lbl('Geburtstags-Animation', 'Birthday animation')}</b><small>${lbl('Automatisch = jedes Jahr eine andere, und bei allen verschieden.', 'Automatic = a different one every year, and different for everybody.')}</small></span><span class="ctl"><select class="in" data-pk="bday_anim" data-pi="${i}"><option value="">${lbl('Automatisch', 'Automatic')}</option>${BDA.map((b, n) => `<option value="${n}" ${p.bday_anim === n ? 'selected' : ''}>${esc(b[lang === 'en' ? 1 : 0])}</option>`).join('')}</select></span></div>
             <div class="row"><span class="lt"><b>${lbl('Spitznamen', 'Nicknames')}</b><small>${lbl('Mit Komma getrennt – Termine mit diesem Namen erscheinen bei der Person.', 'Comma separated – events with this name appear at the person.')}</small></span><span class="ctl"><input class="in" maxlength="300" data-pk="aliases" data-pi="${i}" value="${esc((p.aliases || []).join(', '))}"></span></div>
             <div class="sec2">${lbl('Schule & Stundenplan', 'School & timetable')}</div>
@@ -558,7 +560,10 @@
           </div>` : ''}</div>`; }).join('')}
         <button class="addb" data-padd>${esc(T.newPerson)}</button>`;
     }
+    _sNew() { return { id: null, title: '', icon: '⭐', size: 'm', mode: 'free', persons: [], away: [], adult: false, anchor: { t: 'once', d: new Date().toISOString().slice(0, 10) }, off: 0, span: 3, from: '', until: '', season: '', weather: '', secret: false, on: true }; }
     _render() {
+      // "+ New" → Extra: open the Extras tab with an empty form (set by the navigation before it switches pages)
+      if (window.__fpSettingsOpen === 'sonder-new') { window.__fpSettingsOpen = null; this._tab = 'sonder'; this._sEdit = this._sNew(); }
       if (!this.shadowRoot || !this._cfg) return;
       const T = this.T; const lang = this._lang;
       const style = `<style>
@@ -637,7 +642,7 @@
       if (tab.id === 'pics') body = this._picsView();
       else if (tab.id === 'house') body = this._houseTab();
       else if (tab.id === 'persons') body = this._personsTab();
-      else if (tab.id === 'chores') body = `<div class="hint3">${esc(lang === 'en' ? 'Tap a day to assign a chore. Special chores and to-dos: buttons at the top of the chore plan.' : 'Tag antippen, um ein Ämtli zuzuteilen. Besondere Ämtli und To-dos: Knöpfe oben im Ämtliplan.')}</div><div class="planhost"></div>`;
+      else if (tab.id === 'chores') body = `<div class="hint3">${esc(lang === 'en' ? 'Tap a day to assign a chore. Chores by date and to-dos: "+ New" at the bottom right.' : 'Tag antippen, um ein Ämtli zuzuteilen. Ämtli mit Datum und To-dos: „+ Neu“ unten rechts.')}</div><div class="planhost"></div>`;
       else if (tab.id === 'status') body = this._statusTab();
       else if (tab.id === 'sonder') { const f = this._forms.sonder; body = `<div class="rows">${tab.fields.map((fd) => this._field('sonder', fd, f[fd.k])).join('')}</div><div class="bar"><button class="sg ok" data-savetab>${esc(T.save)}</button></div>` + this._sonderTab(); }
       else {

@@ -7,7 +7,7 @@
   const cfg = { show: true, letter: '', notches: 5 };
   let uid = 0;
   const LETTER = /^[A-Za-z0-9ÄÖÜ]$/;
-  const still = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const still = () => { if (window.FPMOTION) return window.FPMOTION.still(); try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   // settings come with every snapshot: { settings: { coin: { show, letter } }, persons: [...] }
   const config = (snap) => {
     const c = ((snap || {}).settings || {}).coin || {};
