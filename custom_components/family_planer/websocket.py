@@ -9,7 +9,8 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-from .settings_spec import ACCENTS, MOTIONS, SECTIONS, STYLES, THEMES
+from .const import ACCENTS, MOTIONS, STYLES, THEMES
+from .settings_spec import SECTIONS
 
 TOKEN = vol.All(str, vol.Length(max=64))
 # seasonal avatar extras, same shape as validate.season_av: {"weihnachten": {"x": ["zipfel"], "fx": "glow"}}
