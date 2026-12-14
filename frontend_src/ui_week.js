@@ -1162,7 +1162,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };

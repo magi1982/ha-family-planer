@@ -106,7 +106,7 @@ def cycle(chore: dict[str, Any]) -> dict[str, Any]:
     raw = chore.get("cycle")
     cur: dict[str, Any] = raw if isinstance(raw, dict) else {}
     start = chore["schedule"]["start"]
-    nxt = cur.get("next") if isinstance(cur.get("next"), str) and re.match(r"^\d{4}-\d{2}-\d{2}$", cur["next"]) else start
+    nxt = _date(cur.get("next"), date.fromisoformat(start)).isoformat() if isinstance(cur.get("next"), str) else start
     out: dict[str, Any] = {"next": nxt, "turn": _int(cur.get("turn"), 0, 10**6, 0)}
     if isinstance(cur.get("counted"), str):
         out["counted"] = cur["counted"][:10]

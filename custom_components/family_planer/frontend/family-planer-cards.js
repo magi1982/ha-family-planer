@@ -4274,7 +4274,7 @@ class LoxWochenplanerCard extends FpBase {
       .vcard.vsplit{display:flex;padding:0;gap:0;align-items:stretch;overflow:hidden}.vcard.vsplit .vmain{flex:1;min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;padding:10px}.vcard.vsplit .vmain .vbtn,.vcard.vsplit .vmain .vpick{grid-column:1 / -1}.vcard.vsplit .vmain > .ptr{grid-column:2;justify-self:start}
       .vcard.vsplit > .rvb{flex:none;width:46px;min-width:46px;height:auto;padding:0;border:none;border-left:1px solid rgba(245,197,66,.4);border-radius:0;background:rgba(245,197,66,.06)}.vcard.vsplit > .rvb.on{background:rgba(245,197,66,.2)}.vcard.vsplit > .rvb svg{width:27px;height:20px}
       @media (prefers-reduced-motion:reduce){.nb.volb{animation:none}}
-    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
     <div class="card${phone ? ' phone' : ''}">
       <div class="top">
         <div class="seg vw">${[['today', TX.today], ['week', TX.week]].map(([v, l]) => `<button class="${viewNow === v ? 'on' : ''}" data-view="${v}">${l}</button>`).join('')}</div>
@@ -4303,7 +4303,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };
@@ -4605,7 +4605,7 @@ customElements.whenDefined('fp-week-inner').then(() => {
         .ips2{font-size:11px;color:var(--fp-text3,#777);margin-top:5px}
         .ib{width:56px;height:56px;border-radius:12px;background:var(--fp-bg3,#2a2a2a);border:1px solid var(--fp-line,#333);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
         .ib.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
       <div class="card">
         <div class="head"><div class="badge"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></div>
           <div><div class="title">${esc(this._cfg.titel)}</div><div class="subt">Tag antippen = zuteilen · nochmals antippen = Zeit zum Erledigen (z. B. Mi bis Sa) und Rhythmus (alle 2–4 Wochen). Änderungen gelten ab sofort.</div></div><span class="hsp"></span>
@@ -5767,7 +5767,7 @@ class LoxWochenplanerCard extends FpBase {
       .vcard.vsplit{display:flex;padding:0;gap:0;align-items:stretch;overflow:hidden}.vcard.vsplit .vmain{flex:1;min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;padding:10px}.vcard.vsplit .vmain .vbtn,.vcard.vsplit .vmain .vpick{grid-column:1 / -1}.vcard.vsplit .vmain > .ptr{grid-column:2;justify-self:start}
       .vcard.vsplit > .rvb{flex:none;width:46px;min-width:46px;height:auto;padding:0;border:none;border-left:1px solid rgba(245,197,66,.4);border-radius:0;background:rgba(245,197,66,.06)}.vcard.vsplit > .rvb.on{background:rgba(245,197,66,.2)}.vcard.vsplit > .rvb svg{width:27px;height:20px}
       @media (prefers-reduced-motion:reduce){.nb.volb{animation:none}}
-    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+    .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
     <div class="card${phone ? ' phone' : ''}">
       <div class="top">
         <div class="seg vw">${[['today', TX.today], ['week', TX.week]].map(([v, l]) => `<button class="${viewNow === v ? 'on' : ''}" data-view="${v}">${l}</button>`).join('')}</div>
@@ -5796,7 +5796,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };
@@ -6098,7 +6098,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .ips2{font-size:11px;color:var(--fp-text3,#777);margin-top:5px}
         .ib{width:56px;height:56px;border-radius:12px;background:var(--fp-bg3,#2a2a2a);border:1px solid var(--fp-line,#333);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
         .ib.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
       <div class="card">
         <div class="head"><div class="badge"><ha-icon icon="mdi:clipboard-text-clock-outline"></ha-icon></div>
           <div><div class="title">${esc(this._cfg.titel)}</div><div class="subt">Tap a day = assign · tap again = time to do it (e.g. Wed to Sat) and rhythm (every 2–4 weeks). Changes apply right away.</div></div><span class="hsp"></span>
@@ -6412,7 +6412,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .icons{display:flex;flex-wrap:wrap;gap:6px}.ib{width:40px;height:40px;border-radius:10px;border:1px solid var(--fp-line,#3a3a3a);background:var(--fp-bg3,#2b2b2b);color:var(--fp-text2,#ccc);cursor:pointer;display:flex;align-items:center;justify-content:center}.ib.on{border-color:${G};color:${G}}
         .sg.del{background:#3a2626;border-color:#e06b6b;color:#f3b4b4}
         .dlg{max-height:calc(100% - 70px);overflow:auto}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
       <div class="card">
         <div class="top"><h2>${esc(T.title)}</h2></div>
         ${s.pin_default ? `<div class="warn"><ha-icon icon="mdi:shield-alert-outline"></ha-icon><span>${esc(T.startPin)}</span><button class="sg ok" data-chpin>${esc(T.changePin)}</button></div>` : ''}
@@ -6876,7 +6876,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .dchip button{border:none;background:none;color:var(--fp-text2,#999);cursor:pointer;font-size:12px}.adl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fp-text2,#999)}
         .sg{height:38px;border-radius:19px;background:var(--fp-bg4,#2e2e2e);border:1px solid var(--fp-line,#3a3a3a);color:var(--fp-text2,#ccc);font:inherit;font-size:13px;padding:0 16px;cursor:pointer}.sg.ok{background:${G};border-color:${G};color:var(--fp-on-accent,#141414);font-weight:600}
         .msg{color:#e06b6b;font-size:13px;margin-top:8px}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>${this._cfg.dialog ? `<div class="card"><h2>${esc(T.add.replace(/^\+\s*/, ""))}</h2>${this._ed ? this._editor(s) : ''}${this._msg ? `<div class="msg">${esc(this._msg)}</div>` : ''}</div>` : `<div class="card"><h2>${esc(T.title)}</h2><div class="sub">${esc(T.sub)}</div>
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>${this._cfg.dialog ? `<div class="card"><h2>${esc(T.add.replace(/^\+\s*/, ""))}</h2>${this._ed ? this._editor(s) : ''}${this._msg ? `<div class="msg">${esc(this._msg)}</div>` : ''}</div>` : `<div class="card"><h2>${esc(T.title)}</h2><div class="sub">${esc(T.sub)}</div>
         ${this._ed ? this._editor(s) : ''}
         ${rows || (this._ed ? '' : `<div class="none">${esc(T.none)}</div>`)}
         ${this._ed ? '' : `<button class="add" data-add>${esc(T.add)}</button>`}
@@ -6996,7 +6996,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .dlg{background:var(--fp-bg2,#232323);border:1px solid var(--fp-line,#3a3a3a);border-radius:14px;padding:18px;width:min(420px,92%)}.dh{font-size:16px;font-weight:600;margin-bottom:14px;line-height:1.4}
         .ea{display:flex;gap:8px}.sp{flex:1}
         .msg{position:absolute;right:14px;top:12px;background:#3a2626;border:1px solid #e06b6b;color:#fdd;padding:6px 12px;border-radius:10px;font-size:13px}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style><div class="card">
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style><div class="card">
         <h3>${esc(this._cfg.dialog ? T.neu : T.title)}</h3>${this._cfg.dialog ? '' : `<div class="sub">${esc(T.sub)}</div>`}
         ${this._cfg.dialog ? '' : groups.length ? `<div class="grid">${groups.map(({ p, list }) => `<div class="g" style="--c:${COLOR(p.color)}"><div class="gn">${esc(p.name)}</div>
           ${list.map((x) => `<div class="row"><button class="t${x.done ? ' done' : ''}" data-todo="${esc(x.id)}"><span class="box">${x.done ? '✓' : ''}</span><span class="tt">${esc(x.title)}</span>${this._pts(s, x) ? `<span class="pt">+${this._pts(s, x)}</span>` : ''}</button>
@@ -7645,7 +7645,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .vrl,.stl{display:flex;flex-direction:column;gap:8px;max-width:980px;margin-bottom:8px}.vr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--fp-bg2,#232323);border:1px solid var(--fp-line,#2a2a2a)}.vr .lt{flex:1;min-width:200px}
         .str{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--fp-bg2,#232323);border:1px solid var(--fp-line,#2a2a2a)}.str ha-icon{color:${G}}.str.bad{border-color:#e06b6b}.str.bad ha-icon{color:#e06b6b}
         @media (max-width:700px){.row{grid-template-columns:1fr}}
-      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>`;
+      .card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>`;
       const msg = this._msg ? `<div class="msg${this._err ? ' e' : ''}">${esc(this._msg)}</div>` : '';
       if (!this._data) {
         this.shadowRoot.innerHTML = `${style}<div class="card"><div class="top"><h2>${esc(T.title)}</h2>${this._rfBtn()}<button class="tb pin" data-unlock><ha-icon icon="mdi:shield-key-outline"></ha-icon>${esc(T.parent)}</button></div>
@@ -7750,7 +7750,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .hc.on{border-color:var(--fp-accent);background:color-mix(in srgb,var(--fp-accent) 1800%,transparent);color:var(--fp-accent);font-weight:600}.hsw{width:40px;height:40px;border-radius:10px;border:3px solid var(--fp-line,#3a3a3a);cursor:pointer}.hsw.on{border-color:#fff}
         .hnote{font-size:12px;color:var(--fp-text2,#9a9a9a);margin:8px 0 0}.hpre{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));margin-top:8px}
         .hpt{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:12px;border:2px solid var(--fp-line,#3a3a3a);background:var(--fp-bg4,#2e2e2e);color:var(--fp-text,#ddd);font:inherit;font-size:13px;cursor:pointer}
-        .hpt svg{width:100%;aspect-ratio:168/152;border-radius:8px;display:block}.hpt.on{border-color:var(--fp-accent);background:color-mix(in srgb,var(--fp-accent) 1800%,transparent);color:var(--fp-accent);font-weight:600}${S.CSS || ''}.card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}*{animation-play-state:var(--fp-play,running)}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
+        .hpt svg{width:100%;aspect-ratio:168/152;border-radius:8px;display:block}.hpt.on{border-color:var(--fp-accent);background:color-mix(in srgb,var(--fp-accent) 1800%,transparent);color:var(--fp-accent);font-weight:600}${S.CSS || ''}.card,.pnl{-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.card{position:relative}.card::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:3px;border-radius:3px;background:var(--fp-band,none);pointer-events:none}</style>
         <div class="hpv">${scene}</div>
         <div class="hbar"><div class="hch" style="margin:0">${[['tag', lbl('Tag', 'Day')], ['nacht', lbl('Nacht', 'Night')], ['winter', lbl('Winter', 'Winter')]].map(([k, t]) => `<button class="hc${pv === k ? ' on' : ''}" data-hpv="${k}">${esc(t)}</button>`).join('')}</div>
           <button class="hc" data-hreset ${ours ? 'disabled' : ''}>${esc(lbl('Zurück zum Standard-Haus', 'Back to the standard house'))}</button><span style="flex:1"></span><button class="sg ok" data-savetab>${esc(this.T.save)}</button></div>
@@ -9193,7 +9193,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     const acc = { 'akzent-1': ac[0], 'akzent-2': ac[1], 'akzent-3': ac[2], 'akzent-4': ac[3],
       'akzent-linie': accentName(dz.accent) === 'normal' ? ac[0] : `linear-gradient(90deg,${ac.join(',')})`,
       'akzent-glow': dark && accentName(dz.accent) !== 'normal' ? `0 0 8px color-mix(in srgb,${ac[0]} 60%,transparent)` : 'none',
-      play: window.FPMOTION.level() === 'off' ? 'paused' : 'running' };
+      motion: window.FPMOTION.level() };
     Object.entries(acc).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));
     el.dataset.fpMotion = window.FPMOTION.level();
     const SE = window.FPSEASON; const sPage = SE ? SE.page() : ''; const sBand = SE ? SE.band() : '';
@@ -9656,7 +9656,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .nch{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:8;width:min(340px,calc(100vw - 32px));background:var(--fp-pop,var(--fp-bg1));border:1px solid var(--fp-line);border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:8px;display:grid;gap:4px}
         .nch .nh{font-size:13px;color:var(--fp-text2);padding:6px 10px 2px}.nch button{height:auto;min-height:56px;justify-content:flex-start;gap:12px;padding:8px 12px;border:0;background:transparent;color:var(--fp-text);text-align:left;border-radius:12px}.nch button:hover{background:var(--fp-bg3)}
         .nch .ki{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;flex:none;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent)}.nch b{display:block;font-size:15px;font-weight:500}.nch small{display:block;font-size:12px;color:var(--fp-text2);line-height:1.3}
-        .bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}*{animation-play-state:var(--fp-play,running)}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
+        .bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--fp-akzent-linie,none);box-shadow:var(--fp-akzent-glow,none);pointer-events:none}@container style(--fp-motion: off){*,*::before,*::after{animation:none!important;transition:none!important}}.bar{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;background:var(--fp-bg1);border:1px solid var(--fp-line);border-radius:var(--fp-radius,14px);padding:6px 10px 6px 14px;font-family:var(--fp-font);color:var(--fp-text);-webkit-backdrop-filter:var(--fp-blur,none);backdrop-filter:var(--fp-blur,none);box-shadow:var(--fp-glow,none)}
         .t{display:flex;align-items:center;gap:10px;min-width:0}
         .clk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;white-space:nowrap}.dl{display:flex;align-items:center;gap:8px;min-width:0}.clk b{font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;color:var(--fp-accent);line-height:1}
         .clk .dt{font-size:13px;color:var(--fp-text2);color:var(--fp-text);overflow:hidden;text-overflow:ellipsis}.ttl{font-size:10px;color:var(--fp-text3);text-transform:uppercase;letter-spacing:1.2px;display:block}
