@@ -4,6 +4,31 @@
 > Jedes Update durchläuft die Release-Checkliste unten. **Vor jedem Release wird gefragt**; Release Notes und CHANGELOG sind auf Englisch.
 
 
+## Gemeinsames Design und neues Erfassen (Entscheid 14.12.2026)
+**Status:** 💡 entschieden, nicht gebaut – wartet auf „mach es“. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+
+**Design (wie alle Apps):**
+- Gemeinsamer App-Kopf (Logo, Name, 1 Statuszeile, max. 2 Icon-Knöpfe) mit 3-px-Akzent-Linie darunter.
+- Akzente: Normal (HA-Blau) · Neon (Standard: Violett, Magenta, Orange, Türkis) · Aurora. Akzent nur für Linie, Daten und Feiern, nie für Knöpfe, Text oder Flächen.
+- Basis = HA-Variablen (`--ds-*`), ohne HA-Theme Dark als Standard.
+- Animation: Rückmeldung 150 ms, Übergang 250 ms, Feier max. 1,5 s. Einstellung „Bewegung: Voll · Ruhig · Aus“.
+- Tabs oben ab 871 px, unten bis 870 px, keine eigene Seitenleiste.
+- Dichte-Stufe „Wand“. Designs: Automatisch · Hell · Dunkel + Akzent. Weltall, Regenbogen, Glas, Transparent fallen weg (Weltall → Neon im Dark).
+- Dauer-Animationen (Haus, Tierchen, Münze) bleiben wie heute. Feier ohne Bildschirm-Wackeln, max. eine grosse pro Person und Tag.
+
+**Menü:** Heute · Plan · Belohnungen · Statistik · Tierchen + ⚙. Einstellungen: 14 Tabs → 5 Gruppen (Familie · Aufgaben & Münzen · Kalender & Ferien · Tablet · System).
+
+**Aufgaben:**
+- Nur 3 Begriffe in der Oberfläche: Ämtli (Pflicht, kommt wieder) · To-do (Pflicht, einmal, ohne Datum) · Extra (Bonus). Speicher bleibt (`chores`, `chores.schedule`, `todos`, `sonder`).
+- Ein Fenster „+ Neu“ unten rechts: Was · Wer · Wiederholen · Zeit dafür · Grösse + „Mehr Optionen“. Keine der 45 heutigen Optionen geht verloren.
+- Wer: Personen; ab 2 „Abwechselnd“; Extras: Wer zuerst · Jedes Kind · Überraschung · Fix.
+- Wiederholen als Satz: Schalter (aus = einmal mit Datum); an = „Alle [n] [Tage · Wochen · Monate · Jahre] am …“ mit Wochentagen, „Am 15. · 1. Samstag · Letzter Tag“ oder Daten (+ Datum). Vorschau „Nächste Male“.
+- **Neu:** „Zählt ab: Kalender · Erledigt“ (flexibler Rhythmus ab dem Erledigt-Tag). Braucht neue Logik und Tests.
+- Zeit dafür: Schalter „Bei allen Tagen gleich“ + Zähler; aus = Zähler pro Tag (Mo 2 Tage, Mi 3 Tage).
+- Karte „Läuft automatisch“ im Plan (Tageswechsel, Ansagen, Ferien-Pause, Extras aus Vorlagen, Datums-Ämtli mit nächstem Datum).
+- Anzeige „Nach Art · Nach Zeit“ neben Heute/Woche. Jede Art mit festem Icon, Farbe und Wort.
+- Nicht gewünscht: Satz-Eingabe, Abend-Nachricht aufs Handy.
+
 ## Umgesetzt in 0.24.2
 
 ### Karten neben einer Seitenleiste
