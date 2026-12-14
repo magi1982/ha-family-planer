@@ -2,3 +2,20 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# --- Zusatz aus claude-agents: private und lokale Dateien ---
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/agenten-lauf.json
+.env
+.env.*
+!.env.example
+secrets.yaml
+*.pem
+*.key
+*.log
+coverage/
+htmlcov/
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/
