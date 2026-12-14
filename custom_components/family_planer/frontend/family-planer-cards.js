@@ -1,5 +1,5 @@
 // Family Planer cards – built by frontend_src/build.py, do not edit
-window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.26.1'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
+window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.26.2'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
 // ---------------------------------------------------------------------------------------------------------
 // The house in the header, built from parts (house builder). The settings choose the parts; today's house is the
 // default and is drawn exactly as before (a test compares the markup for hundreds of situations).
@@ -2615,7 +2615,7 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
   const cfg = { show: true, letter: '', notches: 5 };
   let uid = 0;
   const LETTER = /^[A-Za-z0-9ÄÖÜ]$/;
-  const still = () => { if (window.FPMOTION) return window.FPMOTION.still(); try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const still = () => { if (window.FPMOTIONSET) return window.FPMOTIONSET.still(); try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   // settings come with every snapshot: { settings: { coin: { show, letter } }, persons: [...] }
   const config = (snap) => {
     const c = ((snap || {}).settings || {}).coin || {};
@@ -2801,7 +2801,7 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
     rastas: [(c, d) => `<g fill="${c}">${[17.6, 20.8, 43.2, 46.4].map((x, i) => `<rect x="${x - 1.6}" y="${20 + (i % 2) * 2}" width="3.2" height="${22 - (i % 2) * 3}" rx="1.6"/>`).join('')}</g><g stroke="${d}" stroke-width=".6">${[17.6, 20.8, 43.2, 46.4].map((x) => `<path d="M${x - 1.4} 30h2.8M${x - 1.4} 35h2.8"/>`).join('')}</g>`, (c) => `<path d="M21 26.6c-.4-8.8 4.6-14.4 11-14.4s11.4 5.6 11 14.4c-2.4-3.2-6.4-5.4-11-5.4s-8.6 2.2-11 5.4z" fill="${c}"/><g fill="${c}"><rect x="23" y="20" width="3" height="9" rx="1.5"/><rect x="38" y="20" width="3" height="9" rx="1.5"/></g>`],
   };
   // animations only when the device does not ask for reduced motion
-  const still = () => typeof window !== 'undefined' && (window.FPMOTION ? window.FPMOTION.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const still = () => typeof window !== 'undefined' && (window.FPMOTIONSET ? window.FPMOTIONSET.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const star4 = (x, y, r) => `M${x} ${y - r * 2}l${r * .6} ${r * 1.4} ${r * 1.4} ${r * .6}-${r * 1.4} ${r * .6}-${r * .6} ${r * 1.4}-${r * .6}-${r * 1.4}-${r * 1.4}-${r * .6} ${r * 1.4}-${r * .6}z`;
   const blink = (dur, begin) => (still() ? '' : `<animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`);
   const CROWN = (c, g) => `<path d="M22.6 17l1.8-9 4.6 5L32 5.8l3 7.2 4.6-5 1.8 9z" fill="${c}" stroke="#9A6A10" stroke-width=".5"/><rect x="22.6" y="16" width="18.8" height="2.6" rx="1" fill="${c}"/><circle cx="32" cy="11.6" r="1.6" fill="${g}"/><circle cx="26.6" cy="14" r="1.1" fill="${g}"/><circle cx="37.4" cy="14" r="1.1" fill="${g}"/>`;
@@ -4303,7 +4303,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!el || !el.animate || (window.FPMOTIONSET ? window.FPMOTIONSET.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };
@@ -5796,7 +5796,7 @@ class LoxWochenplanerCard extends FpBase {
 // soft fade-in when a page or view appears (skipped with "reduce motion")
 const fadeIn = (el) => {
   try {
-    if (!el || !el.animate || (window.FPMOTION ? window.FPMOTION.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!el || !el.animate || (window.FPMOTIONSET ? window.FPMOTIONSET.still() : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   } catch (e) { /* ignore */ }
 };
@@ -8160,7 +8160,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     window.requestAnimationFrame(frame);
   }
   // motion setting (Full / Calm / Off): confetti only with Full; the device's "reduce motion" counts as Calm
-  const reduce = () => (window.FPMOTION ? !window.FPMOTION.celebrate() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const reduce = () => (window.FPMOTIONSET ? !window.FPMOTIONSET.celebrate() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const shade = (hex, f) => {
     const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex || '#F5C542';
     const n = parseInt(m[1], 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))));
@@ -9153,10 +9153,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const accentName = (a) => (ACCENTS[a] ? a : 'neon');
   // motion: full = everything · calm = no confetti or big celebrations · off = nothing moves; the device's "reduce motion" counts as calm
   const reducedOS = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-  window.FPMOTION = {
+  window.FPMOTIONSET = {
     level: () => { const m = (window.__fpDesign || {}).motion; const l = m === 'calm' || m === 'off' ? m : 'full'; return l === 'full' && reducedOS() ? 'calm' : l; },
-    celebrate: () => window.FPMOTION.level() === 'full',
-    still: () => window.FPMOTION.level() === 'off' || reducedOS(),
+    celebrate: () => window.FPMOTIONSET.level() === 'full',
+    still: () => window.FPMOTIONSET.level() === 'off' || reducedOS(),
   };
   const THEME_ALIAS = { loxone: 'dark', apple: 'dark', google: 'dark', nord: 'dark', rainbow: 'dark', space: 'dark' };
   const themeName = (n) => (THEMES[n] ? n : THEMES[THEME_ALIAS[n]] ? THEME_ALIAS[n] : 'ha');
@@ -9193,9 +9193,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     const acc = { 'akzent-1': ac[0], 'akzent-2': ac[1], 'akzent-3': ac[2], 'akzent-4': ac[3],
       'akzent-linie': accentName(dz.accent) === 'normal' ? ac[0] : `linear-gradient(90deg,${ac.join(',')})`,
       'akzent-glow': dark && accentName(dz.accent) !== 'normal' ? `0 0 8px color-mix(in srgb,${ac[0]} 60%,transparent)` : 'none',
-      motion: window.FPMOTION.level() };
+      motion: window.FPMOTIONSET.level() };
     Object.entries(acc).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));
-    el.dataset.fpMotion = window.FPMOTION.level();
+    el.dataset.fpMotion = window.FPMOTIONSET.level();
     const SE = window.FPSEASON; const sPage = SE ? SE.page() : ''; const sBand = SE ? SE.band() : '';
     const page = sPage ? `${sPage},${t.page}` : t.page;
     Object.entries({ band: 'none', ...t, pop: t.bg1, ...f, ...(sBand ? { band: sBand } : {}), page }).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));

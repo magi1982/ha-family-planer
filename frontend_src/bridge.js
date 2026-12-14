@@ -179,10 +179,10 @@
   const accentName = (a) => (ACCENTS[a] ? a : 'neon');
   // motion: full = everything · calm = no confetti or big celebrations · off = nothing moves; the device's "reduce motion" counts as calm
   const reducedOS = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-  window.FPMOTION = {
+  window.FPMOTIONSET = {
     level: () => { const m = (window.__fpDesign || {}).motion; const l = m === 'calm' || m === 'off' ? m : 'full'; return l === 'full' && reducedOS() ? 'calm' : l; },
-    celebrate: () => window.FPMOTION.level() === 'full',
-    still: () => window.FPMOTION.level() === 'off' || reducedOS(),
+    celebrate: () => window.FPMOTIONSET.level() === 'full',
+    still: () => window.FPMOTIONSET.level() === 'off' || reducedOS(),
   };
   const THEME_ALIAS = { loxone: 'dark', apple: 'dark', google: 'dark', nord: 'dark', rainbow: 'dark', space: 'dark' };
   const themeName = (n) => (THEMES[n] ? n : THEMES[THEME_ALIAS[n]] ? THEME_ALIAS[n] : 'ha');
@@ -219,9 +219,9 @@
     const acc = { 'akzent-1': ac[0], 'akzent-2': ac[1], 'akzent-3': ac[2], 'akzent-4': ac[3],
       'akzent-linie': accentName(dz.accent) === 'normal' ? ac[0] : `linear-gradient(90deg,${ac.join(',')})`,
       'akzent-glow': dark && accentName(dz.accent) !== 'normal' ? `0 0 8px color-mix(in srgb,${ac[0]} 60%,transparent)` : 'none',
-      motion: window.FPMOTION.level() };
+      motion: window.FPMOTIONSET.level() };
     Object.entries(acc).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));
-    el.dataset.fpMotion = window.FPMOTION.level();
+    el.dataset.fpMotion = window.FPMOTIONSET.level();
     const SE = window.FPSEASON; const sPage = SE ? SE.page() : ''; const sBand = SE ? SE.band() : '';
     const page = sPage ? `${sPage},${t.page}` : t.page;
     Object.entries({ band: 'none', ...t, pop: t.bg1, ...f, ...(sBand ? { band: sBand } : {}), page }).forEach(([k, v]) => el.style.setProperty(`--fp-${k}`, v));

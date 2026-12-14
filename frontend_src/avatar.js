@@ -135,7 +135,7 @@
     rastas: [(c, d) => `<g fill="${c}">${[17.6, 20.8, 43.2, 46.4].map((x, i) => `<rect x="${x - 1.6}" y="${20 + (i % 2) * 2}" width="3.2" height="${22 - (i % 2) * 3}" rx="1.6"/>`).join('')}</g><g stroke="${d}" stroke-width=".6">${[17.6, 20.8, 43.2, 46.4].map((x) => `<path d="M${x - 1.4} 30h2.8M${x - 1.4} 35h2.8"/>`).join('')}</g>`, (c) => `<path d="M21 26.6c-.4-8.8 4.6-14.4 11-14.4s11.4 5.6 11 14.4c-2.4-3.2-6.4-5.4-11-5.4s-8.6 2.2-11 5.4z" fill="${c}"/><g fill="${c}"><rect x="23" y="20" width="3" height="9" rx="1.5"/><rect x="38" y="20" width="3" height="9" rx="1.5"/></g>`],
   };
   // animations only when the device does not ask for reduced motion
-  const still = () => typeof window !== 'undefined' && (window.FPMOTION ? window.FPMOTION.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+  const still = () => typeof window !== 'undefined' && (window.FPMOTIONSET ? window.FPMOTIONSET.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const star4 = (x, y, r) => `M${x} ${y - r * 2}l${r * .6} ${r * 1.4} ${r * 1.4} ${r * .6}-${r * 1.4} ${r * .6}-${r * .6} ${r * 1.4}-${r * .6}-${r * 1.4}-${r * 1.4}-${r * .6} ${r * 1.4}-${r * .6}z`;
   const blink = (dur, begin) => (still() ? '' : `<animate attributeName="opacity" values="0;1;0" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`);
   const CROWN = (c, g) => `<path d="M22.6 17l1.8-9 4.6 5L32 5.8l3 7.2 4.6-5 1.8 9z" fill="${c}" stroke="#9A6A10" stroke-width=".5"/><rect x="22.6" y="16" width="18.8" height="2.6" rx="1" fill="${c}"/><circle cx="32" cy="11.6" r="1.6" fill="${g}"/><circle cx="26.6" cy="14" r="1.1" fill="${g}"/><circle cx="37.4" cy="14" r="1.1" fill="${g}"/>`;

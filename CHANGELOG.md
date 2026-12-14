@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.2 – 2026-12-14
+### Fixed
+- **Cards with the pets page open:** the cards and the pets page used the same global name for motion. When both were loaded, the theme and some icons stopped with an error (for example on a tablet). The motion setting of the cards now has its own name.
+
 ## 0.26.1 – 2026-12-14
 ### Security
 - **Photos only with login.** Uploaded photos of family members are no longer a static path. A view with login serves them. The cards get short-lived signed links (valid 2 hours, renewed every hour while a card is open). Without login, a photo link answers 401.
