@@ -8,6 +8,9 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_interval
+
+from .avatars import RESIGN_EVERY, sign_images
 
 from .const import ACCENTS, MOTIONS, STYLES, THEMES
 from .settings_spec import SECTIONS
@@ -133,12 +136,20 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         return
 
     @callback
-    def forward() -> None:
+    def forward(*_: Any) -> None:
         # while the entry reloads (new settings), tell the card to subscribe again
-        payload = {"reload": True} if planner.closing else planner.snapshot()
+        payload = {"reload": True} if planner.closing else sign_images(hass, planner.snapshot(), connection.refresh_token_id)
         connection.send_message(websocket_api.event_message(msg["id"], payload))
 
-    connection.subscriptions[msg["id"]] = planner.add_listener(forward)
+    remove_listener = planner.add_listener(forward)
+    stop_timer = async_track_time_interval(hass, forward, RESIGN_EVERY)  # fresh signed photo URLs before they expire
+
+    @callback
+    def unsubscribe() -> None:
+        remove_listener()
+        stop_timer()
+
+    connection.subscriptions[msg["id"]] = unsubscribe
     connection.send_result(msg["id"])
     forward()
 
@@ -222,7 +233,7 @@ async def ws_delete_chore(hass: HomeAssistant, connection: websocket_api.ActiveC
     vol.Required("type"): "family_planer/person/update", vol.Optional("entry_id"): str, vol.Optional("token"): TOKEN,
     vol.Required("person_id"): str,
     vol.Optional("color"): vol.Match(r"^#[0-9A-Fa-f]{6}$"),
-    vol.Optional("image"): vol.All(str, vol.Length(max=200)),
+    vol.Optional("image"): vol.All(str, vol.Length(max=1000)),  # signed photo URLs are long
     vol.Optional("aliases"): vol.All([vol.All(str, vol.Length(max=40))], vol.Length(max=10)),
     vol.Optional("season_av"): SEASON_AV,
 })
@@ -303,7 +314,7 @@ async def ws_upload_image(hass: HomeAssistant, connection: websocket_api.ActiveC
     except ValueError as err:
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
-    connection.send_result(msg["id"], {"image": image})
+    connection.send_result(msg["id"], sign_images(hass, {"image": image}, connection.refresh_token_id))
 
 
 PET_ACTIONS = ("spend", "use", "hatch", "evolve", "settle", "active", "nick", "onoff", "spin", "artfx")
@@ -471,7 +482,7 @@ def ws_settings_get(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         _not_found(connection, msg)
         return
     if _unlocked(connection, msg, planner):
-        connection.send_result(msg["id"], planner.settings_view())
+        connection.send_result(msg["id"], sign_images(hass, planner.settings_view(), connection.refresh_token_id))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "family_planer/settings/save", vol.Optional("entry_id"): str,

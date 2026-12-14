@@ -709,13 +709,13 @@ If a line cannot be understood, nothing is saved and the error names the line.
 |---|---|
 | `family_planer.rollover` | recalculate the day immediately |
 | `family_planer.set_item` | tick off or reopen a chore by ID |
-| `family_planer.add_points` | give or deduct points (person, points, reason) |
+| `family_planer.add_points` | give or deduct points (person, points, reason) – admins and automations only |
 | `family_planer.add_pet_points` | Give or take pet points, no coins (persons, points; admins only) |
 | `family_planer.add_pet_items` | Give pet items such as food (`futter`), water (`wasser`) or toys – up to each item's maximum (persons, items, count 1–30; admins only) |
 | `family_planer.announce` | trigger an announcement immediately (ignores time window/pause), returns the text |
 | `family_planer.queue_announcement` | queue a one-off message for the next motion |
 | `family_planer.clear_announcement` | delete a queued message by key |
-| `family_planer.import_legacy` | import data from the to-do list prototype |
+| `family_planer.import_legacy` | import data from the to-do list prototype – admins and automations only |
 
 Example automation: bonus points when the washing machine has been emptied.
 
@@ -793,7 +793,7 @@ data:
 ### Known limitations
 - The planner needs the Home Assistant frontend. A phone or tablet with the companion app works best.
 - Holidays are found by words in the event title (for example "Ferien"). Other titles are not found.
-- Photos are stored in `config/family_planer/` and are served without login, with unguessable names.
+- Photos are stored in `config/family_planer/`. Only logged-in users can open them: the cards get short-lived signed links.
 
 ### Troubleshooting
 - **The cards do not show:** clear the browser cache. Then reload the page.

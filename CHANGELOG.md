@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.1 – 2026-12-14
+### Security
+- **Photos only with login.** Uploaded photos of family members are no longer a static path. A view with login serves them. The cards get short-lived signed links (valid 2 hours, renewed every hour while a card is open). Without login, a photo link answers 401.
+- **Points and import only for admins.** The actions `family_planer.add_points` and `family_planer.import_legacy` are admin actions now, like `add_pet_points`. A non-admin user (for example a child with an own login) can no longer call them. Automations keep working.
+### Tests
+- Tests for the photo login, the signed links and the admin actions.
+
 ## 0.26.0 – 2026-12-14
 Shared design, part 1 (see `NEXT.md` for parts 2 and 3).
 ### Added

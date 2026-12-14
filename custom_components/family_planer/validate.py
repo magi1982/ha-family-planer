@@ -41,6 +41,8 @@ def icon(value: Any, fallback: str) -> str:
 
 
 def image(value: Any) -> str:
+    if isinstance(value, str) and value.startswith("img:"):
+        value = value.split("?", 1)[0]  # a card sends back the signed URL it got (?authSig=…): keep the plain path
     return value if isinstance(value, str) and IMAGE_RE.match(value) else ""
 
 

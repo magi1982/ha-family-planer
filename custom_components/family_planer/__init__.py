@@ -23,7 +23,8 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
 from . import pets
-from .const import CARDS_FILE, DOMAIN, FILES_DIR, FILES_URL, PANEL_URL, URL_BASE, VERSION
+from .avatars import AvatarView
+from .const import CARDS_FILE, DOMAIN, FILES_DIR, PANEL_URL, URL_BASE, VERSION
 from .planner import FamilyPlanner
 from .repairs import async_check_entities, async_check_pin, async_lists_moved
 from .websocket import async_register_websocket
@@ -137,7 +138,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         vol.Optional("motion", default=[]): cv.entity_ids}), supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "clear_announcement", handle_clear, schema=vol.Schema({
         **base, vol.Required("key"): vol.All(cv.string, vol.Length(max=80))}), supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN, "add_points", handle_points, schema=vol.Schema({
+    # admins only: points and imports change the plan (the PIN protects the same in the dashboard)
+    async_register_admin_service(hass, DOMAIN, "add_points", handle_points, schema=vol.Schema({
         **base, vol.Required("person"): cv.string,
         vol.Required("points"): vol.All(vol.Coerce(int), vol.Range(min=-10000, max=10000)),
         vol.Optional("reason", default=""): vol.All(cv.string, vol.Length(max=80))}))
@@ -151,7 +153,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         vol.Required("item"): vol.All(cv.ensure_list, [vol.In(sorted(pets.CAPS))], vol.Length(min=1, max=10)),
         vol.Optional("count", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=30))}),
         supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN, "import_legacy", handle_import, schema=vol.Schema({
+    async_register_admin_service(hass, DOMAIN, "import_legacy", handle_import, schema=vol.Schema({
         **base,
         vol.Optional("plan"): cv.entity_id, vol.Optional("today"): cv.entity_id,
         vol.Optional("history"): cv.entity_id, vol.Optional("settings"): cv.entity_id,
@@ -169,10 +171,9 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
 
     files = Path(hass.config.path(FILES_DIR))
     await hass.async_add_executor_job(lambda: (files / "avatars").mkdir(parents=True, exist_ok=True))
-    await hass.http.async_register_static_paths([
-        StaticPathConfig(URL_BASE, str(path), True),
-        StaticPathConfig(FILES_URL, str(files), False),
-    ])
+    # only the own frontend files are a static path; photos need a login (AvatarView)
+    await hass.http.async_register_static_paths([StaticPathConfig(URL_BASE, str(path), True)])
+    hass.http.register_view(AvatarView(hass, files / "avatars"))
     add_extra_js_url(hass, CARDS_URL)
 
 

@@ -711,13 +711,13 @@ Wenn eine Zeile unklar ist, wird nichts gespeichert und die Fehlermeldung nennt 
 |---|---|
 | `family_planer.rollover` | Tag sofort neu berechnen |
 | `family_planer.set_item` | Ämtli per ID abhaken oder öffnen |
-| `family_planer.add_points` | Punkte geben oder abziehen (Person, Punkte, Grund) |
+| `family_planer.add_points` | Punkte geben oder abziehen (Person, Punkte, Grund) – nur Admins und Automationen |
 | `family_planer.add_pet_points` | Tierchen-Punkte schenken oder abziehen, ohne Münzen (Personen, Punkte; nur Admins) |
 | `family_planer.add_pet_items` | Tierchen-Gegenstände schenken, z. B. Futter (`futter`), Wasser (`wasser`) oder Spielzeug – höchstens bis zum Maximum (Personen, Gegenstände, Anzahl 1–30; nur Admins) |
 | `family_planer.announce` | Ansage sofort auslösen (ohne Zeitfenster/Pause), gibt den Text zurück |
 | `family_planer.queue_announcement` | Einmalige Meldung für die nächste Bewegung vormerken |
 | `family_planer.clear_announcement` | Vorgemerkte Meldung per Schlüssel löschen |
-| `family_planer.import_legacy` | Daten aus dem To-do-Listen-Prototyp übernehmen |
+| `family_planer.import_legacy` | Daten aus dem To-do-Listen-Prototyp übernehmen – nur Admins und Automationen |
 
 Beispiel-Automation: Bonuspunkte, wenn die Waschmaschine ausgeräumt wurde.
 
@@ -795,7 +795,7 @@ data:
 ### Bekannte Grenzen
 - Der Planer braucht das Home-Assistant-Frontend. Am besten geht ein Tablet oder Handy mit der Companion-App.
 - Ferien werden über Wörter im Termintitel erkannt (zum Beispiel „Ferien“). Andere Titel werden nicht erkannt.
-- Fotos liegen in `config/family_planer/`. Sie sind ohne Login erreichbar, aber mit nicht erratbaren Namen.
+- Fotos liegen in `config/family_planer/`. Nur angemeldete Benutzer können sie öffnen: die Karten bekommen kurzlebige, signierte Links.
 
 ### Hilfe bei Problemen
 - **Die Karten erscheinen nicht:** Browser-Cache leeren. Dann die Seite neu laden.
