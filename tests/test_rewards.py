@@ -182,6 +182,12 @@ def test_volunteer_points_count_for_pace():
     assert R.pace(ledger, ["a"], today)["persons"]["a"] == 70.0
 
 
+def test_text_drops_angle_brackets():
+    assert V.text("<script>alert(1)</script> Lea", 80) == "scriptalert(1)/script Lea"
+    assert V.text("Tom & Lea < 3 > 2", 80) == "Tom & Lea 3 2"
+    assert V.text("Gartenarbeit", 80) == "Gartenarbeit"  # normal text stays as it is
+
+
 def test_season_av_keeps_keys_only():
     raw = {"weihnachten": {"x": ["zipfel", "zipfel", "<b>"], "fx": "glow"}, "bad key!": {"x": []},
            "ostern": "nope", "sommer": {"x": "kein Array", "fx": "<script>"}}

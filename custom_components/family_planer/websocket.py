@@ -12,6 +12,12 @@ from homeassistant.core import HomeAssistant, callback
 from .settings_spec import SECTIONS, STYLES, THEMES
 
 TOKEN = vol.All(str, vol.Length(max=64))
+# seasonal avatar extras, same shape as validate.season_av: {"weihnachten": {"x": ["zipfel"], "fx": "glow"}}
+SEASON_KEY = vol.All(str, vol.Match(r"^[A-Za-z0-9_]{1,24}$"))
+SEASON_AV = vol.All({SEASON_KEY: {
+    vol.Optional("x"): vol.All([SEASON_KEY], vol.Length(max=3)),
+    vol.Optional("fx"): vol.Any("", SEASON_KEY),
+}}, vol.Length(max=20))
 
 RULE = vol.Schema({
     vol.Optional("every", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=8)),
@@ -36,30 +42,31 @@ def _may_edit(connection: websocket_api.ActiveConnection, msg: dict[str, Any], p
 PIN_ERRORS = {"wrong": "Wrong parent PIN", "locked": "Too many wrong PINs – try again in 5 minutes",
               "change_required": "The start PIN must be changed first", "bad_pin": "The new PIN is not valid"}
 TOKEN_TTL = 600  # seconds a PIN unlock stays valid (refreshed on every use)
-_TOKENS: dict[str, tuple[str, float]] = {}  # token -> (entry_id, expiry); module level so it survives reloads
+_TOKENS: dict[str, tuple[str, str, float]] = {}  # token -> (entry_id, user_id, expiry); module level so it survives reloads
 
 
-def _issue_token(entry_id: str) -> str:
+def _issue_token(entry_id: str, user_id: str) -> str:
+    """Hand out an unlock token that only the user who entered the PIN can use."""
     now = time.monotonic()
-    for tok, (_eid, exp) in list(_TOKENS.items()):
+    for tok, (_eid, _uid, exp) in list(_TOKENS.items()):
         if exp < now:
             _TOKENS.pop(tok, None)
     while len(_TOKENS) >= 20:
         _TOKENS.pop(next(iter(_TOKENS)))
     token = secrets.token_urlsafe(32)
-    _TOKENS[token] = (entry_id, now + TOKEN_TTL)
+    _TOKENS[token] = (entry_id, user_id, now + TOKEN_TTL)
     return token
 
 
-def _token_ok(entry_id: str, token: Any) -> bool:
+def _token_ok(entry_id: str, token: Any, user_id: str) -> bool:
     if not isinstance(token, str):
         return False
     now = time.monotonic()
-    for tok, (eid, exp) in list(_TOKENS.items()):
+    for tok, (eid, uid, exp) in list(_TOKENS.items()):
         if secrets.compare_digest(tok, token):
-            if exp < now or eid != entry_id:
+            if exp < now or eid != entry_id or uid != user_id:
                 return False
-            _TOKENS[tok] = (eid, now + TOKEN_TTL)
+            _TOKENS[tok] = (eid, uid, now + TOKEN_TTL)
             return True
     return False
 
@@ -73,7 +80,7 @@ def _unlocked(connection: websocket_api.ActiveConnection, msg: dict[str, Any], p
     if planner.pin_default:
         _pin_error(connection, msg, "change_required")
         return False
-    if _token_ok(planner.entry.entry_id, msg.get("token")):
+    if _token_ok(planner.entry.entry_id, msg.get("token"), connection.user.id):
         return True
     connection.send_error(msg["id"], "pin_required", "Parent PIN required")
     return False
@@ -81,7 +88,7 @@ def _unlocked(connection: websocket_api.ActiveConnection, msg: dict[str, Any], p
 
 async def _parent(connection: websocket_api.ActiveConnection, msg: dict[str, Any], planner: Any) -> bool:
     """Approving rewards and changing points: an administrator, an unlock token or the parent PIN."""
-    if connection.user.is_admin or (not planner.pin_default and _token_ok(planner.entry.entry_id, msg.get("token"))):
+    if connection.user.is_admin or (not planner.pin_default and _token_ok(planner.entry.entry_id, msg.get("token"), connection.user.id)):
         return True
     res = await planner.async_check_pin(msg.get("pin"))
     if res == "ok":
@@ -215,7 +222,7 @@ async def ws_delete_chore(hass: HomeAssistant, connection: websocket_api.ActiveC
     vol.Optional("color"): vol.Match(r"^#[0-9A-Fa-f]{6}$"),
     vol.Optional("image"): vol.All(str, vol.Length(max=200)),
     vol.Optional("aliases"): vol.All([vol.All(str, vol.Length(max=40))], vol.Length(max=10)),
-    vol.Optional("season_av"): vol.All(dict, vol.Length(max=20)),
+    vol.Optional("season_av"): SEASON_AV,
 })
 @websocket_api.async_response
 async def ws_update_person(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -434,7 +441,7 @@ async def ws_pin_unlock(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if res != "ok":
         _pin_error(connection, msg, res)
         return
-    connection.send_result(msg["id"], {"token": _issue_token(planner.entry.entry_id), "ttl": TOKEN_TTL})
+    connection.send_result(msg["id"], {"token": _issue_token(planner.entry.entry_id, connection.user.id), "ttl": TOKEN_TTL})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "family_planer/pin/change", vol.Optional("entry_id"): str,
@@ -450,7 +457,7 @@ async def ws_pin_change(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if res != "ok":
         _pin_error(connection, msg, res)
         return
-    connection.send_result(msg["id"], {"token": _issue_token(planner.entry.entry_id), "ttl": TOKEN_TTL})
+    connection.send_result(msg["id"], {"token": _issue_token(planner.entry.entry_id, connection.user.id), "ttl": TOKEN_TTL})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "family_planer/settings/get", vol.Optional("entry_id"): str,
@@ -626,7 +633,7 @@ async def ws_todo_save(hass: HomeAssistant, connection: websocket_api.ActiveConn
     if tid and tid not in planner.data["todos"]:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown to-do")
         return
-    may_points = not planner.pin_default and _token_ok(planner.entry.entry_id, msg.get("token"))
+    may_points = not planner.pin_default and _token_ok(planner.entry.entry_id, msg.get("token"), connection.user.id)
     if "points" in msg and "size" not in msg:  # older dashboards: map own points to the nearest size
         msg = {**msg, "size": min(planner.sizes()["todo"].items(), key=lambda kv: abs(kv[1] - msg["points"]))[0]}
     default_size = planner.todo_settings()["size"]

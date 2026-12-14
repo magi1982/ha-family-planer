@@ -74,16 +74,16 @@ CATALOGUE = [
     ("maske", "🎭", "Maske basteln", "Make a carnival mask", "m", {"t": "event", "k": "fasnacht"}, -5, 6, {}),
     ("herzbriefli", "💕", "Herzen-Briefli an alle schreiben", "Write little heart letters to everyone", "m", {"t": "yearly", "md": "02-14"}, -3, 4, {"until": "09:00"}),
     ("komplimente", "🌟", "Komplimente-Runde beim Znacht leiten", "Lead a round of compliments at dinner", "s", {"t": "yearly", "md": "02-14"}, 0, 1, {"from": "12:00", "until": "20:00"}),
-    ("kerzentisch", "🕯️", "Für die Eltern den Tisch mit Kerzen decken", "Set the table with candles for the parents", "m", {"t": "wedding"}, 0, 1, {"from": "12:00", "until": "18:00", "secret": True}),
+    ("kerzentisch", "🕯️", "Für die Eltern den Tisch mit Kerzen decken", "Set the table with candles for the parents", "m", {"t": "wedding"}, 0, 1, {"from": "12:00", "until": "18:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
     ("blumenstrauss", "💐", "Blumenstrauss für den Tisch pflücken", "Pick a bunch of flowers for the table", "s", _W(3), 0, 4, {"season": "jz:fruehling"}),
     ("velo", "🚲", "Velo putzen und pumpen", "Clean and pump up the bike", "m", {"t": "yearly", "md": "03-20"}, 0, 5, {"next_wd": 2}),
     ("eierfaerben", "🥚", "Eier färben", "Dye Easter eggs", "m", {"t": "event", "k": "ostersonntag"}, -4, 3, {}),
-    ("osternest", "🧺", "Osternest für ein Geschwister verstecken", "Hide an Easter nest for a sibling", "m", {"t": "event", "k": "ostersonntag"}, -1, 2, {"until": "09:00", "secret": True}),
+    ("osternest", "🧺", "Osternest für ein Geschwister verstecken", "Hide an Easter nest for a sibling", "m", {"t": "event", "k": "ostersonntag"}, -1, 2, {"until": "09:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
     ("hasenrennen", "🐰", "Hasen-Hüpfrennen im Garten", "Bunny hop race in the garden", "s", {"t": "event", "k": "ostermontag"}, 0, 1, {"until": "18:00"}),
-    ("mamikarte", "💗", "Urkunde „Super-Mami“ malen", "Draw a 'Super Mum' certificate", "m", {"t": "event", "k": "muttertag"}, -3, 4, {"until": "09:00", "secret": True}),
-    ("mamizmorge", "🥐", "Frühstück ans Bett für Mami", "Breakfast in bed for Mum", "l", {"t": "event", "k": "muttertag"}, -1, 2, {"until": "09:00", "secret": True}),
-    ("papikarte", "💙", "Urkunde „Super-Papi“ malen", "Draw a 'Super Dad' certificate", "m", {"t": "event", "k": "vatertag"}, -3, 4, {"until": "09:00", "secret": True}),
-    ("papizmorge", "🥐", "Frühstück ans Bett für Papi", "Breakfast in bed for Dad", "l", {"t": "event", "k": "vatertag"}, -1, 2, {"until": "09:00", "secret": True}),
+    ("mamikarte", "💗", "Urkunde „Super-Mami“ malen", "Draw a 'Super Mum' certificate", "m", {"t": "event", "k": "muttertag"}, -3, 4, {"until": "09:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
+    ("mamizmorge", "🥐", "Frühstück ans Bett für Mami", "Breakfast in bed for Mum", "l", {"t": "event", "k": "muttertag"}, -1, 2, {"until": "09:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
+    ("papikarte", "💙", "Urkunde „Super-Papi“ malen", "Draw a 'Super Dad' certificate", "m", {"t": "event", "k": "vatertag"}, -3, 4, {"until": "09:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
+    ("papizmorge", "🥐", "Frühstück ans Bett für Papi", "Breakfast in bed for Dad", "l", {"t": "event", "k": "vatertag"}, -1, 2, {"until": "09:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
     ("picknick", "🧺", "Picknick packen", "Pack the picnic", "m", {"t": "event", "k": "auffahrt"}, -1, 2, {"until": "10:00"}),
     ("drachen", "🪁", "Drachen basteln", "Build a kite", "l", {"t": "event", "k": "pfingstsonntag"}, -5, 6, {}),
     ("poolblaetter", "🍃", "Blätter aus dem Pool fischen", "Fish the leaves out of the pool", "m", _W(1, 4), 0, 2, {"season": "jz:sommer"}),
@@ -94,14 +94,14 @@ CATALOGUE = [
     ("thek", "🎒", "Schulthek packen und Stifte spitzen", "Pack the school bag and sharpen the pencils", "s", {"t": "event", "k": "schulanfang"}, -3, 3, {"until": "19:00", "mode": "each"}),
     ("laub", "🍂", "Laubhaufen rechen – und reinspringen", "Rake a leaf pile – and jump in", "m", _W(2), 0, 6, {"season": "jz:herbst"}),
     ("herbstdeko", "🍁", "Herbstdeko aus Blättern basteln", "Make autumn decorations from leaves", "m", {"t": "event", "k": "herbstanfang"}, 0, 5, {"next_wd": 2}),
-    ("bdaykarte", "🎂", "Geburtstagskarte basteln", "Make a birthday card", "m", {"t": "bday"}, -3, 4, {"until": "08:00", "secret": True}),
-    ("bdayplakat", "🌈", "Kompliment-Plakat für das Geburtstagskind", "Compliment poster for the birthday child", "m", {"t": "bday"}, -3, 4, {"secret": True}),
-    ("ballone", "🎈", "Ballone aufblasen", "Blow up the balloons", "m", {"t": "bday"}, -1, 2, {"from": "12:00", "until": "07:00", "secret": True}),
-    ("bdaytisch", "🎁", "Geburtstagstisch dekorieren", "Decorate the birthday table", "m", {"t": "bday"}, -1, 1, {"from": "12:00", "until": "21:00", "secret": True}),
+    ("bdaykarte", "🎂", "Geburtstagskarte basteln", "Make a birthday card", "m", {"t": "bday"}, -3, 4, {"until": "08:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
+    ("bdayplakat", "🌈", "Kompliment-Plakat für das Geburtstagskind", "Compliment poster for the birthday child", "m", {"t": "bday"}, -3, 4, {"secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
+    ("ballone", "🎈", "Ballone aufblasen", "Blow up the balloons", "m", {"t": "bday"}, -1, 2, {"from": "12:00", "until": "07:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
+    ("bdaytisch", "🎁", "Geburtstagstisch dekorieren", "Decorate the birthday table", "m", {"t": "bday"}, -1, 1, {"from": "12:00", "until": "21:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
     # while a parent is away (switched off – switch on and pick under "Only while away" who is away)
     ("wegznacht", "🍝", "Beim Znacht helfen – heute ist jemand weg", "Help with dinner – someone is away today", "m", {"t": "daily"}, 0, 1, {"from": "12:00", "until": "19:00", "away": ["any"], "on": False}),
     ("wegbild", "💌", "Ein Bild oder Briefli malen für wer gerade weg ist", "Draw a picture or write a note for whoever is away", "s", {"t": "daily"}, 0, 1, {"away": ["any"], "on": False}),
-    ("wegabend", "🛋️", "Einen gemütlichen Abend für wer daheim ist vorbereiten", "Prepare a cosy evening for whoever is at home", "m", {"t": "daily"}, 0, 1, {"from": "15:00", "until": "20:00", "away": ["any"], "secret": True, "on": False}),
+    ("wegabend", "🛋️", "Einen gemütlichen Abend für wer daheim ist vorbereiten", "Prepare a cosy evening for whoever is at home", "m", {"t": "daily"}, 0, 1, {"from": "15:00", "until": "20:00", "away": ["any"], "secret": True, "on": False}),  # nosec B105  # 'secret' means a surprise task, not a password
     ("wegkochen", "🍳", "Abendessen machen (mit Mama)", "Make dinner (with Mum)", "l", {"t": "daily"}, 0, 1, {"from": "15:00", "until": "19:30", "away": ["any"], "on": False}),
     ("wegaufraeumen", "🧹", "Im Haus aufräumen", "Tidy up the house", "m", {"t": "daily"}, 0, 1, {"until": "19:00", "away": ["any"], "on": False}),
     ("wegwaesche", "👕", "Mama bei der Wäsche helfen", "Help Mum with the laundry", "m", {"t": "daily"}, 0, 1, {"until": "20:00", "away": ["any"], "on": False}),
@@ -112,7 +112,7 @@ CATALOGUE = [
     ("weglieb", "💗", "Den ganzen Tag lieb sein mit Mama", "Be kind to Mum all day", "m", {"t": "daily"}, 0, 1, {"until": "21:00", "away": ["any"], "mode": "each", "on": False}),
     ("wegkompliment", "🌟", "Mama ein Kompliment machen", "Pay Mum a compliment", "s", {"t": "daily"}, 0, 1, {"until": "21:00", "away": ["any"], "mode": "each", "on": False}),
     ("weggutmachen", "👏", "Mama etwas sagen, das sie gut macht", "Tell Mum something she does well", "s", {"t": "daily"}, 0, 1, {"until": "21:00", "away": ["any"], "mode": "each", "on": False}),
-    ("bdaylied", "🎵", "Geburtstagslied am Morgen singen", "Sing happy birthday in the morning", "s", {"t": "bday"}, -1, 2, {"until": "09:00", "secret": True}),
+    ("bdaylied", "🎵", "Geburtstagslied am Morgen singen", "Sing happy birthday in the morning", "s", {"t": "bday"}, -1, 2, {"until": "09:00", "secret": True}),  # nosec B105  # 'secret' means a surprise task, not a password
 ]
 TEMPLATES: dict[str, tuple[Any, ...]] = {t[0]: t for t in CATALOGUE}
 
@@ -398,7 +398,7 @@ def refresh(insts: dict[str, Any], defs: dict[str, Any], persons: dict[str, Any]
             free = [p for p in w["elig"] if load[p] < cfg["surprise_per_week"]]
             if not free:
                 continue
-            rnd = random.Random(iid)
+            rnd = random.Random(iid)  # nosec B311  # picks a fun task, not for security
             lowest = min(load[p] for p in free)
             inst["pid"] = rnd.choice(sorted(p for p in free if load[p] == lowest))
         insts[iid] = inst

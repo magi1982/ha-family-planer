@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.25.1 – 2026-12-14
+### Security
+- **PIN unlock per user:** the short unlock token after the parent PIN now works only for the Home Assistant user who entered the PIN. Another user cannot reuse it.
+- **No markup in texts:** names, titles and other texts drop the characters `<` and `>`. The dashboard escapes all output anyway; this is a second line of defence.
+- **Seasonal avatar extras:** the websocket command `person/update` checks the keys and values of `season_av` exactly (season key, up to 3 extras, one effect).
+- **Pinned tools:** the security workflow installs exact versions of bandit, eslint and eslint-plugin-no-unsanitized.
+- Bandit false alarms (the word "secret" for surprise tasks, `random` for fun days and tasks) are marked with `# nosec` and a reason. Test keys are clear dummy values.
+### Tests
+- A token of one user does not unlock commands for another user.
+- `season_av` with wrong keys, wrong values or too many entries is refused.
+- `<` and `>` are removed from texts; normal texts stay the same.
+
 ## 0.25.0 – 2026-12-10
 ### Removed
 - **Smart lists moved to [Family Lists](https://github.com/magi1982/ha-family-lists):** the module *Smart lists* (lists page, self-sorting categories, knowledge list, daily optimisation, AI task) is no longer part of Family Planer. Install the separate integration Family Lists via HACS for your shopping and to-do lists.

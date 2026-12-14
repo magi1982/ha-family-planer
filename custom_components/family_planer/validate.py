@@ -23,8 +23,11 @@ IMAGE_RE = re.compile(
 
 
 def text(value: Any, max_len: int) -> str:
-    """Printable text only: no control / format characters, collapsed whitespace, length-limited."""
-    s = "".join(ch if unicodedata.category(ch)[0] not in ("C",) else " " for ch in str(value or ""))
+    """Printable text only: no control / format characters, no "<" or ">", collapsed whitespace, length-limited.
+
+    "<" and ">" are dropped as a defence in depth against markup (the frontend escapes all output anyway).
+    """
+    s = "".join(ch if unicodedata.category(ch)[0] not in ("C",) else " " for ch in str(value or "") if ch not in "<>")
     s = re.sub(r"\s+", " ", s).strip()
     return s[:max_len].strip()
 
