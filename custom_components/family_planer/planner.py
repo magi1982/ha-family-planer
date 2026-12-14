@@ -842,12 +842,13 @@ class FamilyPlanner:
         return awards.clean_settings(self.settings.get("awards"))
 
     def theme(self) -> tuple[str, str]:
-        """Design and style; designs of 0.8 and older are mapped onto the new set."""
-        name = self.settings.get("theme") or "ha"
-        name = settings_spec.THEME_MIGRATE.get(name, name)
-        style = self.settings.get("style")
-        return (name if name in settings_spec.THEMES else "ha",
-                style if style in settings_spec.STYLES else "standard")
+        """Design and style; older designs (rainbow, space, apple ...) are mapped onto the shared set."""
+        return settings_spec.design(self.settings.get("theme"))["theme"], "standard"
+
+    def design(self) -> dict[str, str]:
+        """Theme, accent and motion (shared design 14.12.2026)."""
+        st = self.settings
+        return settings_spec.design(st.get("theme"), st.get("accent"), st.get("motion"))
 
     def nav(self) -> dict[str, list[str]]:
         return settings_spec.clean_nav(self.settings.get("nav"))
@@ -1325,7 +1326,7 @@ class FamilyPlanner:
         return {
             "general": {"modules": {m: self.module_on(m) for m in (MODULE_WEEK,)},
                         "language": st.get("language") if st.get("language") in LANGUAGES else "auto",
-                        "theme": self.theme()[0], "style": self.theme()[1], "panel": bool(panel.get("enabled", True)),
+                        **self.design(), "style": "standard", "panel": bool(panel.get("enabled", True)),
                         "panel_title": panel.get("title") or "",
                         "idle_seconds": validate.integer(st.get("idle_seconds"), 10, 600, 45),
                         "fullscreen_dblclick": bool(st.get("fullscreen_dblclick", True)),
@@ -1609,7 +1610,7 @@ class FamilyPlanner:
                                key=lambda q: q["ts"], reverse=True)[:30],
             "ledger": sorted(self.data["ledger"], key=lambda e: e["ts"], reverse=True)[:60],
             "pin_set": bool(st.get("pin_hash")),
-            "theme": self.theme()[0], "style": self.theme()[1],
+            **self.design(), "style": "standard",
         }
 
     # ------------------------------------------------------------------ import from the YAML/todo prototype

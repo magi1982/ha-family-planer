@@ -127,17 +127,19 @@
           "language": "Sprache des Family Planers",
           "fullscreen_dblclick": "Vollbild per Doppeltippen",
           "fullscreen_auto": "Beim Öffnen automatisch Vollbild",
-          "style": "Stil"
+          "accent": "Akzent",
+          "motion": "Bewegung"
         },
         "data_description": {
           "panel": "Öffnet den kompletten Planer ohne eigenes Dashboard – kein YAML nötig.",
-          "theme": "Farben und Formen aller Ansichten. „Home Assistant“ übernimmt dein aktuelles HA-Design.",
+          "theme": "Farben aller Ansichten. „Standard“ folgt deinem Home-Assistant-Design.",
           "panel_title": "Leer = Name der Integration.",
           "idle_seconds": "Wird am Tablet ein anderer Tag oder eine Person angetippt, springt die Ansicht nach dieser Zeit ohne Berührung zurück zu heute.",
           "language": "Automatisch: wie im Profil bzw. Home Assistant eingestellt. Deutsch oder Englisch: gilt fest für Planer, Tablet-Ansichten, Ansagen, Benachrichtigungen und Level-Namen – unabhängig von der Sprache von Home Assistant. Diese Einstellungsseiten folgen weiterhin der Sprache deines Profils.",
           "fullscreen_dblclick": "Doppeltippen auf eine freie Stelle des Planers blendet Kopfzeile und Seitenleiste von Home Assistant aus (bzw. echtes Vollbild, wo der Browser es erlaubt). Nochmals doppeltippen beendet es. Ämtli, Knöpfe und Eingabefelder lösen es nicht aus.",
           "fullscreen_auto": "Ideal für ein Wandtablet: der Planer startet ohne Kopfzeile und Seitenleiste.",
-          "style": "Standard: feste Flächen. Transparent: durchscheinende Karten. Glas: durchscheinend mit Milchglas-Unschärfe und feinem hellem Rand."
+          "accent": "Farbe der feinen Linie unter der Kopfzeile, der Diagramme und der Feiern. Knöpfe bleiben immer in der Home-Assistant-Farbe.",
+          "motion": "Voll: alle Animationen. Ruhig: kurze Übergänge, kein Konfetti. Aus: nichts bewegt sich."
         }
       },
       "rewards": {
@@ -334,9 +336,7 @@
       "options": {
         "ha": "Standard (übernimmt dein Home-Assistant-Design)",
         "light": "Hell",
-        "dark": "Dunkel",
-        "rainbow": "Regenbogen",
-        "space": "Weltall"
+        "dark": "Dunkel"
       }
     },
     "vacation_scope": {
@@ -358,19 +358,26 @@
         "en": "English"
       }
     },
-    "style": {
-      "options": {
-        "standard": "Standard",
-        "transparent": "Transparent",
-        "glass": "Glas (milchig, wie bei Apple)"
-      }
-    },
     "todo_size": {
       "options": {
         "none": "Keine Münzen",
         "s": "Klein",
         "m": "Mittel",
         "l": "Gross"
+      }
+    },
+    "accent": {
+      "options": {
+        "normal": "Normal (Home-Assistant-Blau)",
+        "neon": "Neon (Violett, Magenta, Orange, Türkis)",
+        "aurora": "Aurora (Türkis, Grün, Blau, Violett)"
+      }
+    },
+    "motion": {
+      "options": {
+        "full": "Voll",
+        "calm": "Ruhig",
+        "off": "Aus"
       }
     }
   },

@@ -118,10 +118,10 @@ def test_theme_style_migration_and_nav():
     cur = {"theme": "apple", "modules": {"week": True}, "panel": {}}
     patch, _ = S.general({}, cur)
     assert patch["theme"] == "dark" and patch["style"] == "standard"  # designs of 0.8 map onto the new set
-    patch, _ = S.general({"theme": "space", "style": "glass"}, cur)
-    assert patch["theme"] == "space" and patch["style"] == "glass"
+    patch, _ = S.general({"theme": "space", "style": "glass"}, cur)  # removed designs are not accepted any more
+    assert patch["theme"] == "dark" and patch["style"] == "standard"
     patch, _ = S.general({"theme": "evil", "style": "<x>"}, {**cur, "theme": "rainbow", "style": "transparent"})
-    assert patch["theme"] == "rainbow" and patch["style"] == "transparent"
+    assert patch["theme"] == "dark" and patch["accent"] == "neon" and patch["style"] == "standard"
     assert "theme_pin" not in patch
     nav = S.clean_nav({"order": ["belohnungen", "evil", "planer"], "hidden": ["einstellungen", "listen", "x"]})
     # new buttons join right after the one they follow by default
@@ -239,3 +239,18 @@ def test_migrate_lists_module_fresh_install_untouched():
 
 def test_lists_module_gone_from_settings():
     assert S.MODULES == ("week",) and "lists_settings" not in S.SECTIONS and "listen" not in S.NAV_IDS
+
+
+def test_theme_accent_motion_migration():
+    assert S.design("space") == {"theme": "dark", "accent": "aurora", "motion": "full"}
+    assert S.design("rainbow") == {"theme": "dark", "accent": "neon", "motion": "full"}
+    assert S.design("ha") == {"theme": "ha", "accent": "neon", "motion": "full"}
+    assert S.design(None, "<b>", "fast") == {"theme": "ha", "accent": "neon", "motion": "full"}
+    for old in ("space", "rainbow", "apple", "light", "nord", "x"):
+        once = S.design(old)
+        assert S.design(**once) == once  # idempotent
+    cur = {"theme": "space", "style": "glass", "modules": {"week": True}, "panel": {}}
+    patch, _ = S.general({"accent": "normal", "motion": "calm"}, cur)
+    assert (patch["theme"], patch["accent"], patch["motion"]) == ("dark", "normal", "calm")
+    patch, _ = S.general({}, {**cur, "accent": "aurora", "motion": "off", "theme": "light"})
+    assert (patch["theme"], patch["accent"], patch["motion"]) == ("light", "aurora", "off")

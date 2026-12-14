@@ -43,9 +43,14 @@ FILES_URL = "/family_planer_files"
 FILES_DIR = "family_planer"
 CARDS_FILE = "family-planer-cards.js"
 PANEL_URL = "family-planer"
-THEMES = ("ha", "light", "dark", "rainbow", "space")
-STYLES = ("standard", "transparent", "glass")
-THEME_MIGRATE = {"loxone": "dark", "apple": "dark", "google": "dark", "nord": "dark"}
+THEMES = ("ha", "light", "dark")
+# shared design (14.12.2026): accent only for the line under the head, data and celebrations; motion = Full/Calm/Off
+ACCENTS = ("normal", "neon", "aurora")
+MOTIONS = ("full", "calm", "off")
+STYLES = ("standard",)  # transparent and glass were removed in 0.27 (contrast)
+# older designs -> new set; rainbow and space become an accent (designs up to 0.8 become "dark")
+THEME_MIGRATE = {"loxone": "dark", "apple": "dark", "google": "dark", "nord": "dark", "rainbow": "dark", "space": "dark"}
+ACCENT_MIGRATE = {"rainbow": "neon", "space": "aurora"}
 MAX_IMAGE_BYTES = 1_500_000
 
 DEFAULT_COLORS = ["#C771D6", "#4FA3E0", "#E0A84F", "#E06B9B", "#4FD1C5", "#69C350", "#7A7FE8", "#E06B6B"]

@@ -9,7 +9,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-from .settings_spec import SECTIONS, STYLES, THEMES
+from .settings_spec import ACCENTS, MOTIONS, SECTIONS, STYLES, THEMES
 
 TOKEN = vol.All(str, vol.Length(max=64))
 # seasonal avatar extras, same shape as validate.season_av: {"weihnachten": {"x": ["zipfel"], "fx": "glow"}}
@@ -601,17 +601,18 @@ async def ws_reward_remove(hass: HomeAssistant, connection: websocket_api.Active
 # ---------------------------------------------------------------------- to-dos without a date
 @websocket_api.websocket_command({vol.Required("type"): "family_planer/theme/set", vol.Optional("entry_id"): str,
                                   vol.Optional("theme"): vol.In(list(THEMES)), vol.Optional("style"): vol.In(list(STYLES)),
+                                  vol.Optional("accent"): vol.In(list(ACCENTS)), vol.Optional("motion"): vol.In(list(MOTIONS)),
                                   vol.Optional("token"): TOKEN})
 @websocket_api.async_response
 async def ws_theme_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Design and style picker in the navigation bar (parent PIN, like every change)."""
+    """Design, accent and motion picker in the navigation bar (parent PIN, like every change)."""
     planner = _planner(hass, msg)
     if planner is None:
         _not_found(connection, msg)
         return
     if not _change(connection, msg, planner):
         return
-    await planner.async_update_settings({k: msg[k] for k in ("theme", "style") if k in msg})
+    await planner.async_update_settings({k: msg[k] for k in ("theme", "accent", "motion") if k in msg})
     connection.send_result(msg["id"])
 
 

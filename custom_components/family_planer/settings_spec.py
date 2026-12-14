@@ -11,10 +11,18 @@ from typing import Any
 
 from . import seasons as seasons_mod, sonder as sonder_mod, validate
 
-THEMES = ("ha", "light", "dark", "rainbow", "space")
-STYLES = ("standard", "transparent", "glass")
-# designs up to 0.8 -> new set (the old dark designs become "dark")
-THEME_MIGRATE = {"loxone": "dark", "apple": "dark", "google": "dark", "nord": "dark"}
+from .const import ACCENT_MIGRATE, ACCENTS, MOTIONS, STYLES, THEME_MIGRATE, THEMES  # noqa: E402,F401
+
+
+def design(theme: Any, accent: Any = None, motion: Any = None) -> dict[str, str]:
+    """Design of the planner in the shared set; older designs (rainbow, space, apple ...) are mapped onto it.
+
+    Idempotent: design(**design(...)) gives the same result. Accent default: neon, motion default: full.
+    """
+    t = str(theme or "ha")
+    return {"theme": THEME_MIGRATE.get(t, t) if THEME_MIGRATE.get(t, t) in THEMES else "ha",
+            "accent": accent if accent in ACCENTS else ACCENT_MIGRATE.get(t, "neon"),
+            "motion": motion if motion in MOTIONS else "full"}
 NAV_IDS = ("planer", "belohnungen", "statistik", "tierchen", "einstellungen", "aemtliplan")
 NAV_DEFAULT = {"order": ["planer", "belohnungen", "statistik", "tierchen", "einstellungen", "aemtliplan"], "hidden": ["aemtliplan"]}
 
@@ -57,8 +65,10 @@ def general(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], 
     patch: dict[str, Any] = {
         "modules": {m: _bool(data.get("modules") or {}, m, (cur.get("modules") or {}).get(m, True)) for m in MODULES},
         "language": data.get("language") if data.get("language") in LANGUAGES else (cur.get("language") or "auto"),
-        "theme": data.get("theme") if data.get("theme") in THEMES else THEME_MIGRATE.get(str(cur.get("theme")), cur.get("theme") if cur.get("theme") in THEMES else "ha"),
-        "style": data.get("style") if data.get("style") in STYLES else (cur.get("style") if cur.get("style") in STYLES else "standard"),
+        **design(data.get("theme") if data.get("theme") in THEMES else cur.get("theme"),
+                 data.get("accent") if data.get("accent") in ACCENTS else cur.get("accent"),
+                 data.get("motion") if data.get("motion") in MOTIONS else cur.get("motion")),
+        "style": "standard",
         "nav": clean_nav(data["nav"]) if "nav" in data else clean_nav(cur.get("nav")),
         "nav_title": _bool(data, "nav_title", cur.get("nav_title", False)),
         "panel": {"enabled": _bool(data, "panel", panel.get("enabled", True)),
