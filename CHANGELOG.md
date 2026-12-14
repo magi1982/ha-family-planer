@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.26.1 – 2026-12-14
+### Security
+- **Photos only with login.** Uploaded photos of family members are no longer a static path. A view with login serves them. The cards get short-lived signed links (valid 2 hours, renewed every hour while a card is open). Without login, a photo link answers 401.
+- **Points and import only for admins.** The actions `family_planer.add_points` and `family_planer.import_legacy` are admin actions now, like `add_pet_points`. A non-admin user (for example a child with an own login) can no longer call them. Automations keep working.
+- **Day change and announcements only for admins and automations.** The actions `rollover`, `announce`, `queue_announcement` and `clear_announcement` are admin actions now. Automations, scripts and the daily day change (it runs by itself) keep working. The day change by hand in the dashboard needs an admin or the parent PIN.
+- **Clean removal:** when you delete the planner, it deletes its stored family data. When you delete the last planner, it also deletes the uploaded photos.
+### Added
+- Websocket command `family_planer/design` (read-only): theme, accent and motion. Family Lists uses it for "Like Family Planer" instead of reading the planner's internals.
+### Tests
+- Tests for the photo login, the signed links and the admin actions.
+
 ## 0.26.0 – 2026-12-14
 Shared design, part 1 (see `NEXT.md` for parts 2 and 3).
 ### Added

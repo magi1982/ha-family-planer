@@ -307,3 +307,19 @@ PIN_COMMANDS = [c for c in NOT_FOUND if "token" in c[1] or c[0] in (
 @pytest.mark.parametrize(("cmd", "data"), PIN_COMMANDS)
 async def test_every_change_needs_the_pin(client: Client, token: str, cmd: str, data: dict[str, Any]) -> None:
     assert await client.err(cmd, **{**data, "token": "wrong"}) == "pin_required"
+
+
+async def test_tablet_user_keeps_daily_use(
+    hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: Any, hass_read_only_access_token: str
+) -> None:
+    """A non-admin dashboard user (family tablet): reading, design, refresh and ticking off stay free.
+    The day change by hand needs the parent PIN; the daily day change runs by itself."""
+    tablet = Client(await hass_ws_client(hass, hass_read_only_access_token))
+    await tablet.ws.send_json_auto_id({"type": "family_planer/subscribe"})
+    assert (await tablet.ws.receive_json())["success"]
+    design = await tablet.ok("design")
+    assert set(design) >= {"theme"}
+    assert "done" in await tablet.ok("refresh")
+    await tablet.ok("stats", period="w")
+    code = await tablet.err("rollover", pin="0000")
+    assert code.startswith("pin_")

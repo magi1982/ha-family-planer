@@ -54,7 +54,7 @@
       when: 'When I help', tod: ['Morning', 'Afternoon', 'Evening'], todTxt: ['You are a morning person!', 'You like to help after school!', 'You are an evening helper!'],
       load: 'Loading statistics …', err: 'Statistics could not be loaded.', planner: 'Planner', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] },
   };
-  const IMG = /^(av:[a-z0-9.+]+|av2:[a-z0-9.]+|svg:[a-z-]+|img:\/family_planer_files\/avatars\/[a-z0-9_]+\.(jpg|png|webp))$/;
+  const IMG = /^(av:[a-z0-9.+]+|av2:[a-z0-9.]+|svg:[a-z-]+|img:\/family_planer_files\/avatars\/[a-z0-9_]+\.(jpg|png|webp)(\?authSig=[A-Za-z0-9._-]{1,1000})?)$/;
   const av = (p, size) => (window.FPX && window.FPX.avatarHtml
     ? window.FPX.avatarHtml({ name: p.name, farbe: COLOR(p.color), bild: IMG.test(p.image || '') ? p.image : '' }, size)
     : `<span style="width:${size}px;height:${size}px;border-radius:50%;background:${COLOR(p.color)};display:inline-block"></span>`);
