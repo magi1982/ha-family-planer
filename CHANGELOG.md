@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.26.0 – 2026-12-14
+Shared design, part 1 (see `NEXT.md` for parts 2 and 3).
+### Added
+- **Counts from: Calendar or Done** for chores by date with an interval. *Done* counts the next time from the day the chore was done (like Tody or Sweepy). A missed one comes back the next day. Taking turns and holidays work as before. The state is kept when you edit the chore.
+- **+ New** at the bottom right of every planner page. It asks first *what?* (Ämtli, To-do, Extra) and opens the matching form.
+- **Accent** (Normal, Neon, Aurora) and **Motion** (Full, Calm, Off) in the design picker, under *Settings → General* and in *Configure → Design*. The accent shows only as a thin line under the top bar (later also in charts and celebrations). *Calm* shows no confetti; *Off* stops every animation. "Reduce motion" on the device counts as *Calm*.
+### Changed
+- **Three words only:** the UI says *Ämtli*, *To-do* and *Extra*. "Special chores", "volunteer chores" and "Sonderämtli" are gone (DE and EN). The award *Volunteer champion* is now *Extra champion*.
+- **Designs:** Standard, Light and Dark now use the neutral Home Assistant colours; buttons and choices are Home Assistant blue. *Rainbow* becomes *Dark* + accent *Neon*, *Space* becomes *Dark* + accent *Aurora*. The styles *Transparent* and *Glass* are removed. Your setting is migrated automatically, nothing else changes.
+### Tests
+- Count from done: done early, done late, missed, taking turns, holiday, two day changes on the same day, editing keeps the state, preview of the next dates.
+- Design migration (idempotent) and the new settings.
+- No old task words left in the UI texts.
+
+
 ## 0.25.1 – 2026-12-14
 ### Security
 - **PIN unlock per user:** the short unlock token after the parent PIN now works only for the Home Assistant user who entered the PIN. Another user cannot reuse it.

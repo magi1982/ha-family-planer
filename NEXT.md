@@ -5,7 +5,17 @@
 
 
 ## Gemeinsames Design und neues Erfassen (Entscheid 14.12.2026)
-**Status:** 💡 entschieden, nicht gebaut – wartet auf „mach es“. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+**Status:** 🚧 Teil 1 umgesetzt in 0.26.0 („mach es“ 14.12.), Teil 2 und 3 offen. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`. Spec Teil 1: `specs/design-umbau-teil1.md`.
+
+**Teil 1 (0.26.0, fertig):** „Zählt ab: Kalender · Erledigt“ für Ämtli mit Datum (Intervall) · Akzent Normal/Neon/Aurora + Bewegung Voll/Ruhig/Aus mit Migration (Regenbogen → Dunkel + Neon, Weltall → Dunkel + Aurora, Glas/Transparent weg) · nur noch die Wörter Ämtli/To-do/Extra · „+ Neu“ unten rechts mit Auswahl (öffnet die bestehenden Formulare) · 3-px-Akzent-Linie unter der Kopfzeile.
+
+**Teil 2 (offen):**
+- Ganzes „+ Neu“-Fenster statt der bestehenden Formulare: Was → Wer (ab 2 Personen „Abwechselnd“; Extras: Wer zuerst · Jedes Kind · Überraschung · Fix) → Wiederholen als Satz mit Vorschau „Nächste Male“ → Zeit dafür (A1) → Grösse + „Mehr Optionen“. Alle 45 Optionen der Tabelle „Nichts verloren“ abdecken, Speicher über `chore/save`, `todo/save`, `sonder/save`. Wöchentliche Ämtli (Ämtliplan) ins gleiche Fenster.
+- Tabs Heute · Plan · Belohnungen · Statistik · Tierchen + ⚙ (ab 871 px oben, bis 870 px unten). `NAV_IDS` migrieren (planer → heute, aemtliplan → plan).
+- Einstellungen: 14 Tabs → 5 Gruppen (Familie · Aufgaben & Münzen · Kalender & Ferien · Tablet · System).
+- Offen aus Teil 1: „Zählt ab: Erledigt“ auch für Extras mit „alle X Tage“?
+
+**Teil 3 (offen):** gleicher App-Kopf (Logo, Name, Statuszeile, max. 2 Icon-Knöpfe) · Karte „Läuft automatisch“ im Plan · Anzeige „Nach Art · Nach Zeit“ mit Art-Marke ↻/☑/★ an jeder Zeile · Akzentfarben in Diagrammen und Konfetti · alte Erfassen-Orte aufräumen · Dichte „Wand“ · alle festen Farben in den Karten auf `--fp-*`/`--ds-*`.
 
 **Design (wie alle Apps):**
 - Gemeinsamer App-Kopf (Logo, Name, 1 Statuszeile, max. 2 Icon-Knöpfe) mit 3-px-Akzent-Linie darunter.

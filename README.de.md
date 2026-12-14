@@ -57,7 +57,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 - [Überblick](#überblick)
 - [Modul Wochenplan](#modul-wochenplan)
   - [Ämtli nach Wochentag](#ämtli-nach-wochentag)
-  - [Besondere Ämtli nach Datum](#besondere-ämtli-nach-datum)
+  - [Ämtli mit Datum](#ämtli-mit-datum)
   - [Tageswechsel zur gewünschten Uhrzeit](#tageswechsel-zur-gewünschten-uhrzeit)
   - [Termine bei der richtigen Person](#termine-bei-der-richtigen-person)
   - [Schule & Stundenplan](#schule--stundenplan)
@@ -72,7 +72,7 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 - [Einkaufslisten → Family Lists](#einkaufslisten--family-lists)
 - [Designs](#designs)
 - [Saisons & Wetter](#saisons--wetter)
-- [Sonderämtli für Freiwillige](#sonderämtli-für-freiwillige)
+- [Extras (Bonus-Aufgaben)](#extras-bonus-aufgaben)
 - [Tierchen](#tierchen)
 - [Navigation](#navigation)
 - [Einstellungen im Planer](#einstellungen-im-planer)
@@ -99,13 +99,25 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 | **Bedienung** | Eigener Eintrag in der Seitenleiste mit Navigation *Planer · Ämtliplan · Belohnungen · Statistik · Tierchen · Einstellungen*; optional als Karten in eigenen Dashboards; Vollbild per Doppeltippen |
 | **Einrichtung** | Direkt im Planer (*Einstellungen*, mit Eltern-PIN) oder über *Einstellungen → Geräte & Dienste* – kein YAML |
 | **Sprachen** | Deutsch und Englisch – automatisch wie Home Assistant oder für den Planer fest auf Deutsch bzw. Englisch (z. B. Home Assistant auf Englisch, Planer auf Deutsch) |
-| **Designs** | Standard (Home Assistant), Hell, Dunkel, Regenbogen, Weltall – je als Standard, Transparent oder Glas |
+| **Designs** | Standard (Home Assistant), Hell, Dunkel – mit Akzent (Normal, Neon, Aurora) und Einstellung Bewegung (Voll, Ruhig, Aus) |
 | **Abhängigkeiten** | Keine. Kalender, To-do-Listen und Lautsprecher sind optional – es funktioniert jede passende Entität |
 | **Voraussetzung** | Home Assistant 2026.3 oder neuer |
 
 ---
 
 ## Modul Wochenplan
+
+### Drei Arten: Ämtli, To-do, Extra
+
+Der Planer kennt genau drei Arten von Aufgaben. Jede hat überall dasselbe Icon und Wort:
+
+| Art | Was es ist | Icon |
+|---|---|---|
+| **Ämtli** | Pflicht, kommt wieder (nach Wochentag oder nach Datum) | ↻ |
+| **To-do** | Pflicht, einmal, ohne Datum, bleibt bis erledigt | ☑ |
+| **Extra** | nur Bonus-Münzen, zählt nie gegen jemanden | ★ |
+
+**+ Neu** unten rechts auf jeder Planer-Seite fragt zuerst *Was?* und öffnet dann das passende Formular.
 
 ### Ämtli nach Wochentag
 
@@ -118,9 +130,9 @@ Alles wird in der Oberfläche eingerichtet, **kein YAML**.
 - **Wochenübersicht**: wie viele Ämtli jede Person pro Wochentag hat – so bleibt es fair.
 - Änderungen gelten **sofort**; die Vergangenheit bleibt, wie sie war.
 
-### Besondere Ämtli nach Datum
+### Ämtli mit Datum
 
-![Besondere Ämtli](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/special-chores.png)
+![Ämtli mit Datum](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/special-chores.png)
 
 Für alles, was nicht wöchentlich ist:
 
@@ -131,6 +143,7 @@ Für alles, was nicht wöchentlich ist:
 | **Jährlich** | 15.04. und 15.10. – Pneuwechsel |
 | **Einmalig** | 21.11.2026 – Keller aufräumen |
 
+- **Zählt ab: Kalender oder Erledigt** (nur bei Intervall). *Kalender* hält feste Daten. *Erledigt* zählt ab dem Tag, an dem es erledigt wurde: Filter alle 2 Wochen, 3 Tage zu spät erledigt → das nächste Mal 2 Wochen nach diesem Tag. Bleibt es liegen, kommt es am nächsten Tag wieder.
 - Mehrere Personen, wahlweise **abwechselnd** – ist jemand in den Ferien, übernimmt die nächste Person.
 - Bis zu **60 Tage** Zeit zum Erledigen, eigene Punkte.
 - Die Liste zeigt die **nächsten drei Termine** mit der zuständigen Person.
@@ -183,7 +196,7 @@ Pro Kind (oder Person, z. B. Studium/Arbeit):
 
 ![Belohnungen](https://raw.githubusercontent.com/magi1982/ha-family-planer/main/docs/rewards.png)
 
-- **Zuverlässigkeit** in Prozent (30 Tage), farbiges Band pro Person. Sie zählt nur **zugewiesene Ämtli** – Sonderämtli und To-dos senken sie nie.
+- **Zuverlässigkeit** in Prozent (30 Tage), farbiges Band pro Person. Sie zählt nur **zugewiesene Ämtli** – Extras und To-dos senken sie nie.
 - **Punkte als Taler** (Einstellung, standardmässig an): Punkte zeigen einen kleinen Taler – Silberring, Goldkern, eine Kerbe pro Familienmitglied und ein Buchstabe nach Wahl (oder ein kleiner Stern). Alle paar Sekunden blitzt ein kleiner Stern darauf wie Sonne auf Metall; beim Abhaken fliegt der Taler zum Bild der Person. Aus = nur die Zahl.
 - **Faire Punkte** (Standard): Wer **alle** Ämtli des Tages erledigt, bekommt gleich viele Punkte (Standard 30) – egal ob 2 oder 6 Ämtli. Jedes erledigte Ämtli bringt sofort seinen Anteil; 3 von 6 erledigt = 50 % = 15 Punkte. Die Punkte im Ämtliplan wirken als Gewicht (ein schweres Ämtli mit 20 zählt doppelt so viel wie eines mit 10). Alternativ Modus *Pro Ämtli*: mehr Ämtli, mehr Punkte.
 - **Punkte**: zusätzlich **Tagesbonus** für einen ganz erledigten Tag, **Serienbonus** für jede 7-Tage-Serie. Wird ein Ämtli wieder geöffnet, werden die Punkte zurückgebucht.
@@ -204,8 +217,8 @@ Pro Kind (oder Person, z. B. Studium/Arbeit):
   | 🛡️ Wochenend-Held | Samstag und Sonntag alles erledigt | klein |
   | 📈 Aufsteiger | mindestens 15 Punkte besser als in der Vorwoche | mittel |
   | ⏰ Pünktlich-Profi | mindestens 80 % der Ämtli der Woche rechtzeitig erledigt – vor dem letzten Tag oder an diesem bis 20 Uhr (einstellbar), Abend-Ämtli zählen also auch | klein |
-  | 🙋 Freiwilligen-Champion | am meisten freiwillige Ämtli der Woche übernommen und erledigt | mittel |
-  | 🛟 Retter in der Not | das freiwillige Ämtli übernommen, das am längsten (mind. einen Tag) offen war | klein |
+  | 🙋 Extra-Champion | am meisten Extras der Woche übernommen und erledigt | mittel |
+  | 🛟 Retter in der Not | das Extras übernommen, das am längsten (mind. einen Tag) offen war | klein |
   | 💎 Diamant-Serie | 30 Tage am Stück alles erledigt | riesig |
   | 🏅 Meilensteine | 25, 100 und 250 Tage mit allen eigenen Ämtli erledigt – fair, egal wie viele Ämtli jemand hat | mittel |
   | 👪 Familien-Teamwork | die ganze Familie hat an einem Tag alles erledigt | klein |
@@ -221,9 +234,9 @@ Pro Kind (oder Person, z. B. Studium/Arbeit):
 
 Ein vierter Knopf, **Statistik**, zeigt, was die Familie geschafft hat – so einfach, dass es auch Kinder verstehen.
 
-- **Zuerst die Familie:** geschaffte Ämtli, freiwillige Ämtli, To-dos, Tage, an denen *alle alles geschafft* haben (mit Rekord), **Pokale & Auszeichnungen** im Zeitraum und insgesamt pro Person, **„Wer hat was gemacht?“** (Ämtli / freiwillige Ämtli / To-dos pro Person) und **„Welche Ämtli – wer wie oft?“** als Tabelle (grösserer Kreis = öfter). Darunter eine Karte pro Person mit der Zuverlässigkeit als **10 Punkte** (*Lea schafft 9 von 10 Ämtli*), den letzten 7 Tagen als farbige Punkte und der aktuellen Serie.
+- **Zuerst die Familie:** geschaffte Ämtli, Extras, To-dos, Tage, an denen *alle alles geschafft* haben (mit Rekord), **Pokale & Auszeichnungen** im Zeitraum und insgesamt pro Person, **„Wer hat was gemacht?“** (Ämtli / Extras / To-dos pro Person) und **„Welche Ämtli – wer wie oft?“** als Tabelle (grösserer Kreis = öfter). Darunter eine Karte pro Person mit der Zuverlässigkeit als **10 Punkte** (*Lea schafft 9 von 10 Ämtli*), den letzten 7 Tagen als farbige Punkte und der aktuellen Serie.
 - **Knöpfe oben** für *Familie* und jede Person; ein Tipp auf eine Karte öffnet die eigene Seite.
-- **Eigene Seite:** die 10 Punkte mit kurzem Lob und Trend, Kacheln (Ämtli, freiwillig geholfen, To-dos, rechtzeitig fertig, Tage am Stück mit Rekord, Punkte), die **letzten 7 Tage als Bauklötze** (1 Klotz = 1 Ämtli – an vollen Tagen werden die Klötze kleiner, die Zahl steht darunter), **12 Wochen als Punkte** (grün = alles, gelbgrün = 1 vergessen, orange = 2, rot = 3 oder mehr, grau = keine Ämtli), **Was ich gemacht habe** (pro Art und Ämtli), **Woher meine Punkte kommen** (ein Punkte-Glas mit einer Schicht pro Quelle: Ämtli, freiwillige Ämtli, To-dos, Tagesbonus, Serien-Bonus, Auszeichnungen, Level-Bonus, Extra von Mama/Papa – dazu *für Belohnungen eingelöst* und die letzten Punkte), **Meine Auszeichnungen**, **Da üben wir noch** (die am häufigsten vergessenen Ämtli, freundlich formuliert) und **Wann ich helfe** (Morgen / Nachmittag / Abend).
+- **Eigene Seite:** die 10 Punkte mit kurzem Lob und Trend, Kacheln (Ämtli, Extras erledigt, To-dos, rechtzeitig fertig, Tage am Stück mit Rekord, Punkte), die **letzten 7 Tage als Bauklötze** (1 Klotz = 1 Ämtli – an vollen Tagen werden die Klötze kleiner, die Zahl steht darunter), **12 Wochen als Punkte** (grün = alles, gelbgrün = 1 vergessen, orange = 2, rot = 3 oder mehr, grau = keine Ämtli), **Was ich gemacht habe** (pro Art und Ämtli), **Woher meine Punkte kommen** (ein Punkte-Glas mit einer Schicht pro Quelle: Ämtli, Extras, To-dos, Tagesbonus, Serien-Bonus, Auszeichnungen, Level-Bonus, Extra von Mama/Papa – dazu *für Belohnungen eingelöst* und die letzten Punkte), **Meine Auszeichnungen**, **Da üben wir noch** (die am häufigsten vergessenen Ämtli, freundlich formuliert) und **Wann ich helfe** (Morgen / Nachmittag / Abend).
 - **Zeitraum:** Woche, Monat oder 3 Monate (ein Tipp wechselt). Die Zahlen kommen aus den Daten, die der Planer ohnehin führt (rund 120 Tage); welches Ämtli wann erledigt wurde, wird ab Version 0.15.0 festgehalten.
 - Einstellungen unter *Einstellungen → Punkte*: Zeitraum beim Öffnen, *Personen vergleichen* (Familien-Tabellen ein/aus) und *Da üben wir noch* ein/aus. Der Knopf lässt sich wie die anderen ausblenden.
 
@@ -253,7 +266,7 @@ Ein vierter Knopf, **Statistik**, zeigt, was die Familie geschafft hat – so ei
 ### Eltern-PIN
 
 - **Start-PIN `123456`** – sie muss **beim ersten Gebrauch geändert werden** (aktuelle PIN, neue PIN, wiederholen). Bis dahin lassen sich Belohnungen und Einstellungen nicht ändern, und Home Assistant zeigt einen Reparaturhinweis.
-- **Was die PIN braucht**: jede Änderung – Ämtli und Ämtliplan, besondere Ämtli, To-dos (anlegen/löschen), Personen (Name, Farbe, Kalender, Rolle, Reihenfolge), Belohnungen, das Design, Ferien-Entscheide und die Einstellungs-Seite. Ebenso Freigaben und Punkte geben (Admins dürfen diese beiden auch ohne PIN).
+- **Was die PIN braucht**: jede Änderung – Ämtli und Ämtliplan, Ämtli mit Datum, To-dos (anlegen/löschen), Personen (Name, Farbe, Kalender, Rolle, Reihenfolge), Belohnungen, das Design, Ferien-Entscheide und die Einstellungs-Seite. Ebenso Freigaben und Punkte geben (Admins dürfen diese beiden auch ohne PIN).
 - **Was ohne PIN geht**: Ämtli und To-dos abhaken, Belohnungen einlösen und **Bilder ändern** (Figur, Frisur, Hautfarbe, Extras, Verkleidung) – jeder darf jedes Bild ändern.
 - 4–8 Ziffern, nie wieder `123456`; nach 5 Fehlversuchen 5 Minuten gesperrt; gespeichert nur als PBKDF2-Hash.
 - Nach einmaliger Eingabe bleibt der Planer **10 Minuten** entsperrt (verlängert sich beim Arbeiten, *Sperren* beendet es sofort). Die PIN selbst wird nie im Browser gespeichert.
@@ -288,7 +301,7 @@ Im Planer stehen pro Person höchstens die **4 ältesten** offenen To-dos (einst
 **Warteschlange für einmalige Meldungen** – Meldungen, die nur einmal passieren, warten bis zur nächsten Bewegung
 (innerhalb der eingestellten Ruhezeiten, z. B. 07–21 Uhr) und werden dann einmal gesagt, zusammen mit der Ämtli-Erinnerung:
 - *„Mia, deine Belohnung ‹30 Min Gamen› wurde freigegeben. Viel Spass!“* – gültig bis zum Tageswechsel.
-- *„Tom, in den nächsten 21 Tagen ist ‹Pneuwechsel› dran.“* – für besondere Ämtli; wird gestrichen, sobald das Ämtli erledigt ist.
+- *„Tom, in den nächsten 21 Tagen ist ‹Pneuwechsel› dran.“* – für Ämtli mit Datum; wird gestrichen, sobald das Ämtli erledigt ist.
 - Eigene Meldungen aus Automationen mit `family_planer.queue_announcement` (Text, Gültigkeit, optional nur bestimmte Bewegungsmelder, Schlüssel zum Ersetzen/Löschen) und `family_planer.clear_announcement`.
 
 ```yaml
@@ -333,13 +346,17 @@ Seit **0.25.0** gehören die Einkaufs- und To-do-Listen mit selbst sortierenden 
 
 ## Designs
 
-| Standard | Hell | Dunkel | Regenbogen | Weltall |
-|---|---|---|---|---|
-| übernimmt dein Home-Assistant-Design | weiss, Blau | dunkel, Grün | dunkel mit Regenbogen-Band und farbigem Schimmer | tiefblau mit Sternen und Nebel |
+| Standard | Hell | Dunkel |
+|---|---|---|
+| übernimmt dein Home-Assistant-Design | hellgrau, weisse Karten | dunkelgrau, dunkle Karten |
 
-Jedes Design gibt es in drei **Stilen**: *Standard*, *Transparent* und *Glas* (Milchglas-Flächen über dem Hintergrund des Designs). Ältere Designs (Loxone, Apple, Google, Nord) werden automatisch auf *Dunkel* umgestellt.
+Der Planer nutzt das gemeinsame Design aller unserer Home-Assistant-Apps. Knöpfe und Auswahl bleiben immer im Home-Assistant-Blau.
 
-**Design**: Design und Stil der Flächen wählt man unter *Einstellungen → Allgemein*; es gilt sofort auf allen Geräten (Eltern-PIN).
+- **Akzent:** *Normal* (Blau), *Neon* (Violett, Magenta, Orange, Türkis – Standard) oder *Aurora* (Türkis, Grün, Blau, Violett). Der Akzent erscheint nur als feine Linie unter der Kopfzeile, in Diagrammen und bei Feiern.
+- **Bewegung:** *Voll* (alle Animationen, Standard), *Ruhig* (kurze Übergänge, kein Konfetti) oder *Aus* (nichts bewegt sich). „Bewegung reduzieren“ im Gerät zählt als *Ruhig*.
+- Ältere Designs werden automatisch umgestellt: *Regenbogen* → *Dunkel* mit Akzent *Neon*, *Weltall* → *Dunkel* mit Akzent *Aurora*, *Loxone/Apple/Google/Nord* → *Dunkel*. Die Stile *Transparent* und *Glas* gibt es nicht mehr (Kontrast).
+
+**Design**: Design, Akzent und Bewegung wählt man in der Design-Auswahl der Navigation oder unter *Einstellungen → Allgemein*; es gilt sofort auf allen Geräten (Eltern-PIN).
 
 - Weiterhin auch unter *Einstellungen → Allgemein* und *Konfigurieren → Design, Sprache & Seitenleiste*. Karten in eigenen Dashboards können es mit `theme:` / `style:` überschreiben. `theme_picker: false` an der Navigationskarte blendet die Auswahl aus.
 - Ein eigenes Dashboard kann den Hintergrund des Designs mit `background: var(--fp-page)` an der Ansicht übernehmen.
@@ -389,12 +406,12 @@ Jedes Ereignis lässt sich ausschalten oder bekommt eine eigene Vorlaufzeit; der
 
 **Vorschläge.** Ab Mittag (einstellbar) erscheint unter dem Wetter höchstens ein Vorschlag pro Tag, jeden Tag ein anderer: Badi-Wetter (braucht einen Pool-Temperatursensor, Wasser ab 24°, sonnig, kein Regen bis am Abend), Pool-Abendschwumm, Pool-Party, Jacuzzi von Herbst bis Frühling an trockenen Abenden, wenn keine Erwachsenen abends einen Termin haben (auch *unter Sternen*, *im Schnee*, *Eltern-Jacuzzi ab 21 Uhr*; braucht einen Jacuzzi-Temperatursensor), Homecinema, Spieleabend, Guetzli backen (nur in der Weihnachtszeit), Basteln, Puzzle und Fotoalbum (höchstens alle 14 Tage), Lego-Challenge, Grillabend, Velotour, Spaziergang, Znacht in der Pergola, Schlitteln, heisse Schoggi, Adventsfenster, Ostereier suchen, Badi am See, Glace, eine Teamwork-Belohnung, wenn alle fertig sind – oder einfach ein ruhiger Abend.
 
-## Sonderämtli für Freiwillige
+## Extras (Bonus-Aufgaben)
 
-Lustige Extra-Ämtli, die nur **Bonuspunkte** geben – nicht erledigt oder abgelaufen verschlechtert die Zuverlässigkeit (%) nie. Unter *Einstellungen → Sonderämtli* (Eltern-PIN) gibt es 58 Vorlagen mit passendem Zeitpunkt (Christbaumkugeln für jedes Kind vom 10. bis 24. Dezember, Geburtstagskarte 3 Tage vorher, Laub rechen ab Dienstag 5 Tage inkl. Samstag, Eier färben vor Ostern, Schweizerfahne aufhängen …); alltägliche starten ausgeschaltet. Eigene mit Titel, Symbol, Punkten (klein / mittel / gross / eigene), Vergabe, Wann (einmalig, täglich, Wochentage, alle X Tage, jährlich, bei einem Ereignis, am Geburtstag einer Person, am Hochzeitstag, im Advent, bei Wetter, ab Temperatur), Vorlauf, Frist, Uhrzeit, Sichtbarkeit (immer / in einer Saison / bei Wetter) und *geheim*.
+Lustige Extras, die nur **Bonuspunkte** geben – nicht erledigt oder abgelaufen verschlechtert die Zuverlässigkeit (%) nie. Unter *Einstellungen → Extras* (Eltern-PIN) gibt es 58 Vorlagen mit passendem Zeitpunkt (Christbaumkugeln für jedes Kind vom 10. bis 24. Dezember, Geburtstagskarte 3 Tage vorher, Laub rechen ab Dienstag 5 Tage inkl. Samstag, Eier färben vor Ostern, Schweizerfahne aufhängen …); alltägliche starten ausgeschaltet. Eigene mit Titel, Symbol, Punkten (klein / mittel / gross / eigene), Vergabe, Wann (einmalig, täglich, Wochentage, alle X Tage, jährlich, bei einem Ereignis, am Geburtstag einer Person, am Hochzeitstag, im Advent, bei Wetter, ab Temperatur), Vorlauf, Frist, Uhrzeit, Sichtbarkeit (immer / in einer Saison / bei Wetter) und *geheim*.
 
-- **Freiwillig**: Das Ämtli wartet in der Kachel *Freiwillig* neben den Personen (nur sichtbar, wenn etwas offen ist). Wer aus der Familie zuerst kommt (auch Erwachsene), tippt *Ich nehm's!*, wählt sich auf der grossen Avatar-Kachel aus, und das Ämtli wandert in seine Zeile. Wiederkehrende kommen jedes Mal neu.
-- **Reihenfolge in der Kachel Freiwillig:** zuerst seltene (nur wenn jemand weg ist, Geburtstag, Hochzeitstag), dann eigene Sonderämtli, dann der Katalog; innerhalb davon das, das zuerst endet. Katalog-Ämtli, die niemand genommen hat, machen am nächsten Tag Platz – so wechselt die Kachel täglich, und ein wichtigeres Ämtli darf ein noch nicht genommenes Katalog-Ämtli verdrängen.
+- **Wer zuerst kommt**: Das Ämtli wartet in der Kachel *Extras* neben den Personen (nur sichtbar, wenn etwas offen ist). Wer aus der Familie zuerst kommt (auch Erwachsene), tippt *Ich nehm's!*, wählt sich auf der grossen Avatar-Kachel aus, und das Ämtli wandert in seine Zeile. Wiederkehrende kommen jedes Mal neu.
+- **Reihenfolge in der Kachel Extras:** zuerst seltene (nur wenn jemand weg ist, Geburtstag, Hochzeitstag), dann eigene Extras, dann der Katalog; innerhalb davon das, das zuerst endet. Katalog-Ämtli, die niemand genommen hat, machen am nächsten Tag Platz – so wechselt die Kachel täglich, und ein wichtigeres Ämtli darf ein noch nicht genommenes Katalog-Ämtli verdrängen.
 - **Jedes Kind**, **Überraschung** (zufällig, standardmässig höchstens 2 pro Kind und Woche) oder **Fix**.
 - **Nur wenn weg**: ein Ämtli nur an Tagen, an denen ein bestimmter Erwachsener (oder irgendein Erwachsener) weg ist – gleiche Erkennung wie beim Pausieren der Ämtli (Kalender oder Ferien-Check). *Braucht einen Erwachsenen* blendet ein Ämtli aus, solange alle Erwachsenen weg sind.
 - **Geheim**: Im Planer steht „Geheim-Ämtli“, ein Tipp auf den Augen-Knopf rechts zeigt es 5 Sekunden (gelb, solange es niemand genommen hat, danach grau). Bei Geburtstagen bekommt das Geburtstagskind es nie.
@@ -430,7 +447,7 @@ Jede Person in der Familie kann kleine Tierchen aufziehen, die mit den Ämtli wa
 - **Statistik** ist der neue vierte Knopf (nach *Belohnungen*); siehe [Statistik](#statistik).
 - **Reihenfolge und sichtbare Knöpfe** unter *Einstellungen → Allgemein*. Zeigt ein Knopf auf eine Ansicht, die es im Dashboard nicht gibt, erscheint er gestrichelt mit Hinweis statt einer leeren Seite.
 - **Heute**: Eine rote Jetzt-Linie trennt vergangene und kommende Termine, beim nächsten steht *in 25 Min*; beim Abhaken gibt es eine kleine Häkchen-Animation.
-- **Ansicht Heute**: oben links *Heute | Woche*. *Heute* zeigt nur den aktuellen Tag, die Personen als Spalten nebeneinander – Schule, Termine mit Jetzt-Linie, Ämtli (offene zuerst), To-dos und Sonderämtli; ‹ › für die anderen Tage, alle Filter funktionieren. *Einstellungen → Allgemein → Standard-Ansicht* bestimmt, welche Ansicht nach der Ruhezeit und beim Zurückkehren aus einem Menü kommt (Standard *Heute*).
+- **Ansicht Heute**: oben links *Heute | Woche*. *Heute* zeigt nur den aktuellen Tag, die Personen als Spalten nebeneinander – Schule, Termine mit Jetzt-Linie, Ämtli (offene zuerst), To-dos und Extras; ‹ › für die anderen Tage, alle Filter funktionieren. *Einstellungen → Allgemein → Standard-Ansicht* bestimmt, welche Ansicht nach der Ruhezeit und beim Zurückkehren aus einem Menü kommt (Standard *Heute*).
 - **Filter** *Alles · Ämtli · To-dos & Spezial · Termine · Stundenplan*. Ein Tag ohne alles zeigt *Nichts geplant – frei!* mit dem nächsten Termin (*Morgen: …*). Der Wechsel zwischen *Heute* und *Woche* blendet sanft ein.
 - **Tablet im Hochformat**: der Vorschlag unter dem Wetter wird zum Symbol; antippen zeigt den Text. Im Querformat bleibt er ganz sichtbar.
 - **Handy**: Der Planer zeigt nur heute, mit ‹ › Pfeilen und Wischen für die anderen Tage; nach der Ruhezeit springt er zurück auf heute. Die Personenkarten sind kompakt: Bild links, Name und Abzeichen daneben.
@@ -489,8 +506,9 @@ Beschreibung. Die Ämtli selbst werden direkt in der Ansicht **Ämtliplan** bear
 | Einstellung | Standard | Bedeutung |
 |---|---|---|
 | Sprache des Family Planers | Automatisch | *Automatisch*: wie im Profil bzw. Home Assistant · *Deutsch* oder *English*: gilt fest für Planer, Tablet-Ansichten, Ansagen, Benachrichtigungen und Level-Namen – unabhängig von der Sprache von Home Assistant. Die Einstellungsseiten selbst folgen der Sprache deines Profils. |
-| Design | Standard | Standard (Home Assistant), Hell, Dunkel, Regenbogen, Weltall |
-| Stil | Standard | Standard, Transparent, Glas |
+| Design | Standard | Standard (Home Assistant), Hell, Dunkel |
+| Akzent | Neon | Normal, Neon, Aurora – Linie unter der Kopfzeile, Diagramme, Feiern |
+| Bewegung | Voll | Voll, Ruhig (kein Konfetti), Aus (nichts bewegt sich) |
 | Eintrag in der Seitenleiste | ein | Öffnet den kompletten Planer ohne eigenes Dashboard |
 | Titel in der Seitenleiste | Name | Text in der Seitenleiste |
 | Zurück zur Startansicht nach | 45 s | Angetippter Tag / Person springt danach zurück zu heute |
@@ -583,7 +601,7 @@ Beschreibung. Die Ämtli selbst werden direkt in der Ansicht **Ämtliplan** bear
 | Meldungen frühestens ab / spätestens bis | 07:00 / 21:00 | Ruhezeiten der Warteschlange |
 | Freigegebene Belohnungen ansagen | ein | |
 | Belohnungs-Meldung gültig für | 0 = bis Tageswechsel | Stunden |
-| Besondere Ämtli ansagen | ein | entfällt, wenn erledigt |
+| Ämtli mit Datum ansagen | ein | entfällt, wenn erledigt |
 
 **Wochenplan → Einstellungen**
 
@@ -617,7 +635,7 @@ Die Navigation ist auf allen Seiten oben in der Mitte an derselben Stelle.
 - Ämtli direkt antippen zum Abhaken; Fristen („bis Sa“, „heute fällig“) sichtbar.
 - Person antippen: Zuverlässigkeit, Serie, Auszeichnungen und wie man sie bekommt.
 
-**Ämtliplan** – Wochenübersicht, Ämtli nach Wochentag, **besondere Ämtli** und **To-dos** darunter; *+ Besonderes Ämtli* und *+ To-do* oben öffnen ein Popup.
+**Ämtliplan** – Wochenübersicht, Ämtli nach Wochentag, **Ämtli mit Datum** und **To-dos** darunter; *+ Ämtli mit Datum* und *+ To-do* oben öffnen ein Popup. *+ Neu* unten rechts geht überall.
 
 Im Planer: Knopf **„To-dos“** oben rechts → eigenes Fenster mit den To-dos jeder Person (antippen → bestätigen → erledigt).
 
@@ -645,7 +663,7 @@ Drei zusätzliche To-do-Listen am Gerät *Family Planer* erlauben **Administrato
 
 | Entität | Inhalt | Abgehakt heisst |
 |---|---|---|
-| `todo.family_planer_sonder_amtli_verwalten` | alle Sonderämtli (Freiwilligen-Jobs) | ausgeschaltet (pausiert) |
+| `todo.family_planer_sonder_amtli_verwalten` | alle Extras (Bonus-Aufgaben) | ausgeschaltet (pausiert) |
 | `todo.family_planer_amtliplan_verwalten` | der Ämtliplan | – (keine Bedeutung) |
 | `todo.family_planer_to_dos_verwalten` | die To-dos aller Familienmitglieder | erledigt (Münzen werden wie im Planer gebucht) |
 
@@ -653,7 +671,7 @@ Drei zusätzliche To-do-Listen am Gerät *Family Planer* erlauben **Administrato
 
 Jeder Eintrag ist ein **Titel** plus ein paar Zeilen `Schlüssel: Wert` in der **Beschreibung**. Schlüssel und Werte gehen auf Deutsch und Englisch; Zeilen, die der Planer in Klammern zeigt, z. B. `Wann: (bday)`, bleiben unverändert.
 
-*Sonderämtli* – Standard: Samstag, mittel, wer zuerst kommt.
+*Extras* – Standard: Samstag, mittel, wer zuerst kommt.
 
 ```
 Eierkarton-Überraschung
