@@ -96,11 +96,11 @@ async def test_pin_wrong_and_lock(hass: HomeAssistant, loaded: MockConfigEntry, 
 
 
 async def test_token_expires(hass: HomeAssistant, loaded: MockConfigEntry, client: Client, token: str) -> None:
-    eid, _exp = ws_mod._TOKENS[token]
-    ws_mod._TOKENS[token] = (eid, 0.0)
+    eid, uid, _exp = ws_mod._TOKENS[token]
+    ws_mod._TOKENS[token] = (eid, uid, 0.0)
     assert await client.err("settings/get", token=token) == "pin_required"
-    assert not ws_mod._token_ok("other", "x")
-    assert not ws_mod._token_ok(eid, 123)
+    assert not ws_mod._token_ok("other", "x", uid)
+    assert not ws_mod._token_ok(eid, 123, uid)
 
 
 async def test_settings_sections(hass: HomeAssistant, loaded: MockConfigEntry, client: Client, token: str) -> None:
@@ -221,7 +221,7 @@ async def test_sonder(hass: HomeAssistant, loaded: MockConfigEntry, client: Clie
 async def test_theme_vacation_pet(hass: HomeAssistant, loaded: MockConfigEntry, client: Client, token: str) -> None:
     lea = _pid(hass, loaded, "Lea")
     await client.ok("theme/set", token=token, theme="ha")
-    await client.ok("vacation/decide", token=token, key="0123456789abcdef", decision="home")
+    await client.ok("vacation/decide", token=token, key="0000000000000000", decision="home")
     msg = await client.call("pet", person_id="nope", action="spin")
     assert not msg["success"]
     msg = await client.call("pet", person_id=lea, action="spin")
@@ -243,14 +243,36 @@ async def test_admin_only_edit(hass: HomeAssistant, loaded: MockConfigEntry, has
     assert await user.err("person/upload_image", person_id=lea, data="x") == "unauthorized"
     # a non-admin needs the PIN for points; a wrong PIN is refused
     assert await user.err("points/adjust", person_id=lea, points=5, pin="0000") == "pin_wrong"
-    await user.ok("points/adjust", person_id=lea, points=5, token=token)
+    # the token of another user does not work; the user's own unlock does
+    assert await user.err("points/adjust", person_id=lea, points=5, token=token) == "pin_wrong"
+    own = (await user.ok("pin/unlock", pin=NEW_PIN))["token"]
+    await user.ok("points/adjust", person_id=lea, points=5, token=own)
     assert await user.err("announce/test", token=token) == "unauthorized"
+
+
+async def test_token_is_bound_to_the_user(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: Any,
+                                         hass_read_only_access_token: str, client: Client, token: str) -> None:
+    """A token from the PIN of one user does not unlock anything for another user."""
+    user = Client(await hass_ws_client(hass, hass_read_only_access_token))
+    assert await user.err("settings/get", token=token) == "pin_required"
+    await client.ok("settings/get", token=token)
+    eid, uid, _exp = ws_mod._TOKENS[token]
+    assert not ws_mod._token_ok(eid, token, uid + "-other")
+    assert ws_mod._token_ok(eid, token, uid)
+
+
+async def test_season_av_schema(hass: HomeAssistant, loaded: MockConfigEntry, client: Client) -> None:
+    lea = _pid(hass, loaded, "Lea")
+    await client.ok("person/update", person_id=lea, season_av={"weihnachten": {"x": ["zipfel"], "fx": "glow"}, "sommer": {"x": [], "fx": ""}})
+    for bad in ({"bad key!": {"x": []}}, {"ostern": "nope"}, {"ostern": {"x": ["<b>"]}}, {"ostern": {"fx": "<script>"}},
+                {"ostern": {"x": ["a", "b", "c", "d"]}}, {"ostern": {"other": 1}}, {f"k{i}": {} for i in range(21)}):
+        assert await client.err("person/update", person_id=lea, season_av=bad) == "invalid_format"
 
 
 def test_token_store_is_bounded() -> None:
     ws_mod._TOKENS.clear()
     for _ in range(25):
-        ws_mod._issue_token("e")
+        ws_mod._issue_token("e", "u")
     assert len(ws_mod._TOKENS) <= 20
     ws_mod._TOKENS.clear()
 
@@ -264,7 +286,7 @@ NOT_FOUND = [
     ("settings/person", {"token": "x", "data": {}}), ("settings/person_remove", {"token": "x", "person_id": "x"}),
     ("reward/save", {"token": "x", "data": {}}), ("reward/remove", {"token": "x", "reward_id": "x"}),
     ("theme/set", {}), ("todo/save", {"person_id": "x", "title": "y"}), ("todo/delete", {"todo_id": "x"}),
-    ("vacation/decide", {"key": "0123456789abcdef", "decision": None}), ("person/order", {"order": []}),
+    ("vacation/decide", {"key": "0000000000000000", "decision": None}), ("person/order", {"order": []}),
     ("sonder/claim", {"inst_id": "x", "person_id": "y"}), ("sonder/set", {"inst_id": "x", "done": True}),
     ("sonder/release", {"token": "x", "inst_id": "x"}), ("sonder/list", {"token": "x"}),
     ("sonder/save", {"token": "x", "data": {}}), ("sonder/delete", {"token": "x", "sonder_id": "x"}),

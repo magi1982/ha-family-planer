@@ -118,7 +118,7 @@ def fixed_on(today: date) -> str | None:
 def uk_days(year: int, is_plain: Any) -> list[date]:
     """Ten random everyday days of the year (same for the whole year); is_plain(d) says if a day is an everyday day."""
     days = [date(year, 1, 1) + timedelta(days=i) for i in range((date(year + 1, 1, 1) - date(year, 1, 1)).days)]
-    random.Random(year * 7919 + 13).shuffle(days)
+    random.Random(year * 7919 + 13).shuffle(days)  # nosec B311  # picks fun days, not for security
     out = []
     for d in days:
         if (d.month == 12) or (d.month == 1 and d.day <= 6) or fixed_on(d):

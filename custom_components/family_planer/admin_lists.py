@@ -45,7 +45,7 @@ _KEYS = {
     "bis": "until", "until": "until",
     "saison": "season", "season": "season",
     "erwachsener": "adult", "adult": "adult",
-    "geheim": "secret", "secret": "secret",
+    "geheim": "secret", "secret": "secret",  # nosec B105  # word list for the key 'Geheim', not a password
     "symbol": "icon", "icon": "icon",
     "abwechselnd": "rotate", "rotate": "rotate",
 }

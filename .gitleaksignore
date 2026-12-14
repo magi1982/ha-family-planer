@@ -1,0 +1,3 @@
+# Old test values in the history (dummy vacation keys in tests_ha/test_websocket.py, replaced since). Not secrets.
+46bfe3539f90be48581fdceffafa9adc5180eb25:tests_ha/test_websocket.py:generic-api-key:231
+780c0c3d068ba24646e51aacad6e544aeb8e48ce:tests_ha/test_websocket.py:generic-api-key:277
