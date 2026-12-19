@@ -179,12 +179,13 @@ def family(data: dict[str, Any], pids: list[str], today: date, per: str, fair: b
             flags.append(all(r.get("done") == r["total"] for r in recs))
     cur, best = _streaks(flags)
     # who did which chore how often: {title: {pid: n}}
-    matrix: dict[str, dict[str, Any]] = {"chore": {}, "sonder": {}, "todo": {}}
+    matrix: dict[str, dict[str, dict[str, int]]] = {"chore": {}, "sonder": {}, "todo": {}}
     for p in ppl:
         for kind in matrix:
             for title, n in p["types"][kind]:
                 matrix[kind].setdefault(title, {})[p["id"]] = n
-    rows = {k: sorted(([t, v] for t, v in m.items()), key=lambda tv: (-sum(tv[1].values()), tv[0]))[:12]
+    # sort the (title, counts) pairs first, then build the JSON rows [title, {pid: n}]
+    rows = {k: [[t, v] for t, v in sorted(m.items(), key=lambda tv: (-sum(tv[1].values()), tv[0]))[:12]]
             for k, m in matrix.items()}
     done = sum(p["done"] for p in ppl)
     total = sum(p["total"] for p in ppl)
