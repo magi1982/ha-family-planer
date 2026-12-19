@@ -19,3 +19,6 @@ htmlcov/
 .obsidian/workspace*.json
 .obsidian/cache
 .trash/
+
+# npm tools for the CI security lint (frontend_src/package.json)
+node_modules/
