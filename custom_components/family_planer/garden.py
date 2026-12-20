@@ -349,11 +349,11 @@ PRICE_LEVELS = {"low": 0.75, "normal": 1.0, "high": 1.5}
 OFFER_OFF = 0.8                         # an all-year thing as offer of the week: 20 % off
 
 # where deco may stand: the green garden (scene 1000 x 520), not on beds, pond, trees, homes or the path
-GROUND = (20, 300, 980, 505)
+GROUND = (20, 268, 980, 505)
 # the drawn things of plan A (frontend_src/pets/garden_art.js): path, climbing tree, cave, bunny hill, pond + jetty,
 # sun stone, fenced beds, hill with the wish tree and the bench
 ZONES = (
-    ("weg", 458, 238, 548, 520), ("kletter", 30, 238, 292, 352), ("hoehle", 278, 228, 402, 302),
+    ("weg", 458, 238, 548, 520), ("kletter", 95, 238, 292, 352), ("hoehle", 278, 228, 402, 302),
     ("wiese", 130, 286, 302, 352), ("teich", 58, 402, 392, 496), ("stein", 338, 438, 432, 508),
     ("beete", 628, 384, 988, 515), ("baum", 718, 288, 992, 372),
 )
@@ -492,7 +492,7 @@ def _free_rects(cell: int = 10, radius: int = 25) -> tuple[tuple[int, int, int, 
                 above[3] = row[3]
             else:
                 rects.append(row)
-    return tuple((r[0], r[1], r[2], r[3]) for r in rects)
+    return tuple((max(r[0], gx0), max(r[1], gy0), min(r[2], gx1), min(r[3], gy1)) for r in rects)
 
 
 FREE = _free_rects()
