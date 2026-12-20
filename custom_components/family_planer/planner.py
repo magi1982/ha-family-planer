@@ -806,6 +806,7 @@ class FamilyPlanner:
             res = pets.use(st, pet_id, args.get("item", ""), now, cfg["speed"], args.get("kind"))
         elif action == "hatch":
             res["kind"] = pets.hatch(st, pet_id, self._rng, cfg["speed"])
+            res["home"] = pet_id in pets.home(st)
         elif action == "evolve":
             res = pets.evolve(st, pet_id, args.get("look"), args.get("name"), now, cfg["speed"], args.get("end") is True)
         elif action == "settle":
