@@ -2,6 +2,7 @@
 // Ported from the decision round 8 (postkarten8.html, outside the repo). Uses window.P4 (the pets) and the
 // hand-written fonts in frontend/fonts (OFL, bundled – no internet). window.FPCARD.svg(o) -> SVG markup.
 (() => {
+  const P4 = window.P4;
   let seed=(Date.now()%100000)+7;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};const pick=a=>a[Math.floor(R()*a.length)];
 
   // ---- Landschaften: 5 Orte x 4 = 20. Jede gibt {bg (hinter Tier), fg (vor Tier), spot:[x,y,scale] wo das Tier steht, water:bool, tree:bool, top:bool, line:[jung,gross]}

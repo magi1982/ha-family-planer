@@ -121,7 +121,8 @@ def badges(st: dict[str, Any]) -> list[str]:
 def away(st: dict[str, Any]) -> set[str]:
     """Pets on a trip right now (they keep their garden place and do not get hungry)."""
     _st(st)
-    return cast("set[str]", _p.on_trip(st))
+    away_now: set[str] = _p.on_trip(st)
+    return away_now
 
 
 # ------------------------------------------------------------------ trips
