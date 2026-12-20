@@ -429,6 +429,10 @@ Every family member can raise little pets that grow with the chores – like a s
 - **Trips:** send a garden pet (from *young* on) to the forest, lake, mountains, beach or cave for 1 day, 2 days or 1 week (1 week only for big pets; the cave needs the treasure map). At most 3 pets away and 1 new trip a day; the app packs 1 food and 1 drink per day. Back home, a **postcard** shows the pet at the place with a short text, and the finds go to the backpack and the album (*Collect everything*). Old cards stay 2 months.
 - **Backpack and album:** the backpack holds what you use (care, plants, material, decoration & toys), the album what you keep (animals, souvenirs, postcards). 25 souvenirs (5 per place) and 8 season souvenirs, each with a "Did you know?" fact; all 5 of a place give a badge (+1 thing on trips there). 3 duplicates swap for 1 missing souvenir.
 - **Plants:** plant seeds from trips; the 7 plants grow in beds under the garden, get ripe and grow again. Each harvest brings something special, for example a pineapple party or a second spin of the wheel.
+- **Favourite places:** 5 homes in the garden (pond, climbing tree, sun stone, bunny hill, cave), built with material in 3 stages. Every stage gives room for 1 more pet; the pets sleep and play there. A built pond and bunny hill make pets a little less thirsty and hungry (all helps together at most 30 %, so children still feed every day).
+- **Family wish tree:** all children water it together: every chore gives 2 drops, every care button 1 drop (on days with chores). It grows in 10 stages; at stages 2, 4, 6, 8 and 10 every child picks up a present, later a golden fruit every month.
+- **Daily wish:** every day one garden pet wishes something (play, food, drink, bath, treat). A fulfilled wish makes it hop.
+- **Shop** (own tab, the ⭐ chip opens it too): 1 offer of the week (season decoration only that week), toys, garden decoration, trip things and care. Decoration can also be crafted with material and moved freely on the green garden.
 - **Pills:** growth pills S/M/L add growth, the **evolution pill** takes a pet a whole step further at once (also an egg).
 - **Wheel of fortune:** once a day per person, free again at midnight. Every spin brings food and water plus a prize: growth pill, pet extra (treat, energy drink, soap, lucky candy, favourite food or material – no toys), food pack, +30 points, evolution pill, a new egg, spin again or the star field (fable egg, artefact or jackpot). The server chooses the field; the wheel only shows it. A fable egg comes at the latest after 60 spins, an evolution pill after 24. Never more than one egg waits – if one is already there, the egg field gives a big growth pill.
 - **Inventory explained:** tap any thing in the inventory (also ones you do not have yet) for what it is, what it does, three illustrated steps how to use it, a preview on your own pet and where it comes from; things you have can be used right there.
@@ -578,6 +582,9 @@ description. The chores themselves are edited directly in the **Chore plan** vie
 | Growth speed | Normal | Slow / Normal / Fast – how much growth each step needs (normal: hatching after about 3 chores, final form after about 2 months) |
 | Needs go down | Slowly | Not at all / Slowly / Normal – hunger, thirst, energy and mood; never below 10 %, paused during holidays |
 | Trips | On | Children send pets on trips (from young pets, at most 1 new trip a day); off = no new trips, running trips still come back |
+| Pet shop | On | Tab *Shop* with toys, decoration, trip things and care; off = no shop (compass and binoculars stay on the trips tab) |
+| Shop prices | Normal | Low (25 % cheaper), Normal or High (50 % more) |
+| Wish tree | On | Family wish tree in the garden (drops from chores and care, presents per child) |
 | Supply help (advanced) | Normal | Normal (2 days) / Generous (3 days) / Off (1 food + 1 drink per 2 garden pets with every chore) – food and drinks a chore brings; never above 99 |
 
 **Screen** (*Settings → Screen*)

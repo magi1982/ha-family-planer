@@ -1,8 +1,16 @@
 # Changelog
 
 ## 0.27.0 – 2026-12-21
-Pets update, parts 1 and 2 of 3: faster care, trips, souvenirs and plants (see `NEXT.md` #66 for part 3).
+Pets update in 3 parts: faster care; trips, souvenirs and plants; garden homes, wish tree and shop.
 ### Added
+- **Favourite places** (part 3): 5 homes in the garden (pond, climbing tree, sun stone, bunny hill, cave), built with material in 3 stages (4 / 8 / 15). Every stage = room for 1 more pet of its group; residents sleep and play there. Eggs and babies live at the sun stone, which warms eggs. The cave sometimes finds a stone in the morning. A built pond and bunny hill save up to 17 % thirst and hunger.
+- **Family wish tree** in the garden: 2 drops per chore (max. 10) and 1 per care button (max. 4, only on days with a chore) for every child; 10 stages, the goal grows with the number of children with pets. Presents per child at stages 2/4/6/8/10 (lucky candies, bird house, compass + binoculars, hammock, wish egg), then a golden fruit (50 ⭐) every active month. Only a drop glass, no percentages.
+- **Daily wish:** every day one garden pet wishes to play, eat, drink, bathe or get a treat. A fulfilled wish makes it hop and gives 2 drops.
+- **Shop** tab (the ⭐ chip opens it too): offer of the week (a new season decoration every week, only buyable that week; else an all-year thing 20 % off), toys (all 9, incl. new frisbee, trampoline and slide), garden decoration (7 all-year + 24 season things), trip things and care. Things you have are not shown. **Craft corner:** decoration also for material.
+- **Decoration** stands on the green garden; move it or put it back into the backpack. The server checks the spot (not on beds, pond, trees, homes or the path).
+- **My trophies** under *Rewards*: the best level of every school year (bronze to ruby, the running year dashed).
+- Settings **Shop**, **Prices** (low/normal/high) and **Wish tree** (*Settings → Pets*, on/normal by default).
+- New tree drawings (climbing tree, wish tree, the apple tree in the header).
 - **Trips** (new tab): send a pet from *young* on (only garden pets) to the forest, lake, mountains, beach or cave (cave needs the treasure map) for 1 day, 2 days or 1 week (1 week only for big pets). At most 3 pets away and 1 new trip a day. The app packs 1 food and 1 drink per day. A pet on a trip keeps its garden place and does not get hungry.
 - **Postcard** when the pet comes back: one card with picture and text, made for every trip (30 landscapes, the real pet, writing by age). The hand-written fonts are bundled (`frontend/fonts`, SIL Open Font License), so no internet is needed. "Collect everything" puts the finds away; old cards stay 2 months.
 - **Souvenirs** (25, 5 per place, plus 8 season souvenirs) in the new **Album** tab, each with a "Did you know?" fact. First find pays a finder's reward (10/30/80 ⭐). All 5 of a place = a badge: +1 thing on trips there. 3 duplicates of a place swap for 1 missing souvenir; duplicates sell for 1/5/15 ⭐.
@@ -16,12 +24,15 @@ Pets update, parts 1 and 2 of 3: faster care, trips, souvenirs and plants (see `
 ### Changed
 - Food and drinks go up to **99** (was 30). A drink gives **+48** (was +40).
 - The *happy pill* is now the **lucky candy**.
+- All helps for hunger and thirst together (homes, badges, firefly jar) save at most 30 %: children feed every day. Mood gets no percentage help any more.
+- The garden on the pets page has a new layout: path in the middle, homes on the left, beds behind a fence and the wish tree on a hill on the right.
 - The wheel field *pet extra* gives no toys any more (treat, energy drink, soap, lucky candy, favourite food or material). Toys you have stay.
-- Pet page tabs: Garden · Pet · Trips · Backpack · Album. Statistics moved behind the cog.
-- Websocket `family_planer/pet` has the new child actions `feed_all`, `play_all`, `home`, `trip`, `collect`, `plant`, `harvest`, `sell`, `trade` and `buy` (no admin needed, like the other pet actions). The server checks every rule, price and amount itself.
+- Pet page tabs: Garden · Pet · Trips · Backpack · Album · Shop. Statistics moved behind the cog.
+- Websocket `family_planer/pet` has the new child actions `feed_all`, `play_all`, `home`, `trip`, `collect`, `plant`, `harvest`, `sell`, `trade`, `buy`, `build`, `deco` and `claim` (no admin needed, like the other pet actions). The server checks every rule, price and amount itself.
 ### Tests
 - Garden of 8 (migration, full garden, active pet), feed all, play with all, supply help, no toys from the wheel.
 - Trip rules, balance of finds, finder's reward, badges, swap and sell, plants, every new thing; all new actions as a non-admin user in Home Assistant.
+- Homes and residents, help limit, wish tree drops and presents, daily wish, shop prices and offer, craft corner, decoration spots.
 
 ## 0.26.2 – 2026-12-14
 ### Fixed
