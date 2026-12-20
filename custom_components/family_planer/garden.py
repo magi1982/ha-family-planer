@@ -357,7 +357,7 @@ def season_of(d: date) -> str:
 
 
 def _price(base: int, level: str) -> int:
-    return max(5, int(round(base * PRICE_LEVELS.get(level, 1.0) / 5.0)) * 5)
+    return max(5, round(base * PRICE_LEVELS.get(level, 1.0) / 5.0) * 5)
 
 
 def _owned(st: dict[str, Any], item: str) -> bool:
@@ -416,9 +416,8 @@ def buy(st: dict[str, Any], item: str, today: date, level: str = "normal", craft
     if item in DECO or item in TOY_PRICES:
         if _owned(st, item):
             raise PetError("have_it")
-    elif item in TRIP_PRICES or item in CARE_PRICES:
-        if st["inv"].get(item, 0) >= _p.CAPS.get(item, 1):
-            raise PetError("have_it")
+    elif (item in TRIP_PRICES or item in CARE_PRICES) and st["inv"].get(item, 0) >= _p.CAPS.get(item, 1):
+        raise PetError("have_it")
     if craft:
         off = offer(st, today, level)
         if item not in DECO or not (DECO[item][1] is None or (off and off["item"] == item)):
