@@ -35,7 +35,7 @@ Pets update in 3 parts: faster care; trips, souvenirs and plants; garden homes, 
 ### Fixed
 - Tickle feather, frisbee, trampoline and slide are in *Care & play* on the Pet tab (before only in the backpack).
 - The daily wish shows on the Pet tab as a speech bubble over the pet, and the care buttons that fulfil it glow. When the wish comes true, the pet says thank you in a bubble (no note over the buttons).
-- Placing a decoration: free spots are green, blocked spots red, and a preview of the thing follows the finger or mouse (drag it, let go to place it).
+- Placing a decoration: only the free spots are shown (green; strips that are too narrow are left out, the server checks the same), and a preview of the thing follows the finger or mouse (drag it, let go to place it).
 - Postcards are in English when Home Assistant is in English (texts, landscape names, stamps). The address shows the child's name, the postmark the current month, the winter border only from December to February.
 ### Tests
 - Garden of 8 (migration, full garden, active pet), feed all, play with all, supply help, no toys from the wheel.

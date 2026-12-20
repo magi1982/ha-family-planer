@@ -454,15 +454,56 @@ def buy(st: dict[str, Any], item: str, today: date, level: str = "normal", craft
     return {"item": item, "pts": st["pts"]}
 
 
-def _free(x: float, y: float) -> bool:
+def _inside(x: float, y: float) -> bool:
     gx0, gy0, gx1, gy1 = GROUND
     if not (gx0 <= x <= gx1 and gy0 <= y <= gy1):
         return False
     return not any(x0 <= x <= x1 and y0 <= y <= y1 for _, x0, y0, x1, y1 in ZONES)
 
 
+def _free_rects(cell: int = 10, radius: int = 25) -> tuple[tuple[int, int, int, int], ...]:
+    """The green garden where decorations may stand, as rectangles. Strips narrower than 2 x radius are left out
+    (an "opening": shrink the free cells by the radius, then grow them back)."""
+    gx0, gy0, gx1, gy1 = GROUND
+    xs = list(range(gx0 + cell // 2, gx1, cell))
+    ys = list(range(gy0 + cell // 2, gy1, cell))
+    w, h, k = len(xs), len(ys), radius // cell
+    disc = [(a, b) for a in range(-k, k + 1) for b in range(-k, k + 1) if a * a + b * b <= k * k]
+    ok = [[_inside(x, y) for x in xs] for y in ys]
+
+    def cell_ok(grid: list[list[bool]], i: int, j: int) -> bool:
+        return 0 <= j < h and 0 <= i < w and grid[j][i]
+
+    core = [[all(cell_ok(ok, i + a, j + b) for a, b in disc) for i in range(w)] for j in range(h)]
+    keep = [[ok[j][i] and any(cell_ok(core, i + a, j + b) for a, b in disc) for i in range(w)] for j in range(h)]
+    rects: list[list[int]] = []
+    for j, y in enumerate(ys):
+        i = 0
+        while i < w:
+            if not keep[j][i]:
+                i += 1
+                continue
+            start = i
+            while i < w and keep[j][i]:
+                i += 1
+            row = [xs[start] - cell // 2, y - cell // 2, xs[i - 1] + cell // 2, y + cell // 2]
+            above = next((r for r in rects if r[0] == row[0] and r[2] == row[2] and r[3] == row[1]), None)
+            if above:
+                above[3] = row[3]
+            else:
+                rects.append(row)
+    return tuple((r[0], r[1], r[2], r[3]) for r in rects)
+
+
+FREE = _free_rects()
+
+
+def _free(x: float, y: float) -> bool:
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in FREE)
+
+
 SPOTS = tuple(xy for xy in ((590, 340), (600, 470), (380, 385), (110, 385), (660, 340), (590, 410), (240, 385), (440, 420),
-                            (30, 450), (440, 470), (600, 505), (700, 365)) if _free(*xy))
+                            (60, 375), (350, 330), (575, 450), (700, 365)) if _free(*xy))
 
 
 def place_auto(st: dict[str, Any], item: str) -> list[int]:
@@ -505,5 +546,5 @@ def view(st: dict[str, Any], today: date, level: str = "normal") -> dict[str, An
     y = _yard(st)
     return {"places": dict(y["places"]), "place_mat": dict(PLACE_MAT), "cost": list(COST), "residents": residents(st),
             "helps": helps(st), "deco": {k: list(v) for k, v in y["deco"].items()}, "zones": [list(z) for z in ZONES],
-            "ground": list(GROUND), "wish": y.get("wish") if (y.get("wish") or {}).get("day") == today.isoformat() else None,
+            "ground": list(GROUND), "free": [list(r) for r in FREE], "wish": y.get("wish") if (y.get("wish") or {}).get("day") == today.isoformat() else None,
             "shop": catalogue(st, today, level)}

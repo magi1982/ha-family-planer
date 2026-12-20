@@ -189,3 +189,16 @@ def test_build_costs_and_errors():
     assert "steine" not in st["inv"]
     with pytest.raises(pets.PetError):
         garden.build(st, "hoehle")
+
+
+def test_narrow_strips_are_not_free():
+    # the gap between the wish tree and the beds and the thin edges are too small for a decoration
+    assert not garden._free(800, 378)
+    assert not garden._free(25, 500)
+    # the big green middle is free, and every free rectangle lies on the ground and outside every zone
+    assert garden._free(600, 340) and garden._free(380, 385)
+    gx0, gy0, gx1, gy1 = garden.GROUND
+    for x0, y0, x1, y1 in garden.FREE:
+        assert gx0 <= x0 < x1 <= gx1 and gy0 <= y0 < y1 <= gy1
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        assert garden._inside(cx, cy)

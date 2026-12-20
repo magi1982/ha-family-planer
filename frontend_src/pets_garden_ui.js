@@ -19,7 +19,7 @@
         name: { teich: 'Teich', kletter: 'Kletterbaum', stein: 'Sonnenstein', wiese: 'Hasenhügel', hoehle: 'Höhle' },
         what: { teich: 'Für Schwimmer · weniger Durst', kletter: 'Für Flieger und Kletterer', stein: 'Kinderstube: Eier wachsen schneller', wiese: 'Für Bodentiere · weniger Hunger', hoehle: 'Für Drachen und Fabelwesen · ab und zu 1 Stein' },
         build: 'Bauen · {c} {m}', up: 'Ausbauen · {c} {m}', have: 'Du hast {h}', done: '✓ Fertig gebaut', lives: 'Wohnt hier: {n}', empty: 'Noch niemand da', built: '🔨 Gebaut! Stufe {s}.' },
-      deco: { title: '🪴 Deko im Garten', move: 'Verschieben', store: 'Wegräumen', put: 'Aufstellen', tap: '{n}: Tippe auf eine grüne Stelle oder zieh es mit dem Finger hin. Rot geht nicht.', cancel: 'Abbrechen',
+      deco: { title: '🪴 Deko im Garten', move: 'Verschieben', store: 'Wegräumen', put: 'Aufstellen', tap: '{n}: Tippe auf eine grüne Stelle oder zieh es mit dem Finger hin.', cancel: 'Abbrechen',
         placed: '✓ {n} steht jetzt im Garten.', stored: '✓ {n} ist im Rucksack.', putIn: '🏡 Im Garten aufstellen' },
       shop: { offer: '✨ Angebot der Woche', left: 'noch {n} Tage', left1: 'nur noch heute', season: 'Nur diese Woche!', off: '20 % günstiger', buy: 'Kaufen · {p} ⭐', craft: 'Basteln · {m}',
         miss: 'Dir fehlen {n} ⭐', chips: { spiel: 'Spielzeug', garten: 'Garten', aus: 'Ausflüge', mehr: 'Mehr' }, emptyAll: 'Alles gekauft! Nächste Woche gibt es neue Deko.',
@@ -39,7 +39,7 @@
         name: { teich: 'Pond', kletter: 'Climbing tree', stein: 'Sun stone', wiese: 'Bunny hill', hoehle: 'Cave' },
         what: { teich: 'For swimmers · less thirst', kletter: 'For fliers and climbers', stein: 'Nursery: eggs grow faster', wiese: 'For ground animals · less hunger', hoehle: 'For dragons and fable pets · now and then 1 stone' },
         build: 'Build · {c} {m}', up: 'Upgrade · {c} {m}', have: 'You have {h}', done: '✓ Fully built', lives: 'Lives here: {n}', empty: 'Nobody here yet', built: '🔨 Built! Stage {s}.' },
-      deco: { title: '🪴 Decoration in the garden', move: 'Move', store: 'Put away', put: 'Put up', tap: '{n}: tap a green spot or drag it there with your finger. Red does not work.', cancel: 'Cancel',
+      deco: { title: '🪴 Decoration in the garden', move: 'Move', store: 'Put away', put: 'Put up', tap: '{n}: tap a green spot or drag it there with your finger.', cancel: 'Cancel',
         placed: '✓ {n} stands in the garden now.', stored: '✓ {n} is in the backpack.', putIn: '🏡 Put it in the garden' },
       shop: { offer: '✨ Offer of the week', left: '{n} days left', left1: 'only today', season: 'This week only!', off: '20 % cheaper', buy: 'Buy · {p} ⭐', craft: 'Craft · {m}',
         miss: 'You need {n} ⭐ more', chips: { spiel: 'Toys', garten: 'Garden', aus: 'Trips', mehr: 'More' }, emptyAll: 'You have everything! Next week there is new decoration.',
@@ -170,13 +170,16 @@
         const a = gw.getBoundingClientRect(); const r = ref.getBoundingClientRect(); if (!r.width) return;
         // only numbers go into the drawing (the zones come from the server)
         const [gx0, gy0, gx1, gy1] = (gd.ground || [20, 300, 980, 505]).map((v) => Number(v) || 0);
-        const bad = (gd.zones || []).map((z) => z.slice(1, 5).map((v) => Number(v) || 0)).map(([x0, y0, x1, y1]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="10"/>`).join('');
         const zones = (gd.zones || []).map((z) => z.slice(1, 5).map((v) => Number(v) || 0));
-        const free = (x, y) => x >= gx0 && x <= gx1 && y >= gy0 && y <= gy1 && !zones.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+        // the server sends the green garden as rectangles (narrow strips already left out); only that is shown
+        const fr = (gd.free || []).map((z) => z.slice(0, 4).map((v) => Number(v) || 0));
+        const free = fr.length ? (x, y) => fr.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)
+          : (x, y) => x >= gx0 && x <= gx1 && y >= gy0 && y <= gy1 && !zones.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+        const greens = (fr.length ? fr : [[gx0, gy0, gx1, gy1]]).map(([x0, y0, x1, y1]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/>`).join('');
         const o = document.createElement('div'); o.className = 'govl';
         Object.assign(o.style, { left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px` });
         // green = free (gently pulsing), red = taken; the rest of the picture only a little darker
-        o.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1000 V520 H0Z M${gx0} ${gy0} V${gy1} H${gx1} V${gy0}Z" fill-rule="evenodd" fill="#000" opacity=".3"/><rect class="okz" x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" rx="14" fill="#69C350"/><g fill="#ff5252" opacity=".3" stroke="#ff8a80" stroke-width="3">${bad}</g><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" rx="14" fill="none" stroke="#9BE27F" stroke-width="4" stroke-dasharray="14 10"/></svg><div class="dghost">${pic(this._placeItem, 80)}</div>`;
+        o.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="gfm"><rect width="1000" height="520" fill="#fff"/><g fill="#000" stroke="#000" stroke-width="10" stroke-linejoin="round">${greens}</g></mask></defs><rect width="1000" height="520" fill="#000" opacity=".38" mask="url(#gfm)"/><g class="okz" fill="#69C350" stroke="#69C350" stroke-width="10" stroke-linejoin="round">${greens}</g></svg><div class="dghost">${pic(this._placeItem, 80)}</div>`;
         const gh = o.querySelector('.dghost'); const sz = Math.max(44, Math.round(r.width * 0.085)); Object.assign(gh.style, { width: `${sz}px`, height: `${sz}px` });
         const at = (ev) => { const b = o.getBoundingClientRect(); return [Math.round((ev.clientX - b.left) / b.width * 1000), Math.round((ev.clientY - b.top) / b.height * 520), ev.clientX - b.left, ev.clientY - b.top]; };
         const show = (ev) => { const [x, y, px, py] = at(ev); gh.style.display = 'block'; gh.style.left = `${px}px`; gh.style.top = `${py}px`; gh.classList.toggle('no', !free(x, y)); };
