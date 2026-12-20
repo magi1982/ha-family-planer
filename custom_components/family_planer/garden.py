@@ -54,7 +54,7 @@ HOME = {k: _home_of(k) for k in _p.KINDS}
 
 
 def _yard(st: dict[str, Any]) -> dict[str, Any]:
-    y = st.setdefault("yard", {})
+    y: dict[str, Any] = st.setdefault("yard", {})
     y.setdefault("places", {})
     for p in PLACES:
         y["places"].setdefault(p, 0)
@@ -68,7 +68,7 @@ def build(st: dict[str, Any], place: str) -> int:
     y = _yard(st)
     if place not in PLACES:
         raise PetError("bad_place")
-    s = y["places"][place]
+    s = int(y["places"][place])
     if s >= len(COST):
         raise PetError("built")
     mat, need = PLACE_MAT[place], COST[s]
@@ -152,7 +152,7 @@ GOLD_FRUIT = 50                         # ⭐ per child and month after stage 10
 
 
 def tree_state(data: dict[str, Any]) -> dict[str, Any]:
-    t = data.setdefault("wishtree", {})
+    t: dict[str, Any] = data.setdefault("wishtree", {})
     t.setdefault("bank", 0)
     t.setdefault("stage", 0)
     t.setdefault("fruit", [])
