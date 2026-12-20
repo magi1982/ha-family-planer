@@ -8844,8 +8844,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         if (!this._placeItem) return; const gd = st.garden || {};
         const ref = gw.querySelector('svg[viewBox="0 0 1000 520"]'); if (!ref) return;
         const a = gw.getBoundingClientRect(); const r = ref.getBoundingClientRect(); if (!r.width) return;
-        const [gx0, gy0, gx1, gy1] = gd.ground || [20, 300, 980, 505];
-        const bad = (gd.zones || []).map((z) => `<rect x="${z[1]}" y="${z[2]}" width="${z[3] - z[1]}" height="${z[4] - z[2]}" rx="10"/>`).join('');
+        // only numbers go into the drawing (the zones come from the server)
+        const [gx0, gy0, gx1, gy1] = (gd.ground || [20, 300, 980, 505]).map((v) => Number(v) || 0);
+        const bad = (gd.zones || []).map((z) => z.slice(1, 5).map((v) => Number(v) || 0)).map(([x0, y0, x1, y1]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="10"/>`).join('');
         const o = document.createElement('div'); o.className = 'govl';
         Object.assign(o.style, { left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px` });
         o.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><g opacity=".45" fill="#000"><path d="M0 0 H1000 V520 H0Z M${gx0} ${gy0} V${gy1} H${gx1} V${gy0}Z" fill-rule="evenodd"/>${bad}</g><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" fill="none" stroke="#F5C542" stroke-width="4" stroke-dasharray="14 10"/></svg>`;
