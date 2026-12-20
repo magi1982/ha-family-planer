@@ -527,7 +527,7 @@ def clean_fx(st: dict[str, Any], today: date) -> None:
 def view(st: dict[str, Any], today: date, rng: random.Random | None = None) -> dict[str, Any]:
     """The part-2 data for the browser."""
     _st(st)
-    return {"trips": [dict(t) for t in st["trips"]], "trip_day": st.get("trip_day", ""),
+    return {"today": today.isoformat(), "trips": [dict(t) for t in st["trips"]], "trip_day": st.get("trip_day", ""),
             "souv": dict(st["souv"]), "badges": badges(st), "plants": {k: dict(v) for k, v in st["plants"].items()},
             "fx": dict(st["fx"]), "suggest": suggest(st, today, rng or random.Random(today.toordinal())),
             "away": sorted(away(st)), "prices": dict(PRICES), "plant_days": dict(PLANTS)}
