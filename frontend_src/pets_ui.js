@@ -278,6 +278,8 @@
   const CARE_ITEMS = ['futter', 'wasser', 'keks', 'energy', 'seife', 'happy'];
   const TOYS = ['ball', 'buerste', 'wolle', 'blasen'];
   // part 2/3 things that are used on the pet too (no own drawing in the icon set yet)
+  // which care thing fulfils a wish (same rule as garden.py _wish_of)
+  const WISH_OF = (k) => (TOYS.includes(k) || ['frisbee', 'trampolin', 'rutschbahn', 'kissen', 'laterne'].includes(k) ? 'spielen' : k === 'futter' || k.startsWith('lf_') ? 'essen' : { wasser: 'trinken', seife: 'baden', keks: 'leckerli' }[k] || null);
   const MORE_CARE = ['frisbee', 'trampolin', 'rutschbahn', 'kitzelfeder'];
   const MORE_EMO = { frisbee: '🥏', trampolin: '🤸', rutschbahn: '🛝', kitzelfeder: '🪶' };
   const PILLS = [['wachs_s', 15], ['wachs_m', 30], ['wachs_l', 60]];
@@ -670,7 +672,7 @@
       return `<div class="tile" style="--pc:${pcol(pr)}">${btns}${this._wishLine ? this._wishLine(st) : ''}${this._placeBar ? this._placeBar() : ''}<div class="gw"></div><p class="hint">${any ? t.garden : t.gardenEmpty}</p>${this._beds ? this._beds(st) : ''}</div>${this._gardenMore ? this._gardenMore(s, st) : ''}`;
     }
     _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v}</span>`; }
-    _thing(t, st, id) { return `<button class="thing" data-use="${id}">${MORE_EMO[id] ? `<span style="font-size:26px;line-height:34px;height:34px">${MORE_EMO[id]}</span>` : L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
+    _thing(t, st, id, wish) { return `<button class="thing${wish && WISH_OF(id) === wish ? ' wishme' : ''}" data-use="${id}">${MORE_EMO[id] ? `<span style="font-size:26px;line-height:34px;height:34px">${MORE_EMO[id]}</span>` : L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
     _petView(s, t, pr, st, id) {
       const p = fin(st.pets[id]); const steps = (s.pets_cfg || {}).steps || []; const act = id === st.active; const egg = p.step === 0; const cares = act && !egg;
       const col = colOf(p, pcol(pr)); const nx = p.need; const amt = nx != null ? Math.min((s.pets_cfg || {}).spend || 50, st.pts, Math.max(0, nx - p.g)) : 0; const can = nx != null && !p.ready && amt > 0;
@@ -680,7 +682,7 @@
       const hr = new Date().getHours(); const sl = st.sleep || [21, 7]; const napEnd = p.nap ? new Date(p.nap) : null; const napping = !egg && napEnd && napEnd > new Date(); const sleeping = !egg && !napping && (hr >= sl[0] || hr < sl[1]);
       const eggCard = waiting ? `<button class="eggwait" data-gotoegg="${esc(waiting[0])}"><span class="ew">${svgOf(waiting[0], waiting[1])}</span><b>${esc(t.eggWaits)}</b><span class="go">›</span></button>` : '';
       return `${eggCard}<div class="dev${cares ? ' two' : ''}">
-        <div class="tile big" style="--pc:${col}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${act ? `<em class="act">${t.active}</em>` : ''}</div>
+        <div class="tile big" style="--pc:${col};position:relative">${cares && this._wishBubble ? this._wishBubble(st, id) : ''}<div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${act ? `<em class="act">${t.active}</em>` : ''}</div>
           ${cares ? `<div class="cbox" data-cbox="${esc(id)}"></div>` : `<div class="spot" style="--tc:${col}">${svgOf(id, p)}</div>`}
           <div class="nrow"><b>${esc(titleOf(p, t))}</b>${!egg && p.nick ? `<small>${esc(kindOf(p))}</small>` : ''}${egg ? '' : `<button class="pen" data-pen="${esc(id)}" aria-label="${t.name}"><ha-icon icon="mdi:pencil"></ha-icon></button>`}</div><div class="nick"></div>
           ${cares && sleeping ? `<p class="hint zz">😴 ${esc(fmt(t.sleeps, { n: titleOf(p, t), t: (st.sleep || [21, 7])[1] }))}</p>` : ''}
@@ -690,7 +692,7 @@
           <div class="gt${p.ready ? ' ready' : ''}"><i style="width:${pctOf(p, steps)}%"></i><span>${nx == null ? t.grown : p.ready ? t.ready : `${p.g} / ${nx} · ${fmt(t.left, { n: nx - p.g })}`}</span></div>
           <div class="acts"><button class="evo" data-evo="${esc(id)}" ${p.ready ? '' : 'disabled'}>${egg ? t.hatch : t.evolve}</button><button data-spend="${esc(id)}" ${can ? '' : 'disabled'}>${t.spend} <small>${can ? `${amt} ⭐ → +${amt}` : nx == null || p.ready ? t.full : t.noPts}</small></button></div>
           ${pills.length ? `<div class="pills">${pills.map(([k, v]) => `<button class="pill" data-use="${k}" data-pet="${esc(id)}">${L().ICO.icoB(k, 22)}<b>${esc(t.it[k])}</b><span class="tag" style="--nc:#B58CFF">${esc(v)}</span><i>${st.inv[k]}×</i></button>`).join('')}</div>` : ''}</div>
-          ${cares ? `<div class="tile" style="--pc:${col}"><div class="gl"><b>${t.care}</b><span>${t.careH}</span></div>${have.length ? `<div class="things">${have.map((k) => this._thing(t, st, k)).join('')}</div>` : `<p class="hint">${t.nothing}</p>`}</div>` : ''}</div></div>`;
+          ${cares ? `<div class="tile" style="--pc:${col}"><div class="gl"><b>${t.care}</b><span>${t.careH}</span></div>${have.length ? `<div class="things">${have.map((k) => this._thing(t, st, k, this._wishWhat ? this._wishWhat(st, id) : null)).join('')}</div>` : `<p class="hint">${t.nothing}</p>`}</div>` : ''}</div></div>`;
     }
     // tap on a thing: what it is, what it does, how to use it (steps + a preview on your own pet), where it comes from.
     // Artefacts: pick the pet (or the animal of the wish egg) and confirm a second time – nothing happens by a stray tap.

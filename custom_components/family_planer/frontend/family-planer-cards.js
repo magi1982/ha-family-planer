@@ -8703,7 +8703,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const TX = {
     de: { tab: '🛒 Laden',
       wish: { line: '💭 {n} wünscht sich heute {w}.', done: '✓ {n} hat sich riesig über den Wunsch gefreut!', go: 'Hingehen', yay: '💭 Wunsch erfüllt! {n} hüpft vor Freude.',
-        w: { spielen: 'zu spielen', essen: 'etwas zu essen', trinken: 'etwas zu trinken', baden: 'ein Bad', leckerli: 'ein Leckerli' } },
+        w: { spielen: 'zu spielen', essen: 'etwas zu essen', trinken: 'etwas zu trinken', baden: 'ein Bad', leckerli: 'ein Leckerli' },
+        me: { spielen: 'Ich möchte spielen!', essen: 'Ich habe Hunger auf etwas Feines!', trinken: 'Ich möchte etwas trinken!', baden: 'Ich möchte baden!', leckerli: 'Ich möchte ein Leckerli!' }, thanks: 'Juhuu, danke!', hint: 'Wunsch' },
       tree: { title: '🌳 Wunschbaum der Familie', stage: 'Stufe {s} von 10', full: 'Der Wunschbaum ist gross! Jeden Monat mit Ämtli gibt es eine goldene Frucht.',
         how: 'Ämtli = 2 💧 · Pflegen = 1 💧. Alle Kinder giessen zusammen.', today: 'Heute gegossen', gift: '🎁 Bei Stufe {s} bekommt jedes Kind: {i}',
         claim: '🎁 Abholen', got: '🎁 Du hast bekommen: {i}', fruit: 'goldene Frucht +{n} ⭐', none: 'noch nichts' },
@@ -8711,7 +8712,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         name: { teich: 'Teich', kletter: 'Kletterbaum', stein: 'Sonnenstein', wiese: 'Hasenhügel', hoehle: 'Höhle' },
         what: { teich: 'Für Schwimmer · weniger Durst', kletter: 'Für Flieger und Kletterer', stein: 'Kinderstube: Eier wachsen schneller', wiese: 'Für Bodentiere · weniger Hunger', hoehle: 'Für Drachen und Fabelwesen · ab und zu 1 Stein' },
         build: 'Bauen · {c} {m}', up: 'Ausbauen · {c} {m}', have: 'Du hast {h}', done: '✓ Fertig gebaut', lives: 'Wohnt hier: {n}', empty: 'Noch niemand da', built: '🔨 Gebaut! Stufe {s}.' },
-      deco: { title: '🪴 Deko im Garten', move: 'Verschieben', store: 'Wegräumen', put: 'Aufstellen', tap: 'Tippe im Garten auf einen freien Platz für: {n}', cancel: 'Abbrechen',
+      deco: { title: '🪴 Deko im Garten', move: 'Verschieben', store: 'Wegräumen', put: 'Aufstellen', tap: '{n}: Tippe auf eine grüne Stelle oder zieh es mit dem Finger hin. Rot geht nicht.', cancel: 'Abbrechen',
         placed: '✓ {n} steht jetzt im Garten.', stored: '✓ {n} ist im Rucksack.', putIn: '🏡 Im Garten aufstellen' },
       shop: { offer: '✨ Angebot der Woche', left: 'noch {n} Tage', left1: 'nur noch heute', season: 'Nur diese Woche!', off: '20 % günstiger', buy: 'Kaufen · {p} ⭐', craft: 'Basteln · {m}',
         miss: 'Dir fehlen {n} ⭐', chips: { spiel: 'Spielzeug', garten: 'Garten', aus: 'Ausflüge', mehr: 'Mehr' }, emptyAll: 'Alles gekauft! Nächste Woche gibt es neue Deko.',
@@ -8722,7 +8723,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         have_it: 'Das hast du schon.', not_for_sale: 'Das gibt es gerade nicht zu kaufen.', no_item: 'Das hast du nicht.' } },
     en: { tab: '🛒 Shop',
       wish: { line: '💭 Today {n} wishes {w}.', done: '✓ {n} loved that the wish came true!', go: 'Go there', yay: '💭 Wish came true! {n} hops with joy.',
-        w: { spielen: 'to play', essen: 'something to eat', trinken: 'something to drink', baden: 'a bath', leckerli: 'a treat' } },
+        w: { spielen: 'to play', essen: 'something to eat', trinken: 'something to drink', baden: 'a bath', leckerli: 'a treat' },
+        me: { spielen: 'I want to play!', essen: 'I fancy something to eat!', trinken: 'I want a drink!', baden: 'I want a bath!', leckerli: 'I want a treat!' }, thanks: 'Yay, thank you!', hint: 'Wish' },
       tree: { title: '🌳 Family wish tree', stage: 'Stage {s} of 10', full: 'The wish tree is big! Every month with chores there is a golden fruit.',
         how: 'Chore = 2 💧 · care = 1 💧. All children water it together.', today: 'Watered today', gift: '🎁 At stage {s} every child gets: {i}',
         claim: '🎁 Pick up', got: '🎁 You got: {i}', fruit: 'golden fruit +{n} ⭐', none: 'nothing yet' },
@@ -8730,7 +8732,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         name: { teich: 'Pond', kletter: 'Climbing tree', stein: 'Sun stone', wiese: 'Bunny hill', hoehle: 'Cave' },
         what: { teich: 'For swimmers · less thirst', kletter: 'For fliers and climbers', stein: 'Nursery: eggs grow faster', wiese: 'For ground animals · less hunger', hoehle: 'For dragons and fable pets · now and then 1 stone' },
         build: 'Build · {c} {m}', up: 'Upgrade · {c} {m}', have: 'You have {h}', done: '✓ Fully built', lives: 'Lives here: {n}', empty: 'Nobody here yet', built: '🔨 Built! Stage {s}.' },
-      deco: { title: '🪴 Decoration in the garden', move: 'Move', store: 'Put away', put: 'Put up', tap: 'Tap a free spot in the garden for: {n}', cancel: 'Cancel',
+      deco: { title: '🪴 Decoration in the garden', move: 'Move', store: 'Put away', put: 'Put up', tap: '{n}: tap a green spot or drag it there with your finger. Red does not work.', cancel: 'Cancel',
         placed: '✓ {n} stands in the garden now.', stored: '✓ {n} is in the backpack.', putIn: '🏡 Put it in the garden' },
       shop: { offer: '✨ Offer of the week', left: '{n} days left', left1: 'only today', season: 'This week only!', off: '20 % cheaper', buy: 'Buy · {p} ⭐', craft: 'Craft · {m}',
         miss: 'You need {n} ⭐ more', chips: { spiel: 'Toys', garten: 'Garden', aus: 'Trips', mehr: 'More' }, emptyAll: 'You have everything! Next week there is new decoration.',
@@ -8769,7 +8771,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const h = Math.round(70 * Math.max(0, Math.min(1, frac)));
       return `<svg viewBox="0 0 60 92" width="60" height="92" aria-hidden="true"><path d="M8 6 h44 l-4 78 q-1 6 -7 6 h-22 q-6 0 -7 -6z" fill="#ffffff14" stroke="#9fd3f5" stroke-width="3"/><clipPath id="gq"><path d="M10 8 h40 l-4 76 q-1 4 -5 4 h-22 q-4 0 -5 -4z"/></clipPath><rect x="0" y="${88 - h}" width="60" height="${h}" fill="${gold ? '#FFC83D' : '#4FB3E8'}" clip-path="url(#gq)"/>${h > 6 ? `<path d="M10 ${88 - h} q10 -4 20 0 t20 0" stroke="#ffffff99" stroke-width="2" fill="none" clip-path="url(#gq)"/>` : ''}<path d="M30 ${Math.max(14, 80 - h)} q-7 9 0 13 q7 -4 0 -13z" fill="#fff" opacity=".8"/></svg>`;
     };
-    const CSS = `.gwish{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#B58CFF 16%,var(--fp-bg1,#232831));border:1px solid color-mix(in srgb,#B58CFF 45%,transparent);font:600 14px system-ui;color:var(--fp-text,#eef1f5)}.gwish span{flex:1;min-width:180px}.gwish.done{background:color-mix(in srgb,#69C350 14%,var(--fp-bg1,#232831));border-color:color-mix(in srgb,#69C350 45%,transparent)}
+    const CSS = `.twish{position:absolute;top:34px;left:50%;transform:translateX(-50%);z-index:3;max-width:88%;padding:8px 14px;border-radius:16px;background:#fff;color:#2a2340;font:700 14.5px system-ui;box-shadow:0 4px 14px #0006;animation:twin .35s ease-out}.twish::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}.twish.yay{background:#69C350;color:#10200c}.twish.yay::after{border-top-color:#69C350}@keyframes twin{from{opacity:0;transform:translate(-50%,8px)}}@media (prefers-reduced-motion:reduce){.twish{animation:none}}.thing.wishme{border-color:#B58CFF;box-shadow:0 0 0 2px #B58CFF,0 0 14px #B58CFF88}.thing.wishme::before{content:'💭';position:absolute;left:4px;top:2px;font-size:15px}.gwish{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#B58CFF 16%,var(--fp-bg1,#232831));border:1px solid color-mix(in srgb,#B58CFF 45%,transparent);font:600 14px system-ui;color:var(--fp-text,#eef1f5)}.gwish span{flex:1;min-width:180px}.gwish.done{background:color-mix(in srgb,#69C350 14%,var(--fp-bg1,#232831));border-color:color-mix(in srgb,#69C350 45%,transparent)}
 .gx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media (max-width:760px){.gx{grid-template-columns:1fr}}
 .gx .tile{margin:0}.wtr{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:10px;align-items:center}@media (max-width:520px){.wtr{grid-template-columns:1fr auto}.wtr .wti{grid-column:1/-1}}
 .wtr .wts svg{width:100%;height:auto;max-height:200px;display:block}.wtr .wtg{display:flex;flex-direction:column;align-items:center;gap:2px;font:700 12px system-ui;color:var(--fp-text2,#9aa3b2)}
@@ -8783,7 +8785,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
 .gdk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.gdk>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center;font:700 13px system-ui}.gdk .row2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.gdk .gbtn{min-height:44px;padding:0 10px;font-size:12.5px}
 .gpic{display:inline-flex;align-items:center;justify-content:center}.gpic svg{width:100%;height:100%}
 .gplace{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#F5C542 18%,var(--fp-bg1,#232831));border:1px solid #F5C542;font:700 14px system-ui}.gplace span{flex:1}
-.gw{position:relative}.govl{position:absolute;z-index:900;cursor:crosshair}.govl svg{width:100%;height:100%;display:block}
+.gw{position:relative}.govl{position:absolute;z-index:900;cursor:crosshair;touch-action:none}.govl>svg{width:100%;height:100%;display:block}.dghost{position:absolute;pointer-events:none;transform:translate(-50%,-92%);transition:filter .15s;display:none}.dghost .gpic{display:block;width:100%!important;height:100%!important;background:none!important;border:0!important}.dghost .gpic svg{width:100%;height:100%}.dghost::after{content:'';position:absolute;left:15%;right:15%;bottom:-6%;height:16%;border-radius:50%;background:#69C350;opacity:.55;z-index:-1}.dghost.no{filter:grayscale(.6) opacity(.75)}.dghost.no::after{background:#ff5252}@keyframes gpulse{0%,100%{opacity:.25}50%{opacity:.45}}.govl .okz{animation:gpulse 1.6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.govl .okz{animation:none}}
 .shop-off{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.shop-off .gpic{background:color-mix(in srgb,#F5C542 16%,var(--fp-bg1,#232831));border-radius:18px}.shop-off h3{margin:0 0 2px;font:800 18px system-ui}.shop-off .when{display:inline-block;font:700 12.5px system-ui;background:#F5C542;color:#141414;border-radius:6px;padding:2px 8px}.shop-off .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center}.sitem b{font:700 13.5px system-ui}.sitem small{color:var(--fp-text2,#9aa3b2);font-size:12px;min-height:15px}.sitem .gbtn{width:100%;min-height:44px;font-size:13px;white-space:nowrap;padding:0 8px}.chips button{min-height:44px}`;
 
@@ -8792,8 +8794,20 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       _fitPics() { if (this.shadowRoot) fit(this.shadowRoot); },
       _wishDone(r) {
         if (!r || !r.wish) return; const st = this._snap().pets[this._pid]; const p = st && st.pets[r.wish];
-        this._hopAt = Date.now(); if (p) say(fmt(this._gt().wish.yay, { n: titleOf(p, this._t()) }));
+        this._hopAt = Date.now(); this._yay = { pet: r.wish, t: Date.now() };
+        // on the pet tab the pet itself says thank you (a bubble over it); elsewhere a short note
+        const big = this._tab === 'tier' && this.shadowRoot && this.shadowRoot.querySelector('.tile.big');
+        if (big && st.active === r.wish) { const old = big.querySelector('.twish'); if (old) old.remove(); big.insertAdjacentHTML('beforeend', this._wishBubble(st, r.wish)); return; }
+        if (p) say(fmt(this._gt().wish.yay, { n: titleOf(p, this._t()) }));
       },
+      // the wish as a speech bubble over the pet on the pet tab (and a mark on the care buttons that fulfil it)
+      _wishBubble(st, id) {
+        const g = this._gt(); const w = (st.garden || {}).wish; const y = this._yay;
+        if (y && y.pet === id && Date.now() - y.t < 6000) return `<div class="twish yay" role="status">💖 ${esc(g.wish.thanks)}</div>`;
+        if (!w || w.pet !== id || w.done) return '';
+        return `<div class="twish" role="status">💭 ${esc(g.wish.me[w.what] || '')}</div>`;
+      },
+      _wishWhat(st, id) { const w = (st.garden || {}).wish; return w && w.pet === id && !w.done ? w.what : null; },
       // ---------------------------------------------------------------- garden tab: wish line on top
       _wishLine(st) {
         const g = this._gt(); const w = (st.garden || {}).wish; const p = w && st.pets[w.pet]; if (!p) return '';
@@ -8850,11 +8864,24 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         // only numbers go into the drawing (the zones come from the server)
         const [gx0, gy0, gx1, gy1] = (gd.ground || [20, 300, 980, 505]).map((v) => Number(v) || 0);
         const bad = (gd.zones || []).map((z) => z.slice(1, 5).map((v) => Number(v) || 0)).map(([x0, y0, x1, y1]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="10"/>`).join('');
+        const zones = (gd.zones || []).map((z) => z.slice(1, 5).map((v) => Number(v) || 0));
+        const free = (x, y) => x >= gx0 && x <= gx1 && y >= gy0 && y <= gy1 && !zones.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
         const o = document.createElement('div'); o.className = 'govl';
         Object.assign(o.style, { left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-        o.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><g opacity=".45" fill="#000"><path d="M0 0 H1000 V520 H0Z M${gx0} ${gy0} V${gy1} H${gx1} V${gy0}Z" fill-rule="evenodd"/>${bad}</g><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" fill="none" stroke="#F5C542" stroke-width="4" stroke-dasharray="14 10"/></svg>`;
-        o.addEventListener('click', (ev) => { ev.stopPropagation(); const b = o.getBoundingClientRect(); this._placeAt(Math.round((ev.clientX - b.left) / b.width * 1000), Math.round((ev.clientY - b.top) / b.height * 520)); });
-        gw.appendChild(o);
+        // green = free (gently pulsing), red = taken; the rest of the picture only a little darker
+        o.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1000 V520 H0Z M${gx0} ${gy0} V${gy1} H${gx1} V${gy0}Z" fill-rule="evenodd" fill="#000" opacity=".3"/><rect class="okz" x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" rx="14" fill="#69C350"/><g fill="#ff5252" opacity=".3" stroke="#ff8a80" stroke-width="3">${bad}</g><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" rx="14" fill="none" stroke="#9BE27F" stroke-width="4" stroke-dasharray="14 10"/></svg><div class="dghost">${pic(this._placeItem, 80)}</div>`;
+        const gh = o.querySelector('.dghost'); const sz = Math.max(44, Math.round(r.width * 0.085)); Object.assign(gh.style, { width: `${sz}px`, height: `${sz}px` });
+        const at = (ev) => { const b = o.getBoundingClientRect(); return [Math.round((ev.clientX - b.left) / b.width * 1000), Math.round((ev.clientY - b.top) / b.height * 520), ev.clientX - b.left, ev.clientY - b.top]; };
+        const show = (ev) => { const [x, y, px, py] = at(ev); gh.style.display = 'block'; gh.style.left = `${px}px`; gh.style.top = `${py}px`; gh.classList.toggle('no', !free(x, y)); };
+        let down = false;
+        o.addEventListener('pointerdown', (ev) => { down = true; try { o.setPointerCapture(ev.pointerId); } catch (e) { /* old browser */ } show(ev); });
+        o.addEventListener('pointermove', (ev) => { if (down || ev.pointerType === 'mouse') show(ev); });
+        o.addEventListener('pointerleave', () => { if (!down) gh.style.display = 'none'; });
+        o.addEventListener('pointercancel', () => { down = false; gh.style.display = 'none'; });
+        o.addEventListener('pointerup', (ev) => { ev.stopPropagation(); if (!down) return; down = false; const [x, y] = at(ev);
+          if (!free(x, y)) { say(gerr(this._gt(), this._t(), { code: 'bad_spot' })); return; } this._placeAt(x, y); });
+        o.addEventListener('click', (ev) => ev.stopPropagation());
+        gw.appendChild(o); fit(o);
       },
       async _placeAt(x, y) {
         const k = this._placeItem; if (!k || this._gbusy) return; const g = this._gt(); const t = this._t(); this._gbusy = true;
@@ -9204,6 +9231,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const CARE_ITEMS = ['futter', 'wasser', 'keks', 'energy', 'seife', 'happy'];
   const TOYS = ['ball', 'buerste', 'wolle', 'blasen'];
   // part 2/3 things that are used on the pet too (no own drawing in the icon set yet)
+  // which care thing fulfils a wish (same rule as garden.py _wish_of)
+  const WISH_OF = (k) => (TOYS.includes(k) || ['frisbee', 'trampolin', 'rutschbahn', 'kissen', 'laterne'].includes(k) ? 'spielen' : k === 'futter' || k.startsWith('lf_') ? 'essen' : { wasser: 'trinken', seife: 'baden', keks: 'leckerli' }[k] || null);
   const MORE_CARE = ['frisbee', 'trampolin', 'rutschbahn', 'kitzelfeder'];
   const MORE_EMO = { frisbee: '🥏', trampolin: '🤸', rutschbahn: '🛝', kitzelfeder: '🪶' };
   const PILLS = [['wachs_s', 15], ['wachs_m', 30], ['wachs_l', 60]];
@@ -9596,7 +9625,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       return `<div class="tile" style="--pc:${pcol(pr)}">${btns}${this._wishLine ? this._wishLine(st) : ''}${this._placeBar ? this._placeBar() : ''}<div class="gw"></div><p class="hint">${any ? t.garden : t.gardenEmpty}</p>${this._beds ? this._beds(st) : ''}</div>${this._gardenMore ? this._gardenMore(s, st) : ''}`;
     }
     _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v}</span>`; }
-    _thing(t, st, id) { return `<button class="thing" data-use="${id}">${MORE_EMO[id] ? `<span style="font-size:26px;line-height:34px;height:34px">${MORE_EMO[id]}</span>` : L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
+    _thing(t, st, id, wish) { return `<button class="thing${wish && WISH_OF(id) === wish ? ' wishme' : ''}" data-use="${id}">${MORE_EMO[id] ? `<span style="font-size:26px;line-height:34px;height:34px">${MORE_EMO[id]}</span>` : L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
     _petView(s, t, pr, st, id) {
       const p = fin(st.pets[id]); const steps = (s.pets_cfg || {}).steps || []; const act = id === st.active; const egg = p.step === 0; const cares = act && !egg;
       const col = colOf(p, pcol(pr)); const nx = p.need; const amt = nx != null ? Math.min((s.pets_cfg || {}).spend || 50, st.pts, Math.max(0, nx - p.g)) : 0; const can = nx != null && !p.ready && amt > 0;
@@ -9606,7 +9635,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const hr = new Date().getHours(); const sl = st.sleep || [21, 7]; const napEnd = p.nap ? new Date(p.nap) : null; const napping = !egg && napEnd && napEnd > new Date(); const sleeping = !egg && !napping && (hr >= sl[0] || hr < sl[1]);
       const eggCard = waiting ? `<button class="eggwait" data-gotoegg="${esc(waiting[0])}"><span class="ew">${svgOf(waiting[0], waiting[1])}</span><b>${esc(t.eggWaits)}</b><span class="go">›</span></button>` : '';
       return `${eggCard}<div class="dev${cares ? ' two' : ''}">
-        <div class="tile big" style="--pc:${col}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${act ? `<em class="act">${t.active}</em>` : ''}</div>
+        <div class="tile big" style="--pc:${col};position:relative">${cares && this._wishBubble ? this._wishBubble(st, id) : ''}<div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${act ? `<em class="act">${t.active}</em>` : ''}</div>
           ${cares ? `<div class="cbox" data-cbox="${esc(id)}"></div>` : `<div class="spot" style="--tc:${col}">${svgOf(id, p)}</div>`}
           <div class="nrow"><b>${esc(titleOf(p, t))}</b>${!egg && p.nick ? `<small>${esc(kindOf(p))}</small>` : ''}${egg ? '' : `<button class="pen" data-pen="${esc(id)}" aria-label="${t.name}"><ha-icon icon="mdi:pencil"></ha-icon></button>`}</div><div class="nick"></div>
           ${cares && sleeping ? `<p class="hint zz">😴 ${esc(fmt(t.sleeps, { n: titleOf(p, t), t: (st.sleep || [21, 7])[1] }))}</p>` : ''}
@@ -9616,7 +9645,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           <div class="gt${p.ready ? ' ready' : ''}"><i style="width:${pctOf(p, steps)}%"></i><span>${nx == null ? t.grown : p.ready ? t.ready : `${p.g} / ${nx} · ${fmt(t.left, { n: nx - p.g })}`}</span></div>
           <div class="acts"><button class="evo" data-evo="${esc(id)}" ${p.ready ? '' : 'disabled'}>${egg ? t.hatch : t.evolve}</button><button data-spend="${esc(id)}" ${can ? '' : 'disabled'}>${t.spend} <small>${can ? `${amt} ⭐ → +${amt}` : nx == null || p.ready ? t.full : t.noPts}</small></button></div>
           ${pills.length ? `<div class="pills">${pills.map(([k, v]) => `<button class="pill" data-use="${k}" data-pet="${esc(id)}">${L().ICO.icoB(k, 22)}<b>${esc(t.it[k])}</b><span class="tag" style="--nc:#B58CFF">${esc(v)}</span><i>${st.inv[k]}×</i></button>`).join('')}</div>` : ''}</div>
-          ${cares ? `<div class="tile" style="--pc:${col}"><div class="gl"><b>${t.care}</b><span>${t.careH}</span></div>${have.length ? `<div class="things">${have.map((k) => this._thing(t, st, k)).join('')}</div>` : `<p class="hint">${t.nothing}</p>`}</div>` : ''}</div></div>`;
+          ${cares ? `<div class="tile" style="--pc:${col}"><div class="gl"><b>${t.care}</b><span>${t.careH}</span></div>${have.length ? `<div class="things">${have.map((k) => this._thing(t, st, k, this._wishWhat ? this._wishWhat(st, id) : null)).join('')}</div>` : `<p class="hint">${t.nothing}</p>`}</div>` : ''}</div></div>`;
     }
     // tap on a thing: what it is, what it does, how to use it (steps + a preview on your own pet), where it comes from.
     // Artefacts: pick the pet (or the animal of the wish egg) and confirm a second time – nothing happens by a stray tap.
