@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.27.0 – 2026-12-21
+Pets update, part 1 of 3: faster care (see `NEXT.md` #66 for parts 2 and 3).
+### Added
+- **Feed all** and **Play with all** on top of the pets garden. *Feed all* gives every garden pet food and drinks, the hungriest first and only what is missing. *Play with all* plays once with the best own toy; toys stay, tired pets are skipped. One line tells what happened.
+- **Garden of 8:** only the pets in the garden (at most 8) get hungry and thirsty. The child moves pets into the garden or out of it in *Collection*. The active pet always stays. A newly hatched pet moves in by itself while there is room. Existing pets: the active pet and the next ones move in automatically.
+- **Supply help** (*Settings → Pets*, advanced): chores bring food and drinks by need (garden pets and what was fed in the last 14 days, holidays do not count). Normal = up to 2 days, Generous = 3 days, Off = 1 food and 1 drink per 2 garden pets with every chore.
+### Changed
+- Food and drinks go up to **99** (was 30). A drink gives **+48** (was +40).
+- The *happy pill* is now the **lucky candy**.
+- The wheel field *pet extra* gives no toys any more (treat, energy drink, soap or lucky candy). Toys you have stay.
+- Websocket `family_planer/pet` has the new child actions `feed_all`, `play_all` and `home` (no admin needed, like the other pet actions). The server counts every amount itself.
+### Tests
+- Garden of 8 (migration, full garden, active pet), feed all, play with all, supply help, no toys from the wheel.
+
 ## 0.26.2 – 2026-12-14
 ### Fixed
 - **Cards with the pets page open:** the cards and the pets page used the same global name for motion. When both were loaded, the theme and some icons stopped with an error (for example on a tablet). The motion setting of the cards now has its own name.
