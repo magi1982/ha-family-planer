@@ -78,3 +78,37 @@ async def test_websocket_non_admin_tablet(hass: HomeAssistant, loaded: MockConfi
     assert not msg["success"]
     msg = await user.call("pet", person_id=lea, action="home", pet="t1", on="ja")
     assert not msg["success"]
+
+
+async def test_trips_plants_and_shop_in_home_assistant(hass: HomeAssistant, loaded: MockConfigEntry,
+                                                        hass_ws_client: Any, hass_read_only_access_token: str) -> None:
+    """Part 2 over the websocket as the family tablet (no admin): trip, collect, plant, harvest, sell, trade, buy."""
+    planner = get_planner(hass, loaded.entry_id)
+    await planner.async_save_section("pets", {"enabled": True, "wheel": True})
+    lea = planner.person_by_name("Lea")
+    st = _setup(planner, lea, 3)
+    st["inv"].update({"futter": 20, "wasser": 20, "s_seerose": 1, "kitzelfeder": 1, "holz": 2})
+    st["pts"] = 100
+    user = Client(await hass_ws_client(hass, hass_read_only_access_token))
+    res = await user.ok("pet", person_id=lea, action="trip", pet="t1", place="strand", days=1)
+    trip = res["trip"]["id"]
+    assert "t1" in planner.pets_view()[lea]["away"]
+    assert (await user.call("pet", person_id=lea, action="trip", pet="t2", place="mond", days=1))["success"] is False
+    assert (await user.call("pet", person_id=lea, action="trip", pet="t2", place="see", days=3))["success"] is False
+    msg = await user.call("pet", person_id=lea, action="collect", trip=trip)
+    assert msg["error"]["code"] == "pet_not_back"
+    st["trips"][0]["back"] = planner.today().isoformat()
+    res = await user.ok("pet", person_id=lea, action="collect", trip=trip)
+    assert len(res["finds"]) >= 2
+    await user.ok("pet", person_id=lea, action="plant", kind="seerose")
+    st["plants"]["seerose"]["ripe"] = True
+    await user.ok("pet", person_id=lea, action="harvest", kind="seerose")
+    assert (await user.ok("pet", person_id=lea, action="sell", item="holz"))["pts"] == 2
+    await user.ok("pet", person_id=lea, action="buy", item="kompass")
+    st["souv"].update({"muschel": 4})
+    await user.ok("pet", person_id=lea, action="trade", place="strand", item="seeglas")
+    st["pets"]["t2"]["v"]["laune"] = 30
+    await user.ok("pet", person_id=lea, action="use", pet="t2", item="kitzelfeder")
+    await planner.async_save_section("pets", {"enabled": True, "trips": False})
+    msg = await user.call("pet", person_id=lea, action="trip", pet="t2", place="see", days=1)
+    assert msg["error"]["code"] == "pet_trips_off"

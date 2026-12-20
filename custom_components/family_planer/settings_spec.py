@@ -161,11 +161,11 @@ PET_SPEEDS = ("slow", "normal", "fast")
 PET_DECAY = ("off", "slow", "normal")
 PET_EGGS = ("rare", "normal", "often")
 PET_HELPER = ("normal", "generous", "off")
-PETS_DEFAULT = {"enabled": True, "adults": False, "wheel": True, "speed": "normal", "decay": "slow", "eggs": "normal", "helper": "normal"}
+PETS_DEFAULT = {"enabled": True, "adults": False, "wheel": True, "speed": "normal", "decay": "slow", "eggs": "normal", "helper": "normal", "trips": True}
 
 
 def clean_pets(raw: Any) -> dict[str, Any]:
-    """Tierchen: on/off for the family, start state for grown-ups, daily wheel, growth speed, how fast needs sink, new eggs."""
+    """Tierchen: on/off for the family, start state for grown-ups, daily wheel, growth speed, how fast needs sink, new eggs, trips."""
     raw = raw if isinstance(raw, dict) else {}
     d = PETS_DEFAULT
     return {"enabled": bool(raw.get("enabled", d["enabled"])), "adults": bool(raw.get("adults", d["adults"])),
@@ -173,7 +173,8 @@ def clean_pets(raw: Any) -> dict[str, Any]:
             "speed": raw.get("speed") if raw.get("speed") in PET_SPEEDS else d["speed"],
             "decay": raw.get("decay") if raw.get("decay") in PET_DECAY else d["decay"],
             "eggs": raw.get("eggs") if raw.get("eggs") in PET_EGGS else d["eggs"],
-            "helper": raw.get("helper") if raw.get("helper") in PET_HELPER else d["helper"]}
+            "helper": raw.get("helper") if raw.get("helper") in PET_HELPER else d["helper"],
+            "trips": bool(raw.get("trips", d["trips"]))}
 
 
 def pets(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:

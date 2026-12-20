@@ -43,6 +43,7 @@ from . import (
     settings_spec,
     sonder,
     speech,
+    trips,
     vacation,
     validate,
 )
@@ -750,10 +751,14 @@ class FamilyPlanner:
             new = [e for e in self.data["ledger"] if e["pid"] == pid and e["ts"] >= since]
             pets.mark_day(st, now.date(), pid in away)
             pets.drops(st, new, self._rng, cfg["helper"], cfg["decay"])
-            inside = set(pets.home(st))
+            trips.sync(st, now.date(), self._rng, cfg["speed"])
+            trips.grow_plants(st, now.date())
+            trips.clean_fx(st, now.date())
+            inside = set(pets.home(st)) - trips.away(st)
+            night_free = trips.nights(st, now.date())
             for key, pet in st["pets"].items():
-                # only the pets in the garden get hungry; the others wait (their clock moves on, nothing is caught up)
-                pets.decay(pet, now, cfg["decay"], paused=pid in away or key not in inside)
+                # only the pets in the garden get hungry; the others (and pets on a trip) wait – nothing is caught up
+                pets.decay(pet, now, cfg["decay"], paused=pid in away or key not in inside, night_free=night_free)
             pets.garden_grow(st, now.date(), paused=pid in away, speed=cfg["speed"])
             # levels that used to unlock an avatar companion give an artefact instead (once per level and school year)
             lv = (self.data.get("levels") or {}).get(pid) or {}
@@ -786,7 +791,9 @@ class FamilyPlanner:
         cfg = self.pets_settings()
         if not cfg["enabled"]:
             return {}
-        return {pid: pets.view(st, cfg["speed"], self.today()) for pid, st in (self.data.get("pets") or {}).items()}
+        today = self.today()
+        return {pid: {**pets.view(st, cfg["speed"], today), **trips.view(st, today), "trips_on": cfg["trips"]}
+                for pid, st in (self.data.get("pets") or {}).items()}
 
     async def async_pet(self, person_id: str, action: str, args: dict[str, Any]) -> dict[str, Any]:
         """One action of a child on its pets. Raises pets.PetError (reason code) or KeyError (unknown person)."""
@@ -802,8 +809,26 @@ class FamilyPlanner:
         res: dict[str, Any] = {}
         if action == "spend":
             res["grow"] = pets.spend(st, pet_id, args.get("amount", pets.SPEND_MAX), cfg["speed"])
+        elif action == "use" and args.get("item", "") in trips.USE_ITEMS:
+            res = trips.use(st, pet_id, args.get("item", ""), now, cfg["speed"], self._rng)
         elif action == "use":
             res = pets.use(st, pet_id, args.get("item", ""), now, cfg["speed"], args.get("kind"))
+        elif action == "trip":
+            if not cfg["trips"]:
+                raise pets.PetError("trips_off")
+            res = {"trip": trips.start(st, pet_id, args.get("place", ""), int(args.get("days") or 0), self.today())}
+        elif action == "collect":
+            res = trips.collect(st, args.get("trip", ""), self.today())
+        elif action == "plant":
+            trips.plant(st, args.get("kind", ""))
+        elif action == "harvest":
+            res = trips.harvest(st, args.get("kind", ""), self.today())
+        elif action == "sell":
+            res["pts"] = trips.sell(st, args.get("item", ""))
+        elif action == "trade":
+            res = trips.trade(st, args.get("place", ""), args.get("item", ""))
+        elif action == "buy":
+            res["pts"] = trips.buy(st, args.get("item", ""))
         elif action == "hatch":
             res["kind"] = pets.hatch(st, pet_id, self._rng, cfg["speed"])
             res["home"] = pet_id in pets.home(st)

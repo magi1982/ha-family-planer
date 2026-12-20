@@ -81,6 +81,19 @@ EXTRAS = ("keks", "energy", "seife", "happy")
 CAPS = {"futter": 99, "wasser": 99, "keks": 20, "energy": 10, "seife": 10, "happy": 10, "wachs_s": 20, "wachs_m": 20,
         "wachs_l": 20, DEV_PILL: 5, "ball": 1, "wolle": 1, "blasen": 1, "buerste": 1, "kissen": 1, "laterne": 1,
         **{a: 1 for a in ARTEFACTS}}
+# 0.27.0 part 2: things from trips (see trips.py). Material builds the favourite places (part 3).
+MATERIALS = ("holz", "steine", "moos", "sand")
+SEEDS = {"walderdbeere": "s_walderdbeere", "seerose": "s_seerose", "edelweiss": "s_edelweiss",
+         "sonnenblume": "s_sonnenblume", "kuerbis": "s_kuerbis", "ananas": "s_ananas", "kristall": "s_kristall"}
+SPECIALS = ("kleeblatt", "bergkristall", "drachenschuppe", "schatzkarte", "flaschenpost", "osterei", "kitzelfeder",
+            "honigwabe", "gluehglas", "kompass", "fernglas", "kuerbislaterne")
+FAV_FOODS = tuple(sorted(set(FOOD.values())))
+FAV_MAX = 5
+CAPS.update({m: 30 for m in MATERIALS})
+CAPS.update({s: 5 for s in SEEDS.values()})
+CAPS.update({"kleeblatt": 5, "bergkristall": 5, "drachenschuppe": 5, "schatzkarte": 1, "flaschenpost": 5, "osterei": 5,
+             "kitzelfeder": 5, "honigwabe": 3, "gluehglas": 3, "kompass": 1, "fernglas": 1, "kuerbislaterne": 3})
+CAPS.update({"lf_" + f: FAV_MAX for f in FAV_FOODS})
 ITEMS = tuple(CAPS)
 
 # the daily wheel: 24 equal fields (same order is used by the planer to draw the wheel)
@@ -297,8 +310,10 @@ def drops(st: dict[str, Any], entries: list[dict[str, Any]], rng: random.Random,
 
 
 # ------------------------------------------------------------------ needs (they sink slowly, never below the floor)
-def decay(pet: dict[str, Any], now: datetime, mode: str = "normal", paused: bool = False) -> None:
-    """Bring the care values up to now. Away (holidays) = paused: values stay as they were."""
+def decay(pet: dict[str, Any], now: datetime, mode: str = "normal", paused: bool = False, night_free: bool = False) -> None:
+    """Bring the care values up to now. Away (holidays) = paused: values stay as they were.
+
+    night_free (Glühwürmchen-Glas): no hunger and thirst while the pet sleeps at night."""
     try:
         then = datetime.fromisoformat(pet["vt"])
     except (KeyError, TypeError, ValueError):
@@ -310,9 +325,14 @@ def decay(pet: dict[str, Any], now: datetime, mode: str = "normal", paused: bool
     f = DECAY.get(mode, 1.0)
     if paused or not f or not hours or pet["step"] == 0:
         return
+    awake = hours
+    if night_free:
+        q = int(min(hours, 96) * 4)
+        night = sum(1 for i in range(1, q + 1) if asleep(then + timedelta(minutes=15 * i)))
+        awake = hours * (1 - night / q) if q else hours
     for n in NEEDS:
         if n != "energie":
-            pet["v"][n] = max(NEED_FLOOR, round(pet["v"].get(n, 70) - DECAY_PER_H[n] * f * hours, 1))
+            pet["v"][n] = max(NEED_FLOOR, round(pet["v"].get(n, 70) - DECAY_PER_H[n] * f * awake, 1))
     # energy in quarter hours: it sinks by day and fills up while the pet sleeps at night
     e = float(pet["v"].get("energie", 70))
     step = 0.25
@@ -800,8 +820,19 @@ def spin(st: dict[str, Any], today: date, rng: random.Random, eggs: str = "norma
         if add_item(st, it):
             res["items"].append(it)
     elif field == "extra":
-        it = rng.choice([x for x in EXTRAS if st["inv"].get(x, 0) < CAPS[x]] or ["keks"])
-        if add_item(st, it):
+        liked = sorted({"lf_" + FOOD[st["pets"][k]["kind"]] for k in home(st)
+                        if st["pets"].get(k, {}).get("kind") in FOOD})
+        pool = [x for x in EXTRAS if st["inv"].get(x, 0) < CAPS[x]]
+        pool += [x for x in liked if st["inv"].get(x, 0) < CAPS[x]][:1] and ["fav"]
+        pool += [m for m in MATERIALS if st["inv"].get(m, 0) < CAPS[m]][:1] and ["mat"]
+        it = rng.choice(pool or ["keks"])
+        if it == "fav":
+            it = rng.choice([x for x in liked if st["inv"].get(x, 0) < CAPS[x]])
+        if it == "mat":
+            it = rng.choice([m for m in MATERIALS if st["inv"].get(m, 0) < CAPS[m]])
+            if add_item(st, it, 2):
+                res["items"].append(it)
+        elif add_item(st, it):
             res["items"].append(it)
     elif field == "food":
         add_item(st, "futter", 3)

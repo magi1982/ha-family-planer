@@ -332,7 +332,8 @@ async def ws_upload_image(hass: HomeAssistant, connection: websocket_api.ActiveC
     connection.send_result(msg["id"], sign_images(hass, {"image": image}, connection.refresh_token_id))
 
 
-PET_ACTIONS = ("spend", "use", "hatch", "evolve", "settle", "active", "nick", "onoff", "spin", "artfx", "feed_all", "play_all", "home")
+PET_ACTIONS = ("spend", "use", "hatch", "evolve", "settle", "active", "nick", "onoff", "spin", "artfx", "feed_all", "play_all", "home",
+               "trip", "collect", "plant", "harvest", "sell", "trade", "buy")
 
 
 @websocket_api.websocket_command({
@@ -342,6 +343,8 @@ PET_ACTIONS = ("spend", "use", "hatch", "evolve", "settle", "active", "nick", "o
     vol.Optional("amount"): vol.All(int, vol.Range(min=1, max=50)), vol.Optional("nick"): vol.All(str, vol.Length(max=40)),
     vol.Optional("name"): vol.All(str, vol.Length(max=40)), vol.Optional("look"): vol.All(dict, vol.Length(max=16)),
     vol.Optional("on"): bool, vol.Optional("end"): bool,
+    vol.Optional("place"): vol.In(["wald", "see", "berge", "strand", "hoehle"]), vol.Optional("days"): vol.In([1, 2, 7]),
+    vol.Optional("trip"): vol.All(str, vol.Match(r"^[0-9a-f]{1,20}$")),
 })
 @websocket_api.async_response
 async def ws_pet(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -351,7 +354,7 @@ async def ws_pet(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     if planner is None:
         _not_found(connection, msg)
         return
-    args = {k: msg[k] for k in ("pet", "item", "amount", "nick", "name", "look", "on", "kind", "skin", "aura", "end") if k in msg}
+    args = {k: msg[k] for k in ("pet", "item", "amount", "nick", "name", "look", "on", "kind", "skin", "aura", "end", "place", "days", "trip") if k in msg}
     try:
         res = await planner.async_pet(msg["person_id"], msg["action"], args)
     except KeyError:
