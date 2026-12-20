@@ -123,6 +123,8 @@ async def test_garden_tree_and_shop_in_home_assistant(hass: HomeAssistant, loade
     lea = planner.person_by_name("Lea")
     st = _setup(planner, lea, 2)
     st["inv"].update({"futter": 20, "wasser": 20, "sand": 12, "moos": 6, "keks": 2})
+    for toy in ("frisbee", "trampolin", "rutschbahn"):  # the one-time toy present is random and may be one of these
+        st["inv"].pop(toy, None)
     st["pts"] = 500
     user = Client(await hass_ws_client(hass, hass_read_only_access_token))
     assert (await user.ok("pet", person_id=lea, action="build", place="teich"))["stage"] == 1
