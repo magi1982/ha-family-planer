@@ -91,7 +91,7 @@ if missing:
 
 VERSION = re.search(r'VERSION = "([^"]+)"', (src.parent / "custom_components/family_planer/const.py").read_text()).group(1)
 PETS_FILE = "family-planer-pets.js"
-PET_LIBS = ("pets4", "motion", "header", "world", "tree", "icons", "care", "wheel", "libcss")
+PET_LIBS = ("pets4", "motion", "header", "world", "tree", "icons", "care", "wheel", "libcss", "plants", "garden_art", "postcard_en", "postcard")
 # Tierchen graphics live in their own file and are loaded only when pets are switched on (keeps the planer fast)
 PETS_LOADER = (f"window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => {{"
                f" if (window.FPPETS) {{ res(window.FPPETS); return; }}"
@@ -103,6 +103,7 @@ body = "\n".join([
     "// Family Planer cards – built by frontend_src/build.py, do not edit",
     PETS_LOADER,
     (src / "house.js").read_text(),
+    (src / "trees.js").read_text(),
     (src / "season.js").read_text(),
     (src / "taps.js").read_text(),
     (src / "coin.js").read_text(),
@@ -119,6 +120,8 @@ body = "\n".join([
     (src / "kiosk.js").read_text(),
     (src / "screen.js").read_text(),
     (src / "confetti.js").read_text(),
+    (src / "pets_trips_ui.js").read_text(),
+    (src / "pets_garden_ui.js").read_text(),
     (src / "pets_ui.js").read_text(),
     (src / "bridge.js").read_text(),
 ])
@@ -131,6 +134,6 @@ out.write_text(body)
 pets_body = "\n".join(["// Family Planer Tierchen graphics – built by frontend_src/build.py, do not edit"]
                        + [(src / "house.js").read_text()] + [(src / "pets" / f"{n}.js").read_text() for n in PET_LIBS]
                        + ["window.FPPETS = { P4: window.P4, M: window.FPMOTION, HEADER: window.FPHEADER, WORLD: window.FPWORLD,"
-                          " TREE: window.FPTREE, ICO: window.FPICO, CARE: window.FPCARE, WHEEL: window.FPWHEEL, CSS: window.FPLIBCSS };"])
+                          " TREE: window.FPTREE, ICO: window.FPICO, CARE: window.FPCARE, WHEEL: window.FPWHEEL, CSS: window.FPLIBCSS, PLANTS: window.FPPLANTS, CARD: window.FPCARD, GARDEN: window.FPGARDEN };"])
 pets_out.write_text(pets_body)
 print(out.name, len(body), pets_out.name, len(pets_body))

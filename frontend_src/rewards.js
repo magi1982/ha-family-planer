@@ -25,7 +25,8 @@
       open: 'Noch zu gewinnen', fam: 'Familie', per: { week: 'jede Woche', month: 'jeden Monat', reach: 'beim Erreichen', day: 'jeden Tag' }, lead: 'Vorne: {n}', noLead: 'Noch niemand vorne',
       units: { pct: '{n} %', days: '{n} Tage', chores: '{n} Ämtli' }, worth: '+{n} Münzen', addFor: 'Belohnung', saving: 'Spart für', waiting: 'Wartet auf Freigabe',
       ready: 'Jetzt einlösbar', inDays: 'in ca. {n} Tagen', inDay: 'morgen', noPace: 'noch keine Prognose', nothing: 'Noch nichts am Laufen',
-      fc: 'Prognose', fcFam: 'Familienschnitt ({p} Münzen/Tag): ca. {n} Tage', fcNow: 'jetzt', awards: 'Auszeichnungen', noAw: 'Noch keine – siehe oben, was es zu gewinnen gibt.' },
+      fc: 'Prognose', fcFam: 'Familienschnitt ({p} Münzen/Tag): ca. {n} Tage', fcNow: 'jetzt', awards: 'Auszeichnungen', noAw: 'Noch keine – siehe oben, was es zu gewinnen gibt.',
+      cups: 'Meine Pokale', cupYear: 'Schuljahr {y}', cupLvl: 'Level {n}', cupNow: 'läuft noch', cupHint: 'Pro Schuljahr zählt das beste Level.' },
     en: { title: 'Coins & rewards', pts: 'coins', lvl: 'Level', next: '{n} more to level {l}', max: 'Highest level reached!',
       shop: 'Rewards for {name}', shopAll: 'All rewards', forAll: 'For everyone', pickHint: 'Tap a person to see and redeem their rewards.', forOnly: 'only for {n}', redeem: 'Redeem', missing: '{n} coins to go', approval: 'needs approval', noapproval: 'instant',
       week: 'max. {n}× per week', none: 'No rewards yet. Add one with "+ Reward" on a person (parent PIN); with nobody chosen in the dialog it is for everyone.',
@@ -44,7 +45,8 @@
       open: 'Still to win', fam: 'Family', per: { week: 'every week', month: 'every month', reach: 'when reached', day: 'every day' }, lead: 'Ahead: {n}', noLead: 'Nobody ahead yet',
       units: { pct: '{n} %', days: '{n} days', chores: '{n} chores' }, worth: '+{n} points', addFor: 'Reward', saving: 'Saving for', waiting: 'Waiting for approval',
       ready: 'Can be redeemed now', inDays: 'in about {n} days', inDay: 'tomorrow', noPace: 'no forecast yet', nothing: 'Nothing running yet',
-      fc: 'Forecast', fcFam: 'Family average ({p} points/day): about {n} days', fcNow: 'now', awards: 'Awards', noAw: 'None yet – see above what there is to win.' },
+      fc: 'Forecast', fcFam: 'Family average ({p} points/day): about {n} days', fcNow: 'now', awards: 'Awards', noAw: 'None yet – see above what there is to win.',
+      cups: 'My trophies', cupYear: 'School year {y}', cupLvl: 'Level {n}', cupNow: 'still running', cupHint: 'The best level of every school year counts.' },
   };
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
   const COLOR = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#69C350');
@@ -179,6 +181,13 @@
       const detail = sel ? `<div class="sec">${esc(T.awards)} · ${esc(sel.name)}</div>${selAw.length ? `<div class="oas">${selAw.map((a) => { const tx = AWT[a.id] || [a.id, ''];
           const f = (x) => String(x).replace(/\{n\}/g, a.value == null ? '' : a.value).replace('{t}', et);
           return `<div class="oa won" style="--mc:${COLOR(a.color)}">${medal(a, true)}<div class="ot"><b>${esc(f(tx[0]))}</b><span>${esc(f(tx[1]))}</span>${a.since ? `<span class="om"><em>${esc(String(a.since).slice(0, 10).split('-').reverse().join('.'))}</em></span>` : ''}</div></div>`; }).join('')}</div>` : `<div class="hint2">${esc(T.noAw)}</div>`}` : '';
+      // "Meine Pokale": the best level of every school year (levels.py keeps it), the running year with a dashed edge
+      const TIERC = [[21, '#E0115F'], [16, '#7FDBFF'], [11, '#F5C542'], [6, '#C9D1D9'], [1, '#CD8A4E']];
+      const best = sel ? Object.entries((pts[sel.id] || {}).best || {}).filter(([k, n]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && Number(n) > 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)) : [];
+      const cupOf = ([k, n], i) => { const y = Number(k.slice(0, 4)); const c = (TIERC.find(([f]) => Number(n) >= f) || TIERC[4])[1];
+        return `<div class="cup${i === 0 ? ' now' : ''}" style="--mc:${c}"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M14 8 h20 v10 a10 10 0 0 1 -20 0z" fill="var(--mc)"/><path d="M14 11 h-5 a5 5 0 0 0 5 9 M34 11 h5 a5 5 0 0 1 -5 9" stroke="var(--mc)" stroke-width="3" fill="none"/><rect x="21" y="27" width="6" height="7" fill="var(--mc)"/><rect x="15" y="34" width="18" height="5" rx="2" fill="var(--mc)"/><path d="M19 11 v6" stroke="#fff" stroke-width="2" opacity=".5"/></svg>
+          <span><b>${esc(fmt(T.cupLvl, { n: Number(n) }))}</b><em>${esc(fmt(T.cupYear, { y: `${y}/${String(y + 1).slice(2)}` }))}${i === 0 ? ` · ${esc(T.cupNow)}` : ''}</em></span></div>`; };
+      const cups = best.length ? `<div class="sec">${esc(T.cups)} · ${esc(sel.name)}</div><div class="cups">${best.map(cupOf).join('')}</div><div class="hint2">${esc(T.cupHint)}</div>` : '';
       const avail = sel ? (pts[sel.id] || {}).available || 0 : 0;
       const rw = !sel ? s.rewards : s.rewards.filter((r) => !r.persons || !r.persons.length || r.persons.includes(sel.id));
       const pen = (r) => `<button class="pen" data-redit="${esc(r.id)}" title="${esc(T.edit)}" aria-label="${esc(T.edit)}"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>`;
@@ -236,6 +245,7 @@
         .run span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.run b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.run em{font-style:normal;font-size:11px;color:#999}
         .run.w{border:1px dashed #E0A84F}.run.w>ha-icon{color:#E0A84F}.run.none{color:#777;font-size:12px;justify-content:center}
         .add1{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:10px;border:1px dashed #4a4a4a;background:transparent;color:#bbb;font:inherit;font-size:13px;cursor:pointer}
+        .cups{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.cup{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:12px;background:#232323;border:2px solid var(--mc)}.cup.now{border-style:dashed}.cup span{display:flex;flex-direction:column}.cup b{font-size:15px}.cup em{font-style:normal;font-size:12px;color:#9aa3b2}
         .oas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
         .oa{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:#232323;border:0;box-shadow:inset 0 3px 0 var(--mc)}
         .oa:not(.won) .md{filter:saturate(.75)}.ot{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.ot b{font-size:14px}.ot>span{font-size:12px;color:#aaa;line-height:1.35}
@@ -291,7 +301,7 @@
         <div class="top"><h2>${esc(T.title)}</h2></div>
         ${s.pin_default ? `<div class="warn"><ha-icon icon="mdi:shield-alert-outline"></ha-icon><span>${esc(T.startPin)}</span><button class="sg ok" data-chpin>${esc(T.changePin)}</button></div>` : ''}
         <div class="people">${cards}</div>
-        ${detail}
+        ${detail}${cups}
         ${openAw}
         ${pending}
         <div class="sec">${esc(sel ? fmt(T.shop, { name: sel.name }) : T.shopAll)}</div>${shop}

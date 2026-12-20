@@ -110,9 +110,9 @@ def test_pill_chance_is_capped_at_half():
 
 def test_inventory_has_a_maximum():
     st = state()
-    st["inv"] = {"futter": 29}
+    st["inv"] = {"futter": 98}
     assert pets.add_item(st, "futter", 5) == 1
-    assert st["inv"]["futter"] == 30
+    assert st["inv"]["futter"] == 99 == pets.CAPS["futter"] == pets.CAPS["wasser"]
     assert pets.add_item(st, "unknown", 1) == 0
 
 
