@@ -106,9 +106,54 @@ async def test_trips_plants_and_shop_in_home_assistant(hass: HomeAssistant, load
     assert (await user.ok("pet", person_id=lea, action="sell", item="holz"))["pts"] == 2
     await user.ok("pet", person_id=lea, action="buy", item="kompass")
     st["souv"].update({"muschel": 4})
+    st["souv"].pop("seeglas", None)  # the trip may have found it already
     await user.ok("pet", person_id=lea, action="trade", place="strand", item="seeglas")
     st["pets"]["t2"]["v"]["laune"] = 30
     await user.ok("pet", person_id=lea, action="use", pet="t2", item="kitzelfeder")
     await planner.async_save_section("pets", {"enabled": True, "trips": False})
     msg = await user.call("pet", person_id=lea, action="trip", pet="t2", place="see", days=1)
     assert msg["error"]["code"] == "pet_trips_off"
+
+
+async def test_garden_tree_and_shop_in_home_assistant(hass: HomeAssistant, loaded: MockConfigEntry,
+                                                       hass_ws_client: Any, hass_read_only_access_token: str) -> None:
+    """Part 3 over the websocket as the family tablet (no admin): build, buy, craft, deco, claim, the daily wish."""
+    planner = get_planner(hass, loaded.entry_id)
+    await planner.async_save_section("pets", {"enabled": True, "wheel": True})
+    lea = planner.person_by_name("Lea")
+    st = _setup(planner, lea, 2)
+    st["inv"].update({"futter": 20, "wasser": 20, "sand": 12, "moos": 6, "keks": 2})
+    st["pts"] = 500
+    user = Client(await hass_ws_client(hass, hass_read_only_access_token))
+    assert (await user.ok("pet", person_id=lea, action="build", place="teich"))["stage"] == 1
+    assert not (await user.call("pet", person_id=lea, action="build", place="dach"))["success"]
+    assert (await user.call("pet", person_id=lea, action="build", place="wald"))["error"]["code"] == "pet_bad_place"
+    assert (await user.call("pet", person_id=lea, action="build", place="kletter"))["error"]["code"] == "pet_no_material"
+    res = await user.ok("pet", person_id=lea, action="buy", item="frisbee")
+    assert res["pts"] == 440 and st["inv"]["frisbee"] == 1
+    assert (await user.call("pet", person_id=lea, action="buy", item="frisbee"))["error"]["code"] == "pet_have_it"
+    await user.ok("pet", person_id=lea, action="buy", item="blumenbeet", craft=True)
+    assert "blumenbeet" in st["yard"]["deco"] and st["inv"]["moos"] == 3
+    assert (await user.call("pet", person_id=lea, action="deco", item="blumenbeet", x=500, y=400))["error"]["code"] == "pet_bad_spot"
+    assert (await user.ok("pet", person_id=lea, action="deco", item="blumenbeet", x=590, y=410))["at"] == [590, 410]
+    await user.ok("pet", person_id=lea, action="deco", item="blumenbeet", store=True)
+    assert st["inv"]["blumenbeet"] == 1
+    assert not (await user.call("pet", person_id=lea, action="deco", item="blumenbeet", x="hier", y=1))["success"]
+    assert (await user.call("pet", person_id=lea, action="claim"))["error"]["code"] == "pet_nothing_to_claim"
+    planner.data["wishtree"]["stage"] = 2
+    res = await user.ok("pet", person_id=lea, action="claim")
+    assert res["items"] == ["happy"]
+    # the daily wish: fulfil it with the right care button
+    view = planner.pets_view()[lea]
+    w = view["garden"]["wish"]
+    assert w and view["tree"]["stage"] == 2 and view["shop_on"] and view["garden"]["shop"]["offer"]
+    item = {"spielen": "ball", "essen": "futter", "trinken": "wasser", "baden": "seife", "leckerli": "keks"}[w["what"]]
+    st["inv"].update({"seife": 2, "ball": 1})
+    st["pets"][w["pet"]]["v"] = {"hunger": 20, "durst": 20, "energie": 90, "laune": 20}
+    res = await user.ok("pet", person_id=lea, action="use", pet=w["pet"], item=item)
+    assert res.get("wish") == w["pet"]
+    # switched off: no shop, no tree; compass still on the trips tab
+    await planner.async_save_section("pets", {"enabled": True, "shop": False, "tree": False})
+    assert (await user.call("pet", person_id=lea, action="buy", item="trampolin"))["error"]["code"] == "pet_shop_off"
+    assert (await user.call("pet", person_id=lea, action="claim"))["error"]["code"] == "pet_tree_off"
+    await user.ok("pet", person_id=lea, action="buy", item="kompass")

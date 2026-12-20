@@ -175,7 +175,8 @@ def test_coin_settings():
 
 def test_pet_settings_are_cleaned():
     out = S.clean_pets({"enabled": 0, "adults": "yes", "wheel": True, "speed": "warp", "decay": "off", "eggs": "lots", "helper": "max", "evil": "<x>"})
-    assert out == {"enabled": False, "adults": True, "wheel": True, "speed": "normal", "decay": "off", "eggs": "normal", "helper": "normal", "trips": True}
+    assert out == {"enabled": False, "adults": True, "wheel": True, "speed": "normal", "decay": "off", "eggs": "normal", "helper": "normal", "trips": True,
+                   "shop": True, "prices": "normal", "tree": True}
     assert S.clean_pets({"helper": "generous"})["helper"] == "generous"
     assert S.clean_pets({"trips": 0})["trips"] is False
     assert S.clean_pets({"eggs": "often"})["eggs"] == "often"

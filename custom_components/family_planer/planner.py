@@ -31,6 +31,7 @@ from homeassistant.util import slugify
 from . import (
     awards,
     engine,
+    garden,
     levels,
     stats,
     msgqueue,
@@ -745,25 +746,38 @@ class FamilyPlanner:
         pets.ensure(self.data, self.data["persons"], now, cfg["adults"])
         since = (now - timedelta(days=2)).isoformat()
         away = self.away_now()
+        today = now.date()
+        tree = garden.tree_state(self.data)
         for pid, st in self.data["pets"].items():
             pets.gift_toy(st, self._rng)
             pets.sync_points(st, rewards.lifetime(self.data["ledger"], pid))
             new = [e for e in self.data["ledger"] if e["pid"] == pid and e["ts"] >= since]
             pets.mark_day(st, now.date(), pid in away)
             pets.drops(st, new, self._rng, cfg["helper"], cfg["decay"])
+            garden.count_chores(tree, st, new, today)
+            garden.daily(st, today, self._rng, cfg["speed"])
+            garden.wish(st, today, self._rng)
             trips.sync(st, now.date(), self._rng, cfg["speed"])
             trips.grow_plants(st, now.date())
             trips.clean_fx(st, now.date())
             inside = set(pets.home(st)) - trips.away(st)
             night_free = trips.nights(st, now.date())
+            helps = garden.helps(st)
             for key, pet in st["pets"].items():
                 # only the pets in the garden get hungry; the others (and pets on a trip) wait – nothing is caught up
-                pets.decay(pet, now, cfg["decay"], paused=pid in away or key not in inside, night_free=night_free)
+                pets.decay(pet, now, cfg["decay"], paused=pid in away or key not in inside, night_free=night_free,
+                           helps=helps)
             pets.garden_grow(st, now.date(), paused=pid in away, speed=cfg["speed"])
             # levels that used to unlock an avatar companion give an artefact instead (once per level and school year)
             lv = (self.data.get("levels") or {}).get(pid) or {}
             if st["on"] and lv.get("season"):
                 pets.level_gifts(st, list(range(2, int(lv.get("level", 1)) + 1)), str(lv["season"]))
+        if cfg["tree"]:
+            garden.tree_sync(tree, self._tree_kids(), today)
+
+    def _tree_kids(self) -> dict[str, Any]:
+        """Children whose pets are on count for the wish tree (a child with pets off does not)."""
+        return {pid: st for pid, st in (self.data.get("pets") or {}).items() if st.get("on")}
 
     async def async_add_pet_points(self, person_id: str, points: int) -> int:
         """Give (or take) pet points to one person – no coins, nothing else changes."""
@@ -792,7 +806,11 @@ class FamilyPlanner:
         if not cfg["enabled"]:
             return {}
         today = self.today()
-        return {pid: {**pets.view(st, cfg["speed"], today), **trips.view(st, today), "trips_on": cfg["trips"]}
+        tree = garden.tree_state(self.data)
+        kids = self._tree_kids()
+        return {pid: {**pets.view(st, cfg["speed"], today), **trips.view(st, today), "trips_on": cfg["trips"],
+                      "garden": garden.view(st, today, cfg["prices"]), "shop_on": cfg["shop"], "tree_on": cfg["tree"],
+                      "tree": garden.tree_view(tree, kids, pid, today) if cfg["tree"] else None}
                 for pid, st in (self.data.get("pets") or {}).items()}
 
     async def async_pet(self, person_id: str, action: str, args: dict[str, Any]) -> dict[str, Any]:
@@ -811,8 +829,10 @@ class FamilyPlanner:
             res["grow"] = pets.spend(st, pet_id, args.get("amount", pets.SPEND_MAX), cfg["speed"])
         elif action == "use" and args.get("item", "") in trips.USE_ITEMS:
             res = trips.use(st, pet_id, args.get("item", ""), now, cfg["speed"], self._rng)
+            self._care_done(st, pet_id, [args.get("item", "")], res)
         elif action == "use":
             res = pets.use(st, pet_id, args.get("item", ""), now, cfg["speed"], args.get("kind"))
+            self._care_done(st, pet_id, [args.get("item", "")], res)
         elif action == "trip":
             if not cfg["trips"]:
                 raise pets.PetError("trips_off")
@@ -827,8 +847,23 @@ class FamilyPlanner:
             res["pts"] = trips.sell(st, args.get("item", ""))
         elif action == "trade":
             res = trips.trade(st, args.get("place", ""), args.get("item", ""))
+        elif action == "buy" and not cfg["shop"] and args.get("item", "") in trips.PRICES:
+            res["pts"] = trips.buy(st, args.get("item", ""))   # trips keep their compass and binoculars
         elif action == "buy":
-            res["pts"] = trips.buy(st, args.get("item", ""))
+            if not cfg["shop"]:
+                raise pets.PetError("shop_off")
+            res = garden.buy(st, args.get("item", ""), self.today(), cfg["prices"], args.get("craft") is True)
+        elif action == "build":
+            res["stage"] = garden.build(st, args.get("place", ""))
+        elif action == "deco":
+            if args.get("store") is True:
+                garden.store(st, args.get("item", ""))
+            else:
+                res["at"] = garden.place(st, args.get("item", ""), args.get("x"), args.get("y"))
+        elif action == "claim":
+            if not cfg["tree"]:
+                raise pets.PetError("tree_off")
+            res = garden.claim(garden.tree_state(self.data), st, person_id)
         elif action == "hatch":
             res["kind"] = pets.hatch(st, pet_id, self._rng, cfg["speed"])
             res["home"] = pet_id in pets.home(st)
@@ -846,8 +881,14 @@ class FamilyPlanner:
             pets.set_on(st, bool(args.get("on")))
         elif action == "feed_all":
             res = pets.feed_all(st, now)
+            for k, items in res.get("got", {}).items():
+                self._care_done(st, k, items, res, tap=False)
+            self._care_done(st, "", [], res)
         elif action == "play_all":
             res = pets.play_all(st, now)
+            for k in res.get("played", []):
+                self._care_done(st, k, ["ball"], res, tap=False)
+            self._care_done(st, "", [], res)
         elif action == "home":
             res["home"] = pets.set_home(st, pet_id, args.get("on") is not False)
         elif action == "spin":
@@ -858,6 +899,15 @@ class FamilyPlanner:
             raise pets.PetError("unknown_action")
         self._changed()
         return res
+
+    def _care_done(self, st: dict[str, Any], pet_id: str, items: list[str], res: dict[str, Any], tap: bool = True) -> None:
+        """A care button counts for the wish tree (max 4 a day) and may fulfil today's wish of a pet."""
+        tree = garden.tree_state(self.data)
+        today = self.today()
+        if tap:
+            garden.care_tap(tree, st, today)
+        if any(garden.wish_check(tree, st, pet_id, i, today) for i in items):
+            res["wish"] = pet_id
 
     def coin_settings(self) -> dict[str, Any]:
         return settings_spec.clean_coin(self.settings.get("coin"))

@@ -70,7 +70,10 @@ def asleep(at: datetime) -> bool:
 CARE = {"futter": {"hunger": 35}, "wasser": {"durst": 48}, "keks": {"laune": 20}, "energy": {"energie": 100},
         "seife": {"laune": 10}, "happy": {"laune": 100}}
 TOYS = {"ball": {"laune": 20, "energie": -10}, "wolle": {"laune": 20, "energie": -10},
-        "blasen": {"laune": 20, "energie": -10}, "buerste": {"laune": 15}}
+        "blasen": {"laune": 20, "energie": -10}, "buerste": {"laune": 15},
+        # 0.27.0 part 3: new toys from the shop
+        "frisbee": {"laune": 25, "energie": -12}, "trampolin": {"laune": 30, "energie": -15},
+        "rutschbahn": {"laune": 30, "energie": -10}}
 GROW = {"wachs_s": 15, "wachs_m": 30, "wachs_l": 60}
 # sleeping things stay (like toys) and need no energy: the pillow refills energy, the lantern brings a good mood
 REST = {"kissen": {"energie": 40}, "laterne": {"laune": 15}}
@@ -94,6 +97,14 @@ CAPS.update({s: 5 for s in SEEDS.values()})
 CAPS.update({"kleeblatt": 5, "bergkristall": 5, "drachenschuppe": 5, "schatzkarte": 1, "flaschenpost": 5, "osterei": 5,
              "kitzelfeder": 5, "honigwabe": 3, "gluehglas": 3, "kompass": 1, "fernglas": 1, "kuerbislaterne": 3})
 CAPS.update({"lf_" + f: FAV_MAX for f in FAV_FOODS})
+# part 3: garden decorations (garden.DECO has prices; in the backpack until they stand in the garden) and new toys
+DECO_ITEMS = ("blumenbeet", "gartenzwerg", "windrad", "sonnenschirm", "lichterkette", "pilzhaus", "springbrunnen",
+              "tulpen", "vogeltraenke", "osterhase", "schmetterlingshaus", "bluetenbogen", "blumentor",
+              "liegestuhl", "sandburg", "planschbecken", "palmenbar", "leuchtturm", "glacewagen",
+              "laubhaufen", "drachen", "kuerbisturm", "apfelkiste", "vogelscheuche", "laternenbaum",
+              "schneemann", "schlitten", "sternlaterne", "eistor", "iglu", "rentier", "vogelhaus", "haengematte")
+CAPS.update({d: 1 for d in DECO_ITEMS})
+CAPS.update({"frisbee": 1, "trampolin": 1, "rutschbahn": 1})
 ITEMS = tuple(CAPS)
 
 # the daily wheel: 24 equal fields (same order is used by the planer to draw the wheel)
@@ -310,10 +321,15 @@ def drops(st: dict[str, Any], entries: list[dict[str, Any]], rng: random.Random,
 
 
 # ------------------------------------------------------------------ needs (they sink slowly, never below the floor)
-def decay(pet: dict[str, Any], now: datetime, mode: str = "normal", paused: bool = False, night_free: bool = False) -> None:
+HELP_MAX = 0.30   # all helps together (homes, Glühwürmchen-Glas) save at most this share of hunger and thirst
+
+
+def decay(pet: dict[str, Any], now: datetime, mode: str = "normal", paused: bool = False, night_free: bool = False,
+          helps: dict[str, float] | None = None) -> None:
     """Bring the care values up to now. Away (holidays) = paused: values stay as they were.
 
-    night_free (Glühwürmchen-Glas): no hunger and thirst while the pet sleeps at night."""
+    night_free (Glühwürmchen-Glas): no hunger and thirst while the pet sleeps at night. helps: share of hunger /
+    thirst saved by the garden homes. Together never more than HELP_MAX, so the child feeds every day."""
     try:
         then = datetime.fromisoformat(pet["vt"])
     except (KeyError, TypeError, ValueError):
@@ -325,14 +341,14 @@ def decay(pet: dict[str, Any], now: datetime, mode: str = "normal", paused: bool
     f = DECAY.get(mode, 1.0)
     if paused or not f or not hours or pet["step"] == 0:
         return
-    awake = hours
+    saved = 0.0
     if night_free:
         q = int(min(hours, 96) * 4)
-        night = sum(1 for i in range(1, q + 1) if asleep(then + timedelta(minutes=15 * i)))
-        awake = hours * (1 - night / q) if q else hours
+        saved = sum(1 for i in range(1, q + 1) if asleep(then + timedelta(minutes=15 * i))) / q if q else 0.0
     for n in NEEDS:
         if n != "energie":
-            pet["v"][n] = max(NEED_FLOOR, round(pet["v"].get(n, 70) - DECAY_PER_H[n] * f * awake, 1))
+            cut = min(HELP_MAX, saved + (helps or {}).get(n, 0.0)) if n in ("hunger", "durst") else 0.0
+            pet["v"][n] = max(NEED_FLOOR, round(pet["v"].get(n, 70) - DECAY_PER_H[n] * f * hours * (1 - cut), 1))
     # energy in quarter hours: it sinks by day and fills up while the pet sleeps at night
     e = float(pet["v"].get("energie", 70))
     step = 0.25
@@ -730,6 +746,8 @@ def feed_all(st: dict[str, Any], now: datetime) -> dict[str, Any]:
         raise PetError("no_pet")
     given = {"futter": 0, "wasser": 0}
     fed: set[int] = set()
+    got: dict[str, list[str]] = {}
+    key = {id(st["pets"][k]): k for k in home(st)}
     short = False
     for item, (need, size) in PORTION.items():
         while True:
@@ -745,12 +763,15 @@ def feed_all(st: dict[str, Any], now: datetime) -> dict[str, Any]:
             p["vt"] = _now_iso(now)
             given[item] += 1
             fed.add(id(p))
+            got.setdefault(key[id(p)], [])
+            if item not in got[key[id(p)]]:
+                got[key[id(p)]].append(item)
     if not any(given.values()):
         raise PetError("no_item" if short else "not_needed")
     st["stats"]["fed"] += given["futter"]
     _count_use(st, "futter", given["futter"], now.date())
     _count_use(st, "wasser", given["wasser"], now.date())
-    return {"given": given, "pets": len(fed), "short": short}
+    return {"given": given, "pets": len(fed), "short": short, "got": got}
 
 
 def play_all(st: dict[str, Any], now: datetime) -> dict[str, Any]:
