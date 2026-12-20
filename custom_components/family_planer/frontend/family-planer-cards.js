@@ -8797,7 +8797,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         this._hopAt = Date.now(); this._yay = { pet: r.wish, t: Date.now() };
         // on the pet tab the pet itself says thank you (a bubble over it); elsewhere a short note
         const big = this._tab === 'tier' && this.shadowRoot && this.shadowRoot.querySelector('.tile.big');
-        if (big && st.active === r.wish) { const old = big.querySelector('.twish'); if (old) old.remove(); big.insertAdjacentHTML('beforeend', this._wishBubble(st, r.wish)); return; }
+        if (big && st.active === r.wish) { const old = big.querySelector('.twish'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'twish yay'; d.setAttribute('role', 'status'); d.textContent = `💖 ${this._gt().wish.thanks}`; big.appendChild(d); return; }
         if (p) say(fmt(this._gt().wish.yay, { n: titleOf(p, this._t()) }));
       },
       // the wish as a speech bubble over the pet on the pet tab (and a mark on the care buttons that fulfil it)
