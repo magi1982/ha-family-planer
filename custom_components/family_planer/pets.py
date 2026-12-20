@@ -67,7 +67,7 @@ def asleep(at: datetime) -> bool:
     return at.hour >= SLEEP_FROM or at.hour < SLEEP_TO
 
 # item: (kind, effect) – care items are used up, toys stay, pills grow
-CARE = {"futter": {"hunger": 35}, "wasser": {"durst": 40}, "keks": {"laune": 20}, "energy": {"energie": 100},
+CARE = {"futter": {"hunger": 35}, "wasser": {"durst": 48}, "keks": {"laune": 20}, "energy": {"energie": 100},
         "seife": {"laune": 10}, "happy": {"laune": 100}}
 TOYS = {"ball": {"laune": 20, "energie": -10}, "wolle": {"laune": 20, "energie": -10},
         "blasen": {"laune": 20, "energie": -10}, "buerste": {"laune": 15}}
@@ -76,8 +76,9 @@ GROW = {"wachs_s": 15, "wachs_m": 30, "wachs_l": 60}
 REST = {"kissen": {"energie": 40}, "laterne": {"laune": 15}}
 DEV_PILL = "glitzerpille"
 ARTEFACTS = ("sternenstein", "weitblick", "zauberspiegel", "traumkristall", "regenbogenfeder")
-EXTRAS = ("keks", "energy", "seife", "happy", "ball", "wolle", "blasen", "buerste", "kissen", "laterne")
-CAPS = {"futter": 30, "wasser": 30, "keks": 20, "energy": 10, "seife": 10, "happy": 10, "wachs_s": 20, "wachs_m": 20,
+# the wheel field "extra" (0.27.0: no toys any more – they come as the start present and later from the shop)
+EXTRAS = ("keks", "energy", "seife", "happy")
+CAPS = {"futter": 99, "wasser": 99, "keks": 20, "energy": 10, "seife": 10, "happy": 10, "wachs_s": 20, "wachs_m": 20,
         "wachs_l": 20, DEV_PILL: 5, "ball": 1, "wolle": 1, "blasen": 1, "buerste": 1, "kissen": 1, "laterne": 1,
         **{a: 1 for a in ARTEFACTS}}
 ITEMS = tuple(CAPS)
@@ -267,8 +268,8 @@ def _grow_pill(pts: int) -> str:
     return "wachs_s" if pts < 10 else "wachs_m" if pts < 20 else "wachs_l"
 
 
-def drops(st: dict[str, Any], entries: list[dict[str, Any]], rng: random.Random) -> list[str]:
-    """Things found when chores are done: always food or a drink, sometimes a pill.
+def drops(st: dict[str, Any], entries: list[dict[str, Any]], rng: random.Random, helper: str = "normal", mode: str = "normal") -> list[str]:
+    """Things found when chores are done: food and drinks by the supply help (see supply()), sometimes a pill.
 
     entries: new ledger entries (chore / todo / sonder) of this person. Every ref drops only once, so
     un-ticking and ticking again brings nothing new. Pill chance = points in percent (special chores double,
@@ -284,9 +285,7 @@ def drops(st: dict[str, Any], entries: list[dict[str, Any]], rng: random.Random)
             continue
         seen.add(ref)
         st["drops"].append(ref)
-        food = "futter" if (len(st["drops"]) % 2) else "wasser"
-        if add_item(st, food):
-            got.append(food)
+        got += supply(st, helper, mode)
         chance = min(50, e["pts"] * (2 if e["kind"] == "sonder" else 1))
         if rng.random() * 100 < chance:
             r = rng.random()
@@ -396,6 +395,7 @@ def use(st: dict[str, Any], pet_id: str, item: str, now: datetime, speed: str = 
         if all(pet["v"].get(n, 0) >= 95 for n in eff):
             raise PetError("not_needed")
         _take(st, item)
+        _count_use(st, item, 1, now.date())
     elif item in TOYS:
         eff = TOYS[item]
         if pet["v"].get("energie", 0) < 20:
@@ -595,7 +595,159 @@ def set_on(st: dict[str, Any], on: bool) -> None:
     st["on"] = bool(on)
 
 
-# ------------------------------------------------------------------ the garden
+# ------------------------------------------------------------------ the garden: at most HOME_MAX pets live there
+HOME_MAX = 8
+# care values: one portion fills this much; "feed all" gives a portion only while it does not overfill by more than half
+PORTION = {"futter": ("hunger", 35), "wasser": ("durst", 48)}
+# supply help: chores fill food and drinks up to this many days of need (off = 1 of each per two garden pets)
+HELPER_DAYS = {"normal": 2, "generous": 3, "off": 0}
+USAGE_DAYS = 14
+
+
+def home(st: dict[str, Any]) -> list[str]:
+    """The pets in the garden (only they get hungry and thirsty). Built on first use: active pet first, max HOME_MAX.
+
+    Removed pets drop out, a newly hatched pet moves in by itself while there is room, the active pet is always in."""
+    hatched = [k for k, p in st["pets"].items() if p.get("step", 0) > 0]
+    cur = st.get("home")
+    if not isinstance(cur, list):
+        order = ([st["active"]] if st.get("active") in hatched else []) + [k for k in hatched if k != st.get("active")]
+        cur = order[:HOME_MAX]
+        st["seen_home"] = list(hatched)
+    cur = [k for k in dict.fromkeys(cur) if k in hatched][:HOME_MAX]
+    seen = set(st.get("seen_home") or [])
+    for k in hatched:
+        if k not in seen and k not in cur and len(cur) < HOME_MAX:
+            cur.append(k)
+    if st.get("active") in hatched and st["active"] not in cur:
+        cur = ([st["active"]] + cur)[:HOME_MAX]
+    st["home"] = cur
+    st["seen_home"] = list(hatched)
+    return cast("list[str]", cur)
+
+
+def set_home(st: dict[str, Any], pet_id: str, inside: bool) -> list[str]:
+    """The child moves a hatched pet into the garden or out of it (the active pet always stays)."""
+    pet = _pet(st, pet_id)
+    if pet["step"] == 0:
+        raise PetError("egg")
+    cur = home(st)
+    if inside and pet_id not in cur:
+        if len(cur) >= HOME_MAX:
+            raise PetError("home_full")
+        cur.append(pet_id)
+    elif not inside and pet_id in cur:
+        if pet_id == st.get("active"):
+            raise PetError("home_active")
+        cur.remove(pet_id)
+    st["home"] = cur
+    return list(cur)
+
+
+def _count_use(st: dict[str, Any], item: str, n: int, today: date) -> None:
+    if item not in PORTION or n <= 0:
+        return
+    u = st.setdefault("usage", {})
+    day = u.setdefault(today.isoformat(), [0, 0])
+    day[0 if item == "futter" else 1] += n
+    for k in sorted(u)[:-USAGE_DAYS - 2]:
+        del u[k]
+
+
+def mark_day(st: dict[str, Any], today: date, away: bool) -> None:
+    """Remember the days the supply help counts (holidays and days off do not)."""
+    days = st.setdefault("usage_days", [])
+    key = today.isoformat()
+    if not away and st["on"] and key not in days:
+        days.append(key)
+    st["usage_days"] = days[-USAGE_DAYS:]
+
+
+def daily_need(st: dict[str, Any], mode: str = "normal") -> dict[str, float]:
+    """Portions per day: the higher of what the garden pets need (decay speed) and what was used (last 14 counted days)."""
+    n = len(home(st))
+    f = DECAY.get(mode, 1.0)
+    out = {}
+    days = st.get("usage_days") or []
+    usage = st.get("usage") or {}
+    for i, (item, (need, size)) in enumerate(PORTION.items()):
+        model = n * DECAY_PER_H[need] * f * 24 / size
+        used = sum(usage.get(d, [0, 0])[i] for d in days) / len(days) if len(days) >= 3 else 0.0
+        out[item] = max(model, used)
+    return out
+
+
+def supply(st: dict[str, Any], helper: str = "normal", mode: str = "normal") -> list[str]:
+    """What one chore brings as food and drinks (the supply help). Never above the maximum, never 'endless'."""
+    got: list[str] = []
+    days = HELPER_DAYS.get(helper, 2)
+    if not days:
+        each = max(1, -(-len(home(st)) // 2))
+        for item in PORTION:
+            if add_item(st, item, each):
+                got.append(item)
+        return got
+    for item, per_day in daily_need(st, mode).items():
+        target = min(CAPS[item], max(1, round(per_day * days)))
+        if st["inv"].get(item, 0) < target and add_item(st, item, target - st["inv"].get(item, 0)):
+            got.append(item)
+    return got
+
+
+def feed_all(st: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Food and drinks for every pet in the garden: the hungriest first, one portion at a time, only what is missing."""
+    pets_in = [st["pets"][k] for k in home(st)]
+    if not pets_in:
+        raise PetError("no_pet")
+    given = {"futter": 0, "wasser": 0}
+    fed: set[int] = set()
+    short = False
+    for item, (need, size) in PORTION.items():
+        while True:
+            hungry = [p for p in pets_in if p["v"].get(need, 70) < 100 - size / 2]
+            if not hungry:
+                break
+            if st["inv"].get(item, 0) <= 0:
+                short = True
+                break
+            p = min(hungry, key=lambda x: x["v"].get(need, 70))
+            _take(st, item)
+            p["v"][need] = min(100, p["v"].get(need, 70) + size)
+            p["vt"] = _now_iso(now)
+            given[item] += 1
+            fed.add(id(p))
+    if not any(given.values()):
+        raise PetError("no_item" if short else "not_needed")
+    st["stats"]["fed"] += given["futter"]
+    _count_use(st, "futter", given["futter"], now.date())
+    _count_use(st, "wasser", given["wasser"], now.date())
+    return {"given": given, "pets": len(fed), "short": short}
+
+
+def play_all(st: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Every pet in the garden plays once with the best own toy (toys stay); tired ones (< 20 energy) are skipped."""
+    toys = [t for t in TOYS if st["inv"].get(t, 0) > 0]
+    if not toys:
+        raise PetError("no_toy")
+    played: list[str] = []
+    tired: list[str] = []
+    for k in home(st):
+        p = st["pets"][k]
+        if p["v"].get("laune", 0) >= 95:
+            continue
+        if p["v"].get("energie", 0) < 20:
+            tired.append(k)
+            continue
+        toy = max(toys, key=lambda t: (TOYS[t]["laune"], TOYS[t].get("energie", 0)))
+        for n, d in TOYS[toy].items():
+            p["v"][n] = max(NEED_FLOOR, min(100, p["v"].get(n, 70) + d))
+        p["vt"] = _now_iso(now)
+        played.append(k)
+    if not played and not tired:
+        raise PetError("not_needed")
+    return {"played": played, "tired": tired}
+
+
 def garden_grow(st: dict[str, Any], today: date, paused: bool = False, speed: str = "normal") -> int:
     """Once a day the other pets in the garden grow a little by themselves (babies and young ones only).
 
@@ -703,5 +855,5 @@ def view(st: dict[str, Any], speed: str = "normal", today: date | None = None) -
     for k, p in st["pets"].items():
         pets[k] = {**p, "art": dict(art(dict(p))), "need": next_need(p, speed), "ready": ready(p, speed),
                    "v": {n: round(p["v"].get(n, 70)) for n in NEEDS}}
-    return {"on": st["on"], "pts": st["pts"], "active": st["active"], "pets": pets, "inv": dict(st["inv"]), "sleep": [SLEEP_FROM, SLEEP_TO],
+    return {"on": st["on"], "pts": st["pts"], "active": st["active"], "pets": pets, "home": home(st), "home_max": HOME_MAX, "inv": dict(st["inv"]), "sleep": [SLEEP_FROM, SLEEP_TO],
             "spun": bool(st["wheel"]) and (today is None or st["wheel"] == today.isoformat()), "wheel_day": st["wheel"], "stats": dict(st["stats"])}

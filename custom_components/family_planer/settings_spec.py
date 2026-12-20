@@ -160,7 +160,8 @@ def clean_coin(raw: Any) -> dict[str, Any]:
 PET_SPEEDS = ("slow", "normal", "fast")
 PET_DECAY = ("off", "slow", "normal")
 PET_EGGS = ("rare", "normal", "often")
-PETS_DEFAULT = {"enabled": True, "adults": False, "wheel": True, "speed": "normal", "decay": "slow", "eggs": "normal"}
+PET_HELPER = ("normal", "generous", "off")
+PETS_DEFAULT = {"enabled": True, "adults": False, "wheel": True, "speed": "normal", "decay": "slow", "eggs": "normal", "helper": "normal"}
 
 
 def clean_pets(raw: Any) -> dict[str, Any]:
@@ -171,7 +172,8 @@ def clean_pets(raw: Any) -> dict[str, Any]:
             "wheel": bool(raw.get("wheel", d["wheel"])),
             "speed": raw.get("speed") if raw.get("speed") in PET_SPEEDS else d["speed"],
             "decay": raw.get("decay") if raw.get("decay") in PET_DECAY else d["decay"],
-            "eggs": raw.get("eggs") if raw.get("eggs") in PET_EGGS else d["eggs"]}
+            "eggs": raw.get("eggs") if raw.get("eggs") in PET_EGGS else d["eggs"],
+            "helper": raw.get("helper") if raw.get("helper") in PET_HELPER else d["helper"]}
 
 
 def pets(data: dict[str, Any], cur: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:

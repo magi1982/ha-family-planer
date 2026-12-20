@@ -332,7 +332,7 @@ async def ws_upload_image(hass: HomeAssistant, connection: websocket_api.ActiveC
     connection.send_result(msg["id"], sign_images(hass, {"image": image}, connection.refresh_token_id))
 
 
-PET_ACTIONS = ("spend", "use", "hatch", "evolve", "settle", "active", "nick", "onoff", "spin", "artfx")
+PET_ACTIONS = ("spend", "use", "hatch", "evolve", "settle", "active", "nick", "onoff", "spin", "artfx", "feed_all", "play_all", "home")
 
 
 @websocket_api.websocket_command({

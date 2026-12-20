@@ -748,9 +748,12 @@ class FamilyPlanner:
             pets.gift_toy(st, self._rng)
             pets.sync_points(st, rewards.lifetime(self.data["ledger"], pid))
             new = [e for e in self.data["ledger"] if e["pid"] == pid and e["ts"] >= since]
-            pets.drops(st, new, self._rng)
-            for pet in st["pets"].values():
-                pets.decay(pet, now, cfg["decay"], paused=pid in away)
+            pets.mark_day(st, now.date(), pid in away)
+            pets.drops(st, new, self._rng, cfg["helper"], cfg["decay"])
+            inside = set(pets.home(st))
+            for key, pet in st["pets"].items():
+                # only the pets in the garden get hungry; the others wait (their clock moves on, nothing is caught up)
+                pets.decay(pet, now, cfg["decay"], paused=pid in away or key not in inside)
             pets.garden_grow(st, now.date(), paused=pid in away, speed=cfg["speed"])
             # levels that used to unlock an avatar companion give an artefact instead (once per level and school year)
             lv = (self.data.get("levels") or {}).get(pid) or {}
@@ -815,6 +818,12 @@ class FamilyPlanner:
             res = pets.set_art(st, pet_id, args.get("skin"), args.get("aura"))
         elif action == "onoff":
             pets.set_on(st, bool(args.get("on")))
+        elif action == "feed_all":
+            res = pets.feed_all(st, now)
+        elif action == "play_all":
+            res = pets.play_all(st, now)
+        elif action == "home":
+            res["home"] = pets.set_home(st, pet_id, args.get("on") is not False)
         elif action == "spin":
             if not cfg["wheel"]:
                 raise pets.PetError("wheel_off")
