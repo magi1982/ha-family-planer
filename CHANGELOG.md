@@ -1,18 +1,27 @@
 # Changelog
 
 ## 0.27.0 – 2026-12-21
-Pets update, part 1 of 3: faster care (see `NEXT.md` #66 for parts 2 and 3).
+Pets update, parts 1 and 2 of 3: faster care, trips, souvenirs and plants (see `NEXT.md` #66 for part 3).
 ### Added
+- **Trips** (new tab): send a pet from *young* on (only garden pets) to the forest, lake, mountains, beach or cave (cave needs the treasure map) for 1 day, 2 days or 1 week (1 week only for big pets). At most 3 pets away and 1 new trip a day. The app packs 1 food and 1 drink per day. A pet on a trip keeps its garden place and does not get hungry.
+- **Postcard** when the pet comes back: one card with picture and text, made for every trip (30 landscapes, the real pet, writing by age). The hand-written fonts are bundled (`frontend/fonts`, SIL Open Font License), so no internet is needed. "Collect everything" puts the finds away; old cards stay 2 months.
+- **Souvenirs** (25, 5 per place, plus 8 season souvenirs) in the new **Album** tab, each with a "Did you know?" fact. First find pays a finder's reward (10/30/80 ⭐). All 5 of a place = a badge: +1 thing on trips there. 3 duplicates of a place swap for 1 missing souvenir; duplicates sell for 1/5/15 ⭐.
+- **Backpack** tab (care, plants, material, decoration & toys) with new things: material (wood, stones, moss, sand), 7 seeds, lucky clover, rock crystal, dragon scale, treasure map, message in a bottle, Easter egg, tickle feather, honeycomb, firefly jar, compass (30 ⭐) and binoculars (50 ⭐), 17 kinds of favourite food.
+- **Plants:** 7 kinds grow in beds under the garden, get ripe (golden, dot on the tab) and grow again. Each harvest brings something special (sun crown, pumpkin lantern, lucky edelweiss, pineapple party, golden strawberry, rainbow shine, water lily boat).
+- **Red NEW dots** for things collected in the last 10 minutes and special wheel prizes (never for food and drinks).
+- Setting **Trips** (*Settings → Pets*, on by default).
 - **Feed all** and **Play with all** on top of the pets garden. *Feed all* gives every garden pet food and drinks, the hungriest first and only what is missing. *Play with all* plays once with the best own toy; toys stay, tired pets are skipped. One line tells what happened.
 - **Garden of 8:** only the pets in the garden (at most 8) get hungry and thirsty. The child moves pets into the garden or out of it in *Collection*. The active pet always stays. A newly hatched pet moves in by itself while there is room. Existing pets: the active pet and the next ones move in automatically.
 - **Supply help** (*Settings → Pets*, advanced): chores bring food and drinks by need (garden pets and what was fed in the last 14 days, holidays do not count). Normal = up to 2 days, Generous = 3 days, Off = 1 food and 1 drink per 2 garden pets with every chore.
 ### Changed
 - Food and drinks go up to **99** (was 30). A drink gives **+48** (was +40).
 - The *happy pill* is now the **lucky candy**.
-- The wheel field *pet extra* gives no toys any more (treat, energy drink, soap or lucky candy). Toys you have stay.
-- Websocket `family_planer/pet` has the new child actions `feed_all`, `play_all` and `home` (no admin needed, like the other pet actions). The server counts every amount itself.
+- The wheel field *pet extra* gives no toys any more (treat, energy drink, soap, lucky candy, favourite food or material). Toys you have stay.
+- Pet page tabs: Garden · Pet · Trips · Backpack · Album. Statistics moved behind the cog.
+- Websocket `family_planer/pet` has the new child actions `feed_all`, `play_all`, `home`, `trip`, `collect`, `plant`, `harvest`, `sell`, `trade` and `buy` (no admin needed, like the other pet actions). The server checks every rule, price and amount itself.
 ### Tests
 - Garden of 8 (migration, full garden, active pet), feed all, play with all, supply help, no toys from the wheel.
+- Trip rules, balance of finds, finder's reward, badges, swap and sell, plants, every new thing; all new actions as a non-admin user in Home Assistant.
 
 ## 0.26.2 – 2026-12-14
 ### Fixed
