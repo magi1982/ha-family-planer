@@ -194,7 +194,7 @@
         const portrait = window.innerWidth / Math.max(1, window.innerHeight) < 0.85;
         try { await L().CARD.fonts(); } catch (e) { /* fonts are optional */ }
         let svg = '';
-        try { svg = L().CARD.svg({ seed: trip.seed, ort: trip.place, kind: pet.kind || 'fuchs', step: pet.step || 2, name: pet.nick || titleOf(pet, t), kid: pr.name || '', fund, portrait }); } catch (e) { svg = ''; }
+        try { svg = L().CARD.svg({ seed: trip.seed, ort: trip.place, kind: pet.kind || 'fuchs', step: pet.step || 2, name: pet.nick || titleOf(pet, t), kid: pr.name || '', fund, portrait, lang: en ? 'en' : 'de' }); } catch (e) { svg = ''; }
         const chips = () => `${fs.map((f) => { const nw = trip.done ? false : f.dest === 'souv' && !(st.souv || {})[f.k]; return `<span class="${nw ? 'new' : ''}">${f.e} ${esc(f.n)}<small>${f.dest === 'souv' ? (nw ? esc(tt.newFind) : esc(tt.toAlbum)) : f.dest === 'pts' || f.dest === 'egg' ? '' : esc(tt.toRuck)}</small></span>`; }).join('')}${trip.grow ? `<span>📏 ${esc(fmt(tt.grew, { n: trip.grow }))}</span>` : ''}`;
         const reward = trip.done ? 0 : fs.filter((f, i) => f.dest === 'souv' && !(st.souv || {})[f.k] && fs.findIndex((g) => g.k === f.k) === i).reduce((a, f) => a + ({ 1: 10, 2: 30, 3: 80 }[(SOUV[f.k] || [0, 0, 2])[2]] || 0), 0);
         const html = `<style>${POP_CSS}</style><div class="pcw"><div class="cv ${portrait ? 'pt' : ''}">${svg}</div><div class="sec">${esc(tt.brought)}</div><div class="hc">${chips()}</div>${reward ? `<p class="hint">⭐ ${esc(fmt(tt.finder, { n: reward }))}</p>` : ''}${trip.done ? `<p class="hdone">${esc(tt.collected)}</p>` : `<button class="pcol" data-col>${esc(tt.collect)}</button><p class="hdone" hidden>${esc(tt.collected)}</p>`}</div>`;

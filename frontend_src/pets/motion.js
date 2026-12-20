@@ -178,9 +178,11 @@
       fit(); new ResizeObserver(fit).observe(host);
       this.vis = true; new IntersectionObserver((e) => { this.vis = e[0].isIntersecting; }).observe(host);
       let last = performance.now();
-      const loop = (now) => { const dt = Math.min(.05, (now - last) / 1000) * this.speed; last = now; if (this.vis) this.tick(dt); requestAnimationFrame(loop); };
+      const loop = (now) => { if (this.dead) return; const dt = Math.min(.05, (now - last) / 1000) * this.speed; last = now; if (this.vis) this.tick(dt); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
+    // a page that throws its scene away stops it (else its loop would run on in the background)
+    stop() { this.dead = true; const all = window.__FPS || []; const i = all.indexOf(this); if (i >= 0) all.splice(i, 1); }
     add(kind, stage, x0, y0, script) { useGeo(this.geo); const [x, y] = this.geo.pond ? dryPt(x0, y0) : [x0, y0]; const a = new Actor(this, kind, stage, x, y, script); this.actors.push(a); const S = SEASONS[this.season]; if (S && S.deco && stage === 'gross') { a.deco = [...S.deco]; a.key = ''; a.setView('front'); } return a; }
     tick(dt) {
       useGeo(this.geo); this.t += dt; this.actors.forEach((a) => a.tick(dt)); this.hooks = this.hooks.filter((h) => !h(dt));

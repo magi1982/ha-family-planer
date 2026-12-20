@@ -8545,7 +8545,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         const portrait = window.innerWidth / Math.max(1, window.innerHeight) < 0.85;
         try { await L().CARD.fonts(); } catch (e) { /* fonts are optional */ }
         let svg = '';
-        try { svg = L().CARD.svg({ seed: trip.seed, ort: trip.place, kind: pet.kind || 'fuchs', step: pet.step || 2, name: pet.nick || titleOf(pet, t), kid: pr.name || '', fund, portrait }); } catch (e) { svg = ''; }
+        try { svg = L().CARD.svg({ seed: trip.seed, ort: trip.place, kind: pet.kind || 'fuchs', step: pet.step || 2, name: pet.nick || titleOf(pet, t), kid: pr.name || '', fund, portrait, lang: en ? 'en' : 'de' }); } catch (e) { svg = ''; }
         const chips = () => `${fs.map((f) => { const nw = trip.done ? false : f.dest === 'souv' && !(st.souv || {})[f.k]; return `<span class="${nw ? 'new' : ''}">${f.e} ${esc(f.n)}<small>${f.dest === 'souv' ? (nw ? esc(tt.newFind) : esc(tt.toAlbum)) : f.dest === 'pts' || f.dest === 'egg' ? '' : esc(tt.toRuck)}</small></span>`; }).join('')}${trip.grow ? `<span>📏 ${esc(fmt(tt.grew, { n: trip.grow }))}</span>` : ''}`;
         const reward = trip.done ? 0 : fs.filter((f, i) => f.dest === 'souv' && !(st.souv || {})[f.k] && fs.findIndex((g) => g.k === f.k) === i).reduce((a, f) => a + ({ 1: 10, 2: 30, 3: 80 }[(SOUV[f.k] || [0, 0, 2])[2]] || 0), 0);
         const html = `<style>${POP_CSS}</style><div class="pcw"><div class="cv ${portrait ? 'pt' : ''}">${svg}</div><div class="sec">${esc(tt.brought)}</div><div class="hc">${chips()}</div>${reward ? `<p class="hint">⭐ ${esc(fmt(tt.finder, { n: reward }))}</p>` : ''}${trip.done ? `<p class="hdone">${esc(tt.collected)}</p>` : `<button class="pcol" data-col>${esc(tt.collect)}</button><p class="hdone" hidden>${esc(tt.collected)}</p>`}</div>`;
@@ -9189,10 +9189,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const ST = ['ei', 'baby', 'jung', 'gross', 'gross', 'gross', 'gross'];
   const NEED = { hunger: ['🍎', '#7CD06A'], durst: ['💧', '#5ec3ec'], energie: ['⚡', '#FFD34D'], laune: ['😊', '#FF8FC8'] };
   const EFF = { futter: [['hunger', '+35']], wasser: [['durst', '+48']], keks: [['laune', '+20']], energy: [['energie', 'voll']], seife: [['laune', '+10']], happy: [['laune', 'voll']],
-    ball: [['laune', '+20'], ['energie', '−10']], wolle: [['laune', '+20'], ['energie', '−10']], blasen: [['laune', '+20'], ['energie', '−10']], buerste: [['laune', '+15']] };
-  const ANIM = { futter: 'futter', wasser: 'trinken', keks: 'leckerli', energy: 'energy', seife: 'baden', happy: 'happy', ball: 'ball', wolle: 'ball', blasen: 'ball', buerste: 'buerste', kissen: 'schlafen', laterne: 'laterne', glitzerpille: 'entwpille', wachs_s: 'wachs_s', wachs_m: 'wachs_m', wachs_l: 'wachs_l', sternenstein: 'sternenstein', regenbogenfeder: 'regenbogenfeder', zauberspiegel: 'zauberspiegel', weitblick: 'weitblick', traumkristall: 'traumkristall' };
+    ball: [['laune', '+20'], ['energie', '−10']], wolle: [['laune', '+20'], ['energie', '−10']], blasen: [['laune', '+20'], ['energie', '−10']], buerste: [['laune', '+15']],
+    frisbee: [['laune', '+25'], ['energie', '−12']], trampolin: [['laune', '+30'], ['energie', '−15']], rutschbahn: [['laune', '+30'], ['energie', '−10']], kitzelfeder: [['laune', '+30']] };
+  const ANIM = { futter: 'futter', wasser: 'trinken', keks: 'leckerli', energy: 'energy', seife: 'baden', happy: 'happy', ball: 'ball', wolle: 'ball', blasen: 'ball', buerste: 'buerste', frisbee: 'ball', trampolin: 'ball', rutschbahn: 'ball', kitzelfeder: 'happy', kissen: 'schlafen', laterne: 'laterne', glitzerpille: 'entwpille', wachs_s: 'wachs_s', wachs_m: 'wachs_m', wachs_l: 'wachs_l', sternenstein: 'sternenstein', regenbogenfeder: 'regenbogenfeder', zauberspiegel: 'zauberspiegel', weitblick: 'weitblick', traumkristall: 'traumkristall' };
   const CAPS = { futter: 99, wasser: 99, keks: 20, energy: 10, seife: 10, happy: 10, wachs_s: 20, wachs_m: 20, wachs_l: 20, glitzerpille: 5 };
-  const STAYS = ['ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne'];
+  const STAYS = ['ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'frisbee', 'trampolin', 'rutschbahn'];
   const playOn = async (care, k, msg) => {
     if (!care) return; care.busy = false;
     if (k === 'laterne') { try { await care.item('laterne', [50, 40]); } catch (e) { /* no item animation */ } care.sparkle(10, '✨'); care.draw('freut'); care.msg(msg || '+15 😊'); return; }
@@ -9202,6 +9203,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const KIND_OF = (k) => (CARE_ITEMS.includes(k) || TOYS.includes(k) || k === 'kissen' || k === 'laterne' ? 'care' : k.startsWith('wachs') || k === DEV ? 'pill' : 'art');
   const CARE_ITEMS = ['futter', 'wasser', 'keks', 'energy', 'seife', 'happy'];
   const TOYS = ['ball', 'buerste', 'wolle', 'blasen'];
+  // part 2/3 things that are used on the pet too (no own drawing in the icon set yet)
+  const MORE_CARE = ['frisbee', 'trampolin', 'rutschbahn', 'kitzelfeder'];
+  const MORE_EMO = { frisbee: '🥏', trampolin: '🤸', rutschbahn: '🛝', kitzelfeder: '🪶' };
   const PILLS = [['wachs_s', 15], ['wachs_m', 30], ['wachs_l', 60]];
   const DEV = 'glitzerpille';
   const THC = { feuer: '#FF8A3D', schnee: '#9fe6ff', nacht: '#B58CFF', wald: '#7CD06A', suess: '#FF8FC8', himmel: '#FFE27A', wasser: '#5ec3ec' };
@@ -9535,7 +9539,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     }
     set store(s) { this._store = s; }
     set hass(h) { this._hass = h; }
-    disconnectedCallback() { clearInterval(this._vt); }
+    disconnectedCallback() { clearInterval(this._vt); if (this._sc) this._sc.stop(); this._sc = null; this._gHost = null; }
     _snap() { return (this._store && this._store.snap) || {}; }
     _t() { return T(this._snap()); }
     update() {
@@ -9545,7 +9549,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       if (this._store && this._store.snap) onSnap(this._store.snap);
       if (window.__fpHatching) { clearTimeout(this._ht); this._ht = setTimeout(() => this.update(), 400); return; }
       // busy with a care animation or a typed name: the next update waits
-      if (this._hold && Date.now() < this._hold) { clearTimeout(this._ht); this._ht = setTimeout(() => this.update(), this._hold - Date.now() + 50); return; }
+      if (this._hold && Date.now() < this._hold) { this._patchHold(); clearTimeout(this._ht); this._ht = setTimeout(() => this.update(), this._hold - Date.now() + 50); return; }
       this._render();
     }
     _render() {
@@ -9562,6 +9566,15 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       this.shadowRoot.innerHTML = `${head}<div class="card">${bar}${setBox}<div class="body">${body}</div></div>`;
       this._after(s, t, pr, st);
       if (this._fitPics) this._fitPics();
+    }
+    // while a care animation runs the page is not redrawn: show the new values and amounts right away
+    _patchHold() {
+      try {
+        const st = (this._snap().pets || {})[this._pid]; if (!st || !this.shadowRoot) return; const p = st.pets[st.active];
+        if (this._care && p && p.v) { Object.assign(this._care.v, p.v); this._care.add = function () { this.bars(); }; this._care.bars(); }  // server values already hold the effect
+        this.shadowRoot.querySelectorAll('[data-use]').forEach((b) => { const i = b.querySelector('i'); if (i) i.textContent = `${(st.inv || {})[b.dataset.use] || 0}×`; });
+        const c = this.shadowRoot.querySelector('.bar .chip b'); if (c) c.textContent = String(st.pts);
+      } catch (e) { /* the full redraw follows */ }
     }
     _av(pr, st) { const p = st && st.on ? st.pets[st.active] : null; return `<span class="av"><span class="ava">${avatar(pr, 64)}</span>${p ? `<span class="pet">${svgOf(st.active, p)}</span>` : ''}</span>`; }
     _who() {
@@ -9583,12 +9596,12 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       return `<div class="tile" style="--pc:${pcol(pr)}">${btns}${this._wishLine ? this._wishLine(st) : ''}${this._placeBar ? this._placeBar() : ''}<div class="gw"></div><p class="hint">${any ? t.garden : t.gardenEmpty}</p>${this._beds ? this._beds(st) : ''}</div>${this._gardenMore ? this._gardenMore(s, st) : ''}`;
     }
     _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v}</span>`; }
-    _thing(t, st, id) { return `<button class="thing" data-use="${id}">${L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
+    _thing(t, st, id) { return `<button class="thing" data-use="${id}">${MORE_EMO[id] ? `<span style="font-size:26px;line-height:34px;height:34px">${MORE_EMO[id]}</span>` : L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
     _petView(s, t, pr, st, id) {
       const p = fin(st.pets[id]); const steps = (s.pets_cfg || {}).steps || []; const act = id === st.active; const egg = p.step === 0; const cares = act && !egg;
       const col = colOf(p, pcol(pr)); const nx = p.need; const amt = nx != null ? Math.min((s.pets_cfg || {}).spend || 50, st.pts, Math.max(0, nx - p.g)) : 0; const can = nx != null && !p.ready && amt > 0;
       const pills = [...PILLS.map(([k, v]) => [k, `+${v}`]), [DEV, t.it[DEV] && (s.lang === 'en' ? 'whole step' : 'ganze Stufe')]].filter(([k]) => (st.inv[k] || 0) > 0);
-      const have = [...CARE_ITEMS, ...TOYS, 'kissen', 'laterne'].filter((k) => (st.inv[k] || 0) > 0);
+      const have = [...CARE_ITEMS, ...TOYS, 'kissen', 'laterne', ...MORE_CARE].filter((k) => (st.inv[k] || 0) > 0);
       const waiting = !egg && Object.entries(st.pets).find(([, q]) => q.step === 0);
       const hr = new Date().getHours(); const sl = st.sleep || [21, 7]; const napEnd = p.nap ? new Date(p.nap) : null; const napping = !egg && napEnd && napEnd > new Date(); const sleeping = !egg && !napping && (hr >= sl[0] || hr < sl[1]);
       const eggCard = waiting ? `<button class="eggwait" data-gotoegg="${esc(waiting[0])}"><span class="ew">${svgOf(waiting[0], waiting[1])}</span><b>${esc(t.eggWaits)}</b><span class="go">›</span></button>` : '';
@@ -9764,7 +9777,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           return `<div class="ring"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="${r}" fill="none" stroke="#2c323d" stroke-width="5"/><circle cx="24" cy="24" r="${r}" fill="none" stroke="${NEED[n][1]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * v / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 24 24)"/><text x="24" y="29" text-anchor="middle" font-size="15">${NEED[n][0]}</text></svg><b>${v}%</b><small>${esc({ hunger: 'Hunger', durst: s.lang === 'en' ? 'Thirst' : 'Durst', energie: s.lang === 'en' ? 'Energy' : 'Energie', laune: s.lang === 'en' ? 'Mood' : 'Laune' }[n])}</small></div>`; }).join(''); };
         vals(); this._vt = setInterval(vals, 500);
       }
-      const gw = R.querySelector('.gw'); if (gw) this._garden(gw, st);
+      const gw = R.querySelector('.gw'); if (gw) this._garden(gw, st); else if (this._sc) this._sc.vis = false;  // the kept scene rests while another tab is open
       const tw = R.querySelector('.tw2'); if (tw && this._sub && this._sub.tree) { const p = st.pets[this._sub.tree]; L().TREE.render(tw, p.kind, { size: 40, gap: 4, colW: 72, pet: p, fog: (p.art || {}).sight ? null : Math.min(p.step, 3) }); }
     }
     _garden(g, st) {
@@ -9786,15 +9799,23 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         this._gaSvg = [Pt.svgL(1000, 520, 250, Pt.gHedge(pal, -10, 330, 252) + Pt.gHedge(pal, 680, 1010, 252)), Pt.svgL(1000, 520, 506, Pt.gBush(pal, 70, 512, 34) + Pt.gBush(pal, 960, 512, 30)), ...lay.map(([z, s]) => Pt.svgL(1000, 520, z, s))].join('');
       }
       const gsvg = this._gaSvg;
+      // nothing in the garden changed: keep the drawn scene (a new one costs ~280 KB of drawing on every update)
+      const sKey = key + JSON.stringify(mine.map((p) => [p.kind, p.step, lookOf(p)])) + (ban ? ban.length : 0);
+      if (this._placeOverlay) requestAnimationFrame(() => this._placeOverlay(g, st));
+      if (this._gHost && this._gsKey === sKey && this._sc && !this._sc.dead) { g.appendChild(this._gHost); this._hopGarden(this._sc); return; }
+      if (this._sc) this._sc.stop();
       GD.draw = () => ban + gsvg;
       const host = document.createElement('div'); g.appendChild(host);
       const sc = new (L().M.Scene)(host, { geo: GD, labels: false }); sc.social = 0.4; try { sc.setPool(true); } catch (e) { /* no pool */ }
+      this._gHost = host; this._sc = sc; this._gsKey = sKey;
       mine.forEach((p, n) => { const a = sc.add(p.kind, ST[p.step], 120 + ((n * 137) % 760), 300 + ((n * 71) % 180)); { const lk = lookOf(p); if (Object.keys(lk).length) { a.var = { ...lk }; a.deco = [...(lk.deco || [])]; a.key = ''; a.setView('front'); } } });
-      // after "feed all" / "play with all": every garden pet hops once (not with motion Off or the device's reduce motion)
+      this._hopGarden(sc);
+    }
+    // after "feed all" / "play with all" or a wish: every garden pet hops once (not with motion Off or the device's reduce motion)
+    _hopGarden(sc) {
       const still = window.FPMOTIONSET ? window.FPMOTIONSET.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (this._hopAt && Date.now() - this._hopAt < 3000 && !still) { const T0 = L().M.T; sc.actors.forEach((a, n) => { a.q = [T0.pose('', n * 0.12), T0.hopTo(a.x, a.y, a.z || 0, 22, 0.5, 'freut sich'), T0.settle()]; a.cur = null; }); }
       this._hopAt = 0;
-      if (this._placeOverlay) requestAnimationFrame(() => this._placeOverlay(g, st));
     }
     // feed or play with every pet in the garden: one line of feedback, the server decides who gets what
     async _all(kind) {

@@ -91,7 +91,7 @@ if missing:
 
 VERSION = re.search(r'VERSION = "([^"]+)"', (src.parent / "custom_components/family_planer/const.py").read_text()).group(1)
 PETS_FILE = "family-planer-pets.js"
-PET_LIBS = ("pets4", "motion", "header", "world", "tree", "icons", "care", "wheel", "libcss", "plants", "garden_art", "postcard")
+PET_LIBS = ("pets4", "motion", "header", "world", "tree", "icons", "care", "wheel", "libcss", "plants", "garden_art", "postcard_en", "postcard")
 # Tierchen graphics live in their own file and are loaded only when pets are switched on (keeps the planer fast)
 PETS_LOADER = (f"window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => {{"
                f" if (window.FPPETS) {{ res(window.FPPETS); return; }}"

@@ -29,6 +29,12 @@ Pets update in 3 parts: faster care; trips, souvenirs and plants; garden homes, 
 - The wheel field *pet extra* gives no toys any more (treat, energy drink, soap, lucky candy, favourite food or material). Toys you have stay.
 - Pet page tabs: Garden · Pet · Trips · Backpack · Album · Shop. Statistics moved behind the cog.
 - Websocket `family_planer/pet` has the new child actions `feed_all`, `play_all`, `home`, `trip`, `collect`, `plant`, `harvest`, `sell`, `trade`, `buy`, `build`, `deco` and `claim` (no admin needed, like the other pet actions). The server checks every rule, price and amount itself.
+### Performance
+- The garden picture on the pets page is kept when only numbers change (no new drawing on every update). Old motion loops stop when the page is drawn again or closed (before, each redraw left one running in the background).
+- After a care button the bars and counts update at once, also while the animation runs.
+### Fixed
+- Tickle feather, frisbee, trampoline and slide are in *Care & play* on the Pet tab (before only in the backpack).
+- Postcards are in English when Home Assistant is in English (texts, landscape names, stamps). The address shows the child's name, the postmark the current month, the winter border only from December to February.
 ### Tests
 - Garden of 8 (migration, full garden, active pet), feed all, play with all, supply help, no toys from the wheel.
 - Trip rules, balance of finds, finder's reward, badges, swap and sell, plants, every new thing; all new actions as a non-admin user in Home Assistant.

@@ -1305,9 +1305,11 @@
       fit(); new ResizeObserver(fit).observe(host);
       this.vis = true; new IntersectionObserver((e) => { this.vis = e[0].isIntersecting; }).observe(host);
       let last = performance.now();
-      const loop = (now) => { const dt = Math.min(.05, (now - last) / 1000) * this.speed; last = now; if (this.vis) this.tick(dt); requestAnimationFrame(loop); };
+      const loop = (now) => { if (this.dead) return; const dt = Math.min(.05, (now - last) / 1000) * this.speed; last = now; if (this.vis) this.tick(dt); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
+    // a page that throws its scene away stops it (else its loop would run on in the background)
+    stop() { this.dead = true; const all = window.__FPS || []; const i = all.indexOf(this); if (i >= 0) all.splice(i, 1); }
     add(kind, stage, x0, y0, script) { useGeo(this.geo); const [x, y] = this.geo.pond ? dryPt(x0, y0) : [x0, y0]; const a = new Actor(this, kind, stage, x, y, script); this.actors.push(a); const S = SEASONS[this.season]; if (S && S.deco && stage === 'gross') { a.deco = [...S.deco]; a.key = ''; a.setView('front'); } return a; }
     tick(dt) {
       useGeo(this.geo); this.t += dt; this.actors.forEach((a) => a.tick(dt)); this.hooks = this.hooks.filter((h) => !h(dt));
@@ -3118,6 +3120,84 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
 
 })();
 
+// English texts for the postcards (window.FPCARD_EN). postcard.js swaps them in when the planer runs in English.
+// Same structure and same list lengths as the German tables, so the same trip gives the same picture in both languages.
+(() => {
+  window.FPCARD_EN = {
+    // per place: [name, young line, grown line] in the same order as SC[place]
+    sc: {
+      wald: [['Pine forest in the fog', 'So many trees!! Fog!', 'The fog between the pine trees looked like cotton wool.'],
+        ['Autumn forest', 'Leaves! Red! Yellow!!', 'The leaves fall on me like colourful rain.'],
+        ['Magic forest with giant mushrooms', 'Mushrooms so big!! Sparkles!', 'The mushrooms here are bigger than me, and everything sparkles.'],
+        ['Stream with a wooden bridge', 'Bridge! Wobble wobble!', 'I dropped stones into the water from the old wooden bridge. Plop!'],
+        ['Tree house in the forest', 'Tree house!! Way up!', 'I drank tea with an owl in the tree house.'],
+        ['Clearing with deer', 'Saw deer!! Shhh!', 'Two deer had breakfast in the clearing. I was very quiet.']],
+      see: [['Mountain lake with reflection', 'Lake like a mirror!!', 'The lake was so still that the mountains looked at themselves in it.'],
+        ['Water lily pond', 'Frog! Ribbit ribbit!', 'I hopped from lily pad to lily pad and did not fall in once.'],
+        ['Jetty into the lake', 'Jetty! Splash!!', 'I took a run-up and jumped off the jetty into the lake.'],
+        ['Waterfall', 'Water falls!! Loud!', 'The waterfall was so loud that I could not hear my own song.'],
+        ['Campsite by the lake', 'Tent! Fire! Marshmallows!!', 'I toasted marshmallows at the campfire. One got a bit burnt.'],
+        ['Lido with a diving tower', 'Jump! Splash!!', 'I jumped off the diving tower. The belly flop was loud!']],
+      berge: [['Summit above a sea of clouds', 'Way up!! Clouds below!', 'I stood above the clouds, and the summit cross was bigger than me.'],
+        ['Alpine meadow with a hut', 'Cows!! Moo!', 'There was fresh milk on the alp, and the cows had bells on.'],
+        ['Glacier', 'Ice! Brrr!!', 'On the glacier everything was blue and white, and it went crack.'],
+        ['Cable car over the gorge', 'High! Gondola!! Wobbly!', 'The red gondola took me over a huge gorge.'],
+        ['Rope bridge in the mountains', 'Wobbly bridge!!', 'The rope bridge wobbled. I did not look down.'],
+        ['Marmot meadow', 'Marmot whistles!!', 'The marmots whistled when I came. Then they played with me.']],
+      strand: [['Palm beach', 'Sea!! Warm!!', 'The water was turquoise and as warm as a bath.'],
+        ['Lighthouse on the cliffs', 'Tower blinks!!', 'In the evening the lighthouse sent its light across the sea.'],
+        ['Under water', 'Fish!! Blub!', 'With my diving mask I saw fish and corals.'],
+        ['Giant sandcastle', 'Sandcastle!! Big!!', 'I built the biggest sandcastle on the whole beach.'],
+        ['Shipwreck in the bay', 'Pirate ship!! Broken!', 'I found an old pirate ship. The captain was not home.'],
+        ['Beach bar with sunshades', 'Ice cream! Yummy!!', 'The beach bar had ice cream with three scoops. The third one fell off.']],
+      hoehle: [['Crystal cave', 'Sparkles everywhere!!', 'The crystals glowed in all colours, like a rainbow inside the mountain.'],
+        ['Dripstone cave with a lake', 'Drip drip!!', 'There is a lake in the cave, and it glows bright blue.'],
+        ['Lava cave', 'Hot!! Orange!!', 'Glowing lava flows deep down. I only looked from far away!'],
+        ['Secret treasure room', 'Gold!!! Sooo much!', 'With the treasure map I found the secret treasure room!'],
+        ['Grotto with glowing mushrooms', 'Mushrooms glow!!', 'In the grotto the mushrooms glow like little lamps.'],
+        ['River under the ground', 'Boat ride in the dark!', 'I took a little boat through the cave. The lantern wobbled.']],
+    },
+    ort: { wald: ['Forest', 'from the forest'], see: ['Lake', 'from the lake'], berge: ['Mountains', 'from the mountains'], strand: ['Beach', 'from the beach'], hoehle: ['Cave', 'from the cave'] },
+    od: { wald: ['in the forest', 'from the forest'], see: ['at the lake', 'from the lake'], berge: ['in the mountains', 'from the mountains'], strand: ['at the beach', 'from the beach'], hoehle: ['in the cave', 'from the cave'] },
+    stk: { wald: ['I ♥ TREES', '#2e7d32'], see: ['LAKE FAN', '#1565c0'], berge: ['SUMMIT!', '#6d4c41'], strand: ['HOLIDAY!', '#ef6c00'], hoehle: ['BRAVE!', '#6a1b9a'] },
+    w: { card: 'Postcard', greet: 'GREETINGS', air: 'AIR MAIL', misprint: 'MISPRINT!', checked: 'CHECKED', rare: 'RARE', to: 'To:', home: 'In the garden · Family Planer',
+      day: ['MORNING', 'MIDDAY', 'EVENING', 'NIGHT'], comic: ['YAY!', 'LOOK!', 'WOW!', 'HERE!!'] },
+    // fantasy countries for stamps: [name, value, emoji, colour] – same order as LAND in postcard.js
+    land: [['PAWLAND', '3 paws', '🐾', '#ffcc80'], ['MANGO-MANGO', '5 mangos', '🥭', '#fff59d'], ['CLOUDGROVE', '2 clouds', '☁️', '#b3e5fc'], ['BRRR-LAND', '1 icicle', '❄️', '#e1f5fe'], ['SANDGRAINIA', '7 grains', '🐫', '#ffe0b2'],
+      ['COCONIA', '4 nuts', '🥥', '#c8e6c9'], ['VOLCANIA', '9 sparks', '🌋', '#ffccbc'], ['DRAGON VALE', '1 scale', '🐉', '#d1c4e9'], ['TIKI ISLAND', '6 shells', '🗿', '#b2dfdb'], ['PARROTIA', '8 feathers', '🦜', '#f8bbd0']],
+    art: (n) => `${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${String(n).toLowerCase()}`,
+    tx: {
+      hi: { jung: ['Hello {K}!!', 'Yoo-hoo!!!', 'Hiii {K}!!', 'Yippee!!', 'Hello hello!!'], gross: ['Hello {K}!', 'Hey {K}!', 'Hi {K}!', 'Hiya {K}!', 'Best wishes {OV}!', 'Howdy {K}!'], meister: ['Dear {K}!', 'Hello everyone!', 'Hello {K}!', 'Warmest wishes {OV}!', 'Hi {K}!'] },
+      act: {
+        wald: { jung: [['Climbed a tree!!'], ['Counted mushrooms! Sooo many!'], ['A woodpecker goes tok tok tok!'], ['Jumped in the leaves. Crunch crunch!', [1]], ['Giant mushroom! Bigger than me!', [2]], ['Over the bridge! Wobble wobble!', [3]]],
+          gross: [['I climbed a really tall tree.'], ['I counted 47 mushrooms. I did not eat a single one!'], ['A woodpecker knocked a song for me.'], ['I made a pile of leaves and jumped right in.', [1]], ['I hid from the rain under a giant mushroom.', [2]], ['I sailed little leaf boats down the stream.', [3]]],
+          meister: [['Today I climbed the tallest tree. From up there the forest looks like a green sea.', [0, 1]], ['A squirrel showed me where it hides its nuts. I will not tell anyone!'], ['I counted stars all night with an owl.'], ['In the magic forest the mushrooms glow at night. A bit spooky, but pretty.', [2]], ['The stream babbles so loudly that I almost fell asleep listening.', [3]]] },
+        see: { jung: [['Fell in the water! Splash!'], ['A frog went ribbit!!'], ['Skipped stones! 3 times!'], ['Wet feet. Hee hee!'], ['Water falls down! Loud!', [3]]],
+          gross: [['My stone skipped five times across the water. A record!', [0, 1, 2]], ['A frog laughed at me because I fell in the water.', [1, 2]], ['I went on a boat. I was the captain!', [2]], ['The ducks wanted my bread. I shared.', [0, 1, 2]], ['I took a shower under the waterfall. Brrr, cold!', [3]], ['In the lake you see the mountains twice: up high and in the water.', [0]]],
+          meister: [['In the morning there was fog on the lake, and everything was very quiet. Only a fish went blub.', [0, 1, 2]], ['I swam right across the lake. Afterwards I slept like a log.', [0, 2]], ['I had a swimming race with the ducks. They cheated!', [0, 1, 2]], ['Behind the waterfall there is a little cave. Inside you only hear the rushing water.', [3]]] },
+        berge: { jung: [['Way up high!!', [0, 3]], ['Saw a cow! Mooo!', [1]], ['Made a snowball!!', [2]], ['Phew, lots of walking!'], ['Gondola! Wobble!', [3]]],
+          gross: [['I walked all the way to the top. My paws are tired now.', [0]], ['A cow mooed at me. I mooed back.', [1]], ['I built a snowman. His name is Mr Chilly.', [2]], ['From up here the houses look like toys.', [0, 3]], ['I closed my eyes in the gondola. Only a little!', [3]], ['A marmot whistled. I whistled back.', [1, 2]]],
+          meister: [['I stood above the clouds. It felt like I could fly.', [0]], ['A marmot whistled, and I whistled back. Now we are friends.', [1, 2]], ['The path was steep, but the view was worth every step.', [0, 3]], ['There was fresh milk on the alp. The cow winked at me.', [1]], ['The ice cracks under my paws. I walked very carefully.', [2]]] },
+        strand: { jung: [['Built a sandcastle!! Huge!', [0, 3]], ['Wave! Splash! Wet!', [0, 1, 3]], ['Found a shell!!', [0, 2, 3]], ['Ate ice cream. Yummy!', [0, 3]], ['Blub! Fish!!', [2]], ['Tower blinks!!', [1]]],
+          gross: [['I built a sandcastle. Sadly the wave was faster.', [0, 3]], ['A crab walked past me sideways. Very funny!', [0, 3]], ['I lay in the hammock and gave the clouds names.', [0]], ['I have so much sand in my ears that I trickle.', [0, 3]], ['I had a swimming race with a turtle.', [2]], ['A fish stared at me. I stared back.', [2]], ['I climbed all the steps of the lighthouse. Phew!', [1]]],
+          meister: [['I watched the sunset. The sea was all orange.', [0, 1]], ['A seagull wanted my sandwich. We made a deal. The seagull won.', [0, 1, 3]], ['I found a message in a bottle. It was empty, so I am sending you this card.', [0, 3]], ['Under water everything is quiet. Only the fish wave their fins.', [2]], ['The lighthouse blinks all night so that no ship gets lost.', [1]]] },
+        hoehle: { jung: [['Dark!! A bit spooky!'], ['Echo! Echo! Echo!'], ['Sparkly stones!!', [0]], ['Saw a bat!'], ['Hot in here!!', [2]], ['Gold!! Sooo much!', [3]]],
+          gross: [['I shouted "Hello", and the cave shouted back three times.'], ['The stones sparkle like stars.', [0]], ['A bat hung upside down. I tried it too. Dizzy!'], ['It drips everywhere here. Drip, drip, drip.', [1]], ['It is so hot here, my cheeks are all red.', [2]], ['So much gold! I only looked at one coin. Honest!', [3]]],
+          meister: [['Deep in the cave I found a lake as clear as glass.', [1]], ['With the torch the crystals looked like fireworks.', [0]], ['I think a dragon used to live here. But all I found was an old chewing gum.', [2, 3]], ['The lava bubbles like hot soup. I kept my distance.', [2]]] },
+      },
+      witz: { wald: ['Why did the tree go to the dentist? It needed a root canal!', 'What did the tree say to the wind? Leaf me alone!'], see: ['What did the lake say to the duck? Nothing, it just waved!', 'Why are fish so smart? They live in schools!'], berge: ['What did one mountain say to the other? Let us meet in the middle!', 'Why do cows wear bells? Their horns do not work!'], strand: ['Why did the sea say nothing? It was too shore of itself!', 'What do sea monsters eat? Fish and ships!'], hoehle: ['What do bats do all day? They just hang out!', 'Why did the cave sneeze? It had a stalag-cold!'], alle: ['What do you call a sleeping dinosaur? A dino-snore!', 'Why can a bicycle not stand alone? It is two tired!', 'What do cows read? Cattle-logs!', 'What has ears but cannot hear? A cornfield!'] },
+      witzJung: ['What is scarier than a shark? Two sharks!! Hee hee!', 'What do you call a sleepy dino? A dino-snore!! Hee hee!'],
+      witzVor: { gross: ['Know this one? ', 'Joke: ', 'Here is a joke: '], meister: ['A joke for you: ', 'I heard this one on the way: '] },
+      spruch: [['Small paws, big adventures!'], ['Every mountain is just a hill that shows off.', ['berge']], ['The best part of going away is coming home.'], ['Who walks a lot, finds a lot.'], ['After rain comes sunshine. Mostly.'], ['A friend is someone who writes you a postcard.'], ['Even the longest path starts with one step.'], ['Who laughs in the dark is never quite alone.', ['hoehle']], ['The sea makes waves, I take a break.', ['strand']], ['Trees are the best listeners.', ['wald']], ['Water always finds a way. So do I!', ['see']], ['Brave is who keeps going anyway.'], ['Laughing is the best snack.']],
+      spruchVor: { gross: ['', '', 'Saying: '], meister: ['', '', 'My saying of the day: '] },
+      fund: { jung: ['Got {FA} for you!!', 'Found {FA}!!'], gross: ['I am bringing you something: {FA}!', 'Guess what I found: {FA}!', 'I have {FA} in my backpack. For you!'], meister: ['In my backpack I have {FA} for you.', 'I have {FA} for your album.'] },
+      frage: { jung: ['Doing your chores? Super!!', 'Miss you!!'], gross: ['Did you finish your chores? Fingers and paws crossed!', 'Please feed the other pets for me!', 'How are you? I am paw-some!'], meister: ['I hope you had a good day too.', 'Say hello to all the pets in the garden!'] },
+      ps: ['PS: I am hungry.', 'PS: Do not tell anyone, I was a little homesick.', 'PS: I grew a bit!', 'PS: I licked the stamp myself.'],
+      sig: { jung: ['Kisses {N}!!', 'Bye!! {N}', 'Your {N} 🐾', '{N} 🐾🐾'], gross: ['See you soon, your {N} 🐾', 'Bye and kisses, {N}', 'Pawsome wishes, {N}', 'See you later! {N}', 'Your {N}'], meister: ['See you soon, your {N}', 'See you later in the garden! {N}', 'Your {N} 🐾', 'Bye, {N}', 'With a wave of my paw, {N}'] },
+    },
+  };
+})();
+
 // Postcards from trips (Tierchen part 2): one card with picture and text, drawn as SVG from a seed.
 // Ported from the decision round 8 (postkarten8.html, outside the repo). Uses window.P4 (the pets) and the
 // hand-written fonts in frontend/fonts (OFL, bundled – no internet). window.FPCARD.svg(o) -> SVG markup.
@@ -3210,7 +3290,7 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
   const BOMB={wald:['eichhorn','eule','reh'],see:['ente','frosch','biber'],berge:['pony','yeti','eule'],strand:['robbe','flamingo','pinguin'],hoehle:['fledermaus','drache','axolotl']};
   const HATS={wald:['blumenkranz','halstuch','blatt'],see:['strohhut','sonnenbrille','halstuch'],berge:['muetze','schal','skibrille'],strand:['strohhut','sonnenbrille','blumenkranz'],hoehle:['krone','brille','muetze']};
   const FUND={wald:[['🌲','Tannzapfen','souv'],['🌰','Eichel','ruck'],['🪵','Holz','mat']],see:[['🦪','Teichmuschel','souv'],['🪷','Seerosen-Samen','ruck'],['⏳','Sand','mat']],berge:[['🪨','Gipfelstein','souv'],['🌸','Edelweiss-Samen','ruck'],['🪨','Steine','mat']],strand:[['🐚','Muschel','souv'],['🥥','Kokosnuss','ruck'],['⏳','Sand','mat']],hoehle:[['🧊','Tropfstein','souv'],['💠','Kristall-Keim','ruck'],['🌿','Moos','mat']]};
-  const ORT={wald:['Wald','aus dem Wald'],see:['See','vom See'],berge:['Berge','aus den Bergen'],strand:['Strand','vom Strand'],hoehle:['Höhle','aus der Höhle']};
+  let ORT={wald:['Wald','aus dem Wald'],see:['See','vom See'],berge:['Berge','aus den Bergen'],strand:['Strand','vom Strand'],hoehle:['Höhle','aus der Höhle']};
   const STG={jung:'Jungtier',gross:'Gross',meister:'Gross, voll entwickelt'};
   const WETO={wald:['klar','klar','Regen','Regenbogen'],see:['klar','klar','Regen','Regenbogen'],berge:['klar','klar','Regen','Schnee','Regenbogen'],strand:['klar','klar','klar','Regenbogen']};
   function pickWet(o,sc,z){let l=sc.wet||WETO[o];if(z>=2)l=l.filter(w=>w!=='Regenbogen');return pick(l)}
@@ -3264,16 +3344,16 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
     else if(ct==='a')bomb=nest(P4.view(c.bomb,'jung','freut','fly',{noShadow:1}),bx,190,100);
     else if(ct==='u')bomb=nest(P4.view(c.bomb,'jung','freut','fly',{noShadow:1}),bx,150,104);}
    let txt='';const [on,oph]=ORT[c.ort];
-   if(c.frame==='retro')txt=`<text x="300" y="66" text-anchor="middle" font-family="'Lilita One',Impact,sans-serif" font-size="48" textLength="540" lengthAdjust="spacingAndGlyphs" fill="#ffeb3b" stroke="#c2185b" stroke-width="10" paint-order="stroke" transform="rotate(-3 300 60)">GRÜSSE ${oph.toUpperCase()}!</text>`;
-   if(c.frame==='comic'){const bx=Math.min(380,Math.max(20,c.px-100)),bxm=Math.min(bx+170,Math.max(bx+30,c.px)),tx=c.px,ty=Math.max(106,Math.min(c.ptop-2,140));txt=`<g><path d="M${bxm-14} 90 L${tx.toFixed(0)} ${ty.toFixed(0)} L${bxm+14} 90Z" fill="#fff" stroke="#222" stroke-width="3" stroke-linejoin="round"/><rect x="${bx}" y="30" width="200" height="64" rx="16" fill="#fff" stroke="#222" stroke-width="3"/><rect x="${bxm-12}" y="86" width="24" height="10" fill="#fff"/><text x="${bx+100}" y="73" text-anchor="middle" font-family="'Lilita One',Impact,sans-serif" font-size="28" fill="#222">${pick(['JUHUU!','SCHAU MAL!','WOW!','HIER!!'])}</text></g>`}
-   const svg=`<svg viewBox="0 0 600 400" role="img" aria-label="Postkarte ${sc.n}"><defs>${skyG(id,c.z)}<clipPath id="cl${id}"><rect width="600" height="400"/></clipPath></defs><g clip-path="url(#cl${id})">${bg}<g class="petg">${pet}</g>${found}${bomb}${weather(c.w)}${txt}</g></svg>`;
+   if(c.frame==='retro')txt=`<text x="300" y="66" text-anchor="middle" font-family="'Lilita One',Impact,sans-serif" font-size="48" textLength="540" lengthAdjust="spacingAndGlyphs" fill="#ffeb3b" stroke="#c2185b" stroke-width="10" paint-order="stroke" transform="rotate(-3 300 60)">${TW.greet} ${oph.toUpperCase()}!</text>`;
+   if(c.frame==='comic'){const bx=Math.min(380,Math.max(20,c.px-100)),bxm=Math.min(bx+170,Math.max(bx+30,c.px)),tx=c.px,ty=Math.max(106,Math.min(c.ptop-2,140));txt=`<g><path d="M${bxm-14} 90 L${tx.toFixed(0)} ${ty.toFixed(0)} L${bxm+14} 90Z" fill="#fff" stroke="#222" stroke-width="3" stroke-linejoin="round"/><rect x="${bx}" y="30" width="200" height="64" rx="16" fill="#fff" stroke="#222" stroke-width="3"/><rect x="${bxm-12}" y="86" width="24" height="10" fill="#fff"/><text x="${bx+100}" y="73" text-anchor="middle" font-family="'Lilita One',Impact,sans-serif" font-size="28" fill="#222">${pick(TW.comic)}</text></g>`}
+   const svg=`<svg viewBox="0 0 600 400" role="img" aria-label="${TW.card} ${xe(sc.n)}"><defs>${skyG(id,c.z)}<clipPath id="cl${id}"><rect width="600" height="400"/></clipPath></defs><g clip-path="url(#cl${id})">${bg}<g class="petg">${pet}</g>${found}${bomb}${weather(c.w)}${txt}</g></svg>`;
    c.svg=svg;return c}
   const frameHtml=(c)=>{const cap=c.frame==='polaroid'?`<div class="pcap">${c.sc.n} ✿</div>`:'';return `<div class="fr fr-${c.frame}">${c.frame==='polaroid'?'<i class="tape"></i>':''}${c.svg}${cap}</div>`};
 
 
   // ---- Texte: abwechslungsreich, nach Alter (jung einfach, gross normal, meister schön)
-  const OD={wald:['im Wald','aus dem Wald'],see:['am See','vom See'],berge:['in den Bergen','aus den Bergen'],strand:['am Strand','vom Strand'],hoehle:['in der Höhle','aus der Höhle']};
-  const TX={
+  let OD={wald:['im Wald','aus dem Wald'],see:['am See','vom See'],berge:['in den Bergen','aus den Bergen'],strand:['am Strand','vom Strand'],hoehle:['in der Höhle','aus der Höhle']};
+  let TX={
   hi:{jung:['Hallo {K}!!','Huhu!!!','Hiii {K}!!','Juhuu!!','Hallo hallo!!'],gross:['Hallo {K}!','Hey {K}!','Grüezi {K}!','Salü {K}!','Liebe Grüsse {OV}!','Hoi {K}!'],meister:['Liebe {K}!','Grüezi mitenand!','Hallo {K}!','Ganz liebe Grüsse {OV}!','Hoi {K}!']},
   act:{
   // [Text, Szenen] – Szenen = Nummern der Landschaften am Ort, leer = passt überall
@@ -3294,7 +3374,7 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
   const RECENT=[];function npick(list,key){const ok=list.filter(t=>!RECENT.includes(key+t));const t=pick(ok.length?ok:list);RECENT.push(key+t);if(RECENT.length>40)RECENT.shift();return t}
   const ART_ADJ={};
   const wpick=(list)=>{let t=0;for(const [,w] of list)t+=w;let r=R()*t;for(const [v,w] of list){if((r-=w)<0)return v}return list[0][0]};
-  function makeText(c,kid){const s=c.stg,o=c.ort,nm=NAME[c.kind];const si=SC[o].indexOf(c.sc);const fa=FA[c.fund[0][1]]||c.fund[0][1];const fill=t=>t.replace(/\{K\}/g,kid).replace(/\{N\}/g,nm).replace(/\{FA\}/g,fa).replace(/\{F\}/g,c.fund[0][1]).replace(/\{OV\}/g,OD[o][1]).replace(/\{O\}/g,OD[o][0]);
+  function makeText(c,kid){const s=c.stg,o=c.ort,nm=NAME[c.kind];const si=SC[o].indexOf(c.sc);const fa=EN?EN.art(c.fund[0][1]):(FA[c.fund[0][1]]||c.fund[0][1]);const fill=t=>t.replace(/\{K\}/g,kid).replace(/\{N\}/g,nm).replace(/\{FA\}/g,fa).replace(/\{F\}/g,c.fund[0][1]).replace(/\{OV\}/g,OD[o][1]).replace(/\{O\}/g,OD[o][0]);
    const acts=TX.act[o][s].filter(a=>!a[1]||a[1].includes(si)).map(a=>a[0]);if(acts.length<2)acts.push(c.sc.line[s==='jung'?0:1]);const act=R()<.25?c.sc.line[s==='jung'?0:1]:npick(acts,'a');const P=[npick(TX.hi[s],'h'),act];let art='kurz';
    const sp=TX.spruch.filter(a=>!a[1]||a[1].includes(o)).map(a=>a[0]);
    if(s==='jung'){art=wpick([['kurz',25],['fund',40],['witz',15],['frage',20]]);if(art==='fund')P.push(fill(npick(TX.fund.jung,'f')).replace(/^Schau! (\w)/,(m,a)=>'Schau! '+a.toUpperCase()));if(art==='witz')P.push(npick(TX.witzJung,'w'));if(art==='frage')P.push(npick(TX.frage.jung,'q'))}
@@ -3320,11 +3400,11 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
   // ---- Karten-Stil: Papier, Rand, Briefmarke, Stempel, Sticker, Ort-Spur, selten
   const PAPER={creme:{n:'Creme',bg:['#fdf8ec','#f1e6cc']},kraft:{n:'Packpapier',bg:['#dcc096','#c6a272'],ink:'#3b2a17',line:'#a7855a',sub:'#6d5536'},kariert:{n:'Häuschenpapier',bg:['#fbfdff','#e9f1f9'],grid:'#bcd5ee'},rosa:{n:'Rosa',bg:['#fff0f6','#fbdbe8']},nacht:{n:'Nachtblau mit Glitzerstift',bg:['#24305a','#151c38'],ink:'#ffe9a8',line:'#4a5a8e',title:'#ffd54f',sub:'#a9b8e6',addr:'#e8eefc'},alt:{n:'Altes Papier',bg:['#f6ecd2','#dcc795'],stain:1}};
   const BORD={luftpost:'Luftpost-Streifen',zacken:'Zackenrand',tape:'Klebeband-Ecken',sterne:'Sternenrand',punkte:'Punkte',winter:'Winterrand (Dezember)',glitzer:'Glitzer-Rand (selten)'};
-  const LAND=[['PFOTANIEN','3 Pfötli','🐾','#ffcc80'],['MANGO-MANGO','5 Mangos','🥭','#fff59d'],['WOLKENHAIN','2 Wolken','☁️','#b3e5fc'],['BRRR-LAND','1 Eiszapfen','❄️','#e1f5fe'],['SANDKORNIEN','7 Körner','🐫','#ffe0b2'],['KOKOSIEN','4 Nüsse','🥥','#c8e6c9'],['VULKANIEN','9 Funken','🌋','#ffccbc'],['DRACHENTAL','1 Schuppe','🐉','#d1c4e9'],['INSEL TIKI','6 Muscheln','🗿','#b2dfdb'],['PAPAGEIEN','8 Federn','🦜','#f8bbd0']];
+  let LAND=[['PFOTANIEN','3 Pfötli','🐾','#ffcc80'],['MANGO-MANGO','5 Mangos','🥭','#fff59d'],['WOLKENHAIN','2 Wolken','☁️','#b3e5fc'],['BRRR-LAND','1 Eiszapfen','❄️','#e1f5fe'],['SANDKORNIEN','7 Körner','🐫','#ffe0b2'],['KOKOSIEN','4 Nüsse','🥥','#c8e6c9'],['VULKANIEN','9 Funken','🌋','#ffccbc'],['DRACHENTAL','1 Schuppe','🐉','#d1c4e9'],['INSEL TIKI','6 Muscheln','🗿','#b2dfdb'],['PAPAGEIEN','8 Federn','🦜','#f8bbd0']];
   const STAMP={ort:'Ort-Marke mit dem Tierchen',exotisch:'Marke aus einem Fantasie-Land',dreieck:'Dreieck-Marke',rund:'Runde Marke',doppel:'Zwei Marken',gold:'Goldmarke (selten)',fehldruck:'Fehldruck, Tier steht Kopf (sehr selten)'};
   const PMK={rund:'Rundstempel',kasten:'Luftpost-Kasten',express:'EXPRESS',pfote:'Pfoten-Stempel'};
   function cardStyle(c){if(c.style)return c.style;const rare=R();const st={paper:wpick([['creme',30],['kraft',14],['kariert',14],['rosa',12],['nacht',12],['alt',18]]),border:wpick([['luftpost',34],['zacken',16],['tape',16],['sterne',12],['punkte',12],['winter',10]]),stamp:wpick([['ort',30],['exotisch',30],['dreieck',14],['rund',12],['doppel',10],['gold',3],['fehldruck',1.5]]),pm:wpick([['rund',45],['kasten',20],['express',15],['pfote',20]]),sticker:R()<.45&&(c.frame==='klassisch'||c.frame==='zack'),trace:R()<.7,land:pick(LAND)};
-   if(rare<.04){st.border='glitzer';st.rare=1}if(st.stamp==='gold'||st.stamp==='fehldruck')st.rare=1;c.style=st;return st}
+   if(st.border==='winter'&&![11,0,1].includes(new Date().getMonth()))st.border='luftpost';if(rare<.04){st.border='glitzer';st.rare=1}if(st.stamp==='gold'||st.stamp==='fehldruck')st.rare=1;c.style=st;return st}
   const holes=(w,h,bg)=>[...Array(Math.round(w/7.75))].map((_,i)=>`<circle cx="${4+i*7.75}" cy="0" r="2.2" fill="${bg}"/><circle cx="${4+i*7.75}" cy="${h}" r="2.2" fill="${bg}"/>`).join('')+[...Array(Math.round(h/7.8))].map((_,i)=>`<circle cx="0" cy="${3+i*7.8}" r="2.2" fill="${bg}"/><circle cx="${w}" cy="${3+i*7.8}" r="2.2" fill="${bg}"/>`).join('');
   function stampSvg(c,x,y,st){const P=PAPER[st.paper];const bg=P.bg[0];const col=['#ffe082','#b3e5fc','#c8e6c9','#f8bbd0','#d1c4e9'][Object.keys(ORT).indexOf(c.ort)];const [land,val,emo,lc]=st.land;
    const petImg=(x0,y0,w,flip)=>flip?`<g transform="rotate(180 ${x0+w/2} ${y0+w/2})">${nest(P4.svg(c.kind,'jung','freut',{noShadow:1}),x0,y0,w)}</g>`:nest(P4.svg(c.kind,'jung','freut',{noShadow:1}),x0,y0,w);
@@ -3332,17 +3412,17 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
    let g='';
    if(st.stamp==='ort')g=one(`<rect x="7" y="7" width="56" height="58" fill="${col}"/>${petImg(12,10,46)}`,`${ORT[c.ort][0].toUpperCase()} · 80`);
    else if(st.stamp==='exotisch')g=one(`<rect x="7" y="7" width="56" height="58" fill="${lc}"/><text x="35" y="48" text-anchor="middle" font-size="34">${emo}</text><text x="35" y="18" text-anchor="middle" font-size="7" font-family="Roboto" font-weight="900" fill="#333">${land}</text>`,val.toUpperCase());
-   else if(st.stamp==='gold')g=`<defs><linearGradient id="gd${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#d4a017"/><stop offset="1" stop-color="#fff3b0"/></linearGradient></defs>`+one(`<rect x="7" y="7" width="56" height="58" fill="url(#gd${c.id})"/>${petImg(12,10,46)}`,'GOLD · SELTEN','#fff8e1');
-   else if(st.stamp==='fehldruck')g=one(`<rect x="7" y="7" width="56" height="58" fill="${col}"/>${petImg(12,10,46,1)}`,'FEHLDRUCK!');
+   else if(st.stamp==='gold')g=`<defs><linearGradient id="gd${c.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#d4a017"/><stop offset="1" stop-color="#fff3b0"/></linearGradient></defs>`+one(`<rect x="7" y="7" width="56" height="58" fill="url(#gd${c.id})"/>${petImg(12,10,46)}`,'GOLD · ${TW.rare}','#fff8e1');
+   else if(st.stamp==='fehldruck')g=one(`<rect x="7" y="7" width="56" height="58" fill="${col}"/>${petImg(12,10,46,1)}`,TW.misprint);
    else if(st.stamp==='rund')g=`<circle cx="36" cy="44" r="42" fill="#0002"/><circle cx="35" cy="42" r="42" fill="#fff"/><circle cx="35" cy="42" r="42" fill="none" stroke="${bg}" stroke-width="5" stroke-dasharray="3 4"/><circle cx="35" cy="42" r="32" fill="${lc}"/><text x="35" y="54" text-anchor="middle" font-size="30">${emo}</text><text x="35" y="24" text-anchor="middle" font-size="7" font-family="Roboto" font-weight="900" fill="#333">${land}</text><text x="35" y="70" text-anchor="middle" font-size="7" font-family="Roboto" font-weight="700" fill="#555">${val.toUpperCase()}</text>`;
    else if(st.stamp==='dreieck')g=`<path d="M1 86 L37 4 L73 86Z" fill="#0002"/><path d="M0 84 L35 2 L70 84Z" fill="#fff" stroke="${bg}" stroke-width="4" stroke-dasharray="3 4"/><path d="M10 78 L35 18 L60 78Z" fill="${lc}"/><text x="35" y="66" text-anchor="middle" font-size="24">${emo}</text><text x="35" y="80" text-anchor="middle" font-size="6.5" font-family="Roboto" font-weight="900" fill="#333">${land}</text>`;
    else if(st.stamp==='doppel')return `<g transform="translate(${x-62} ${y+6}) rotate(-5 35 42) scale(1.05)">${one(`<rect x="7" y="7" width="56" height="58" fill="${lc}"/><text x="35" y="48" text-anchor="middle" font-size="32">${emo}</text>`,land.slice(0,12))}</g><g transform="translate(${x} ${y}) rotate(4 35 42) scale(1.15)">${one(`<rect x="7" y="7" width="56" height="58" fill="${col}"/>${petImg(12,10,46)}`,`${ORT[c.ort][0].toUpperCase()} · 80`)}</g>`;
    return `<g transform="translate(${x} ${y}) rotate(3 35 42) scale(1.2)">${g}</g>`}
   function postmark(c,x,y,st){const C=st.paper==='nacht'?'#ffccbccc':'#8a1c1cb8';const T=(t,yy,fs,w)=>`<text x="${x}" y="${yy}" text-anchor="middle" font-size="${fs}" font-family="Roboto" font-weight="${w||700}" fill="${C}" stroke="none">${t}</text>`;
-   if(st.pm==='kasten')return `<g transform="rotate(-8 ${x} ${y})" fill="none" stroke="${C}" stroke-width="2.5"><rect x="${x-58}" y="${y-22}" width="116" height="44" rx="4"/><rect x="${x-53}" y="${y-17}" width="106" height="34" rx="2" stroke-width="1"/>${T('LUFTPOST',y-1,13)}${T('PAR AVION · '+c.d+'.12.',y+13,9,500)}</g>`;
+   if(st.pm==='kasten')return `<g transform="rotate(-8 ${x} ${y})" fill="none" stroke="${C}" stroke-width="2.5"><rect x="${x-58}" y="${y-22}" width="116" height="44" rx="4"/><rect x="${x-53}" y="${y-17}" width="106" height="34" rx="2" stroke-width="1"/>${T(TW.air,y-1,13)}${T('PAR AVION · '+c.d+'.'+(new Date().getMonth()+1)+'.',y+13,9,500)}</g>`;
    if(st.pm==='express')return `<g transform="rotate(-12 ${x} ${y})" fill="none" stroke="${st.paper==='nacht'?'#ff8a80':'#c62828cc'}" stroke-width="3"><rect x="${x-56}" y="${y-18}" width="112" height="36" rx="3"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="24" font-family="'Lilita One',Impact,sans-serif" fill="${st.paper==='nacht'?'#ff8a80':'#c62828cc'}" stroke="none" letter-spacing="2">EXPRESS</text></g>`;
-   if(st.pm==='pfote')return `<g transform="rotate(10 ${x} ${y})" fill="none" stroke="${C}" stroke-width="2.5"><circle cx="${x}" cy="${y}" r="36" stroke-dasharray="6 3"/><g fill="${C}" stroke="none"><ellipse cx="${x}" cy="${y+6}" rx="11" ry="9"/><circle cx="${x-13}" cy="${y-7}" r="5"/><circle cx="${x-4}" cy="${y-14}" r="5"/><circle cx="${x+6}" cy="${y-14}" r="5"/><circle cx="${x+14}" cy="${y-6}" r="5"/></g>${T('GEPRÜFT',y+28,8)}${T(ORT[c.ort][0].toUpperCase(),y-24,8)}</g>`;
-   return `<g transform="rotate(-14 ${x} ${y})" fill="none" stroke="${C}" stroke-width="2.5"><circle cx="${x}" cy="${y}" r="38"/><circle cx="${x}" cy="${y}" r="31" stroke-width="1"/>${T(ORT[c.ort][0].toUpperCase(),y-8,11)}${T(c.d+'.12.',y+7,12)}${T('LUFTPOST',y+21,9,400)}<path d="M${x+42} ${y-10} q12 -7 24 0 t24 0 t24 0 M${x+42} ${y+2} q12 -7 24 0 t24 0 t24 0 M${x+42} ${y+14} q12 -7 24 0 t24 0 t24 0" stroke-width="2"/></g>`}
+   if(st.pm==='pfote')return `<g transform="rotate(10 ${x} ${y})" fill="none" stroke="${C}" stroke-width="2.5"><circle cx="${x}" cy="${y}" r="36" stroke-dasharray="6 3"/><g fill="${C}" stroke="none"><ellipse cx="${x}" cy="${y+6}" rx="11" ry="9"/><circle cx="${x-13}" cy="${y-7}" r="5"/><circle cx="${x-4}" cy="${y-14}" r="5"/><circle cx="${x+6}" cy="${y-14}" r="5"/><circle cx="${x+14}" cy="${y-6}" r="5"/></g>${T('${TW.checked}',y+28,8)}${T(ORT[c.ort][0].toUpperCase(),y-24,8)}</g>`;
+   return `<g transform="rotate(-14 ${x} ${y})" fill="none" stroke="${C}" stroke-width="2.5"><circle cx="${x}" cy="${y}" r="38"/><circle cx="${x}" cy="${y}" r="31" stroke-width="1"/>${T(ORT[c.ort][0].toUpperCase(),y-8,11)}${T(c.d+'.'+(new Date().getMonth()+1)+'.',y+7,12)}${T(TW.air,y+21,9,400)}<path d="M${x+42} ${y-10} q12 -7 24 0 t24 0 t24 0 M${x+42} ${y+2} q12 -7 24 0 t24 0 t24 0 M${x+42} ${y+14} q12 -7 24 0 t24 0 t24 0" stroke-width="2"/></g>`}
   function border(W,H,id,st){const P=PAPER[st.paper];const paper=`<defs><radialGradient id="pap${id}" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="${P.bg[0]}"/><stop offset="1" stop-color="${P.bg[1]}"/></radialGradient>${P.grid?`<pattern id="grd${id}" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0 H0 V18" fill="none" stroke="${P.grid}" stroke-width="1"/></pattern>`:''}</defs>`;
    const inner=(m,r)=>`<rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="${r}" fill="url(#pap${id})"/>${P.grid?`<rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" rx="${r}" fill="url(#grd${id})" opacity=".8"/>`:''}${P.stain?`<circle cx="${W*.83}" cy="${H*.8}" r="34" fill="none" stroke="#a0763f" stroke-width="5" opacity=".18"/><circle cx="${W*.86}" cy="${H*.78}" r="30" fill="#a0763f" opacity=".06"/>`:''}`;
    const b=st.border;
@@ -3354,19 +3434,19 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
    if(b==='winter')return paper+`<rect width="${W}" height="${H}" rx="10" fill="#1565c0"/>${[...Array(34)].map((_,i)=>{const t=i/34,per=2*(W+H);let d=t*per,x,y;if(d<W){x=d;y=7}else if(d<W+H){x=W-7;y=d-W}else if(d<2*W+H){x=W-(d-W-H);y=H-7}else{x=7;y=H-(d-2*W-H)}return `<g stroke="#fff" stroke-width="1.6"><path d="M${x-5} ${y} h10 M${x} ${y-5} v10 M${x-3.5} ${y-3.5} l7 7 M${x+3.5} ${y-3.5} l-7 7"/></g>`}).join('')}`+inner(14,6);
    if(b==='glitzer')return paper+`<defs><linearGradient id="gl${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff80ab"/><stop offset=".2" stop-color="#ffd54f"/><stop offset=".4" stop-color="#b9f6ca"/><stop offset=".6" stop-color="#80d8ff"/><stop offset=".8" stop-color="#ea80fc"/><stop offset="1" stop-color="#ff80ab"/></linearGradient></defs><rect width="${W}" height="${H}" rx="10" fill="url(#gl${id})"/>${[...Array(30)].map(()=>`<circle cx="${rnd(0,W)}" cy="${pick([rnd(0,12),rnd(H-12,H)])}" r="${rnd(1,2.5)}" fill="#fff"/>`).join('')}`+inner(13,6);
    return paper+inner(0,6)}
-  const STK={wald:['I ♥ WALD','#2e7d32'],see:['SEE-FAN','#1565c0'],berge:['GIPFEL!','#6d4c41'],strand:['FERIEN!','#ef6c00'],hoehle:['MUTIG!','#6a1b9a']};
+  let STK={wald:['I ♥ WALD','#2e7d32'],see:['SEE-FAN','#1565c0'],berge:['GIPFEL!','#6d4c41'],strand:['FERIEN!','#ef6c00'],hoehle:['MUTIG!','#6a1b9a']};
   function sticker(c,x,y){const [t,col]=STK[c.ort];return `<g transform="rotate(-14 ${x} ${y})"><circle cx="${x+2}" cy="${y+3}" r="34" fill="#0003"/><circle cx="${x}" cy="${y}" r="34" fill="#fff"/><circle cx="${x}" cy="${y}" r="29" fill="${col}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${t.length>7?11:13}" font-family="'Lilita One',Impact,sans-serif" fill="#fff">${t}</text></g>`}
   function trace(c,x,y){const o=c.ort;if(o==='wald')return `<g transform="translate(${x} ${y}) rotate(25)"><path d="M0 -22 Q18 -6 0 22 Q-18 -6 0 -22Z" fill="#e6a23c" opacity=".85"/><path d="M0 -20 V22" stroke="#a5651d" stroke-width="1.5"/></g>`;if(o==='strand')return [...Array(26)].map(()=>`<circle cx="${x+rnd(-26,26)}" cy="${y+rnd(-12,12)}" r="${rnd(.8,1.8)}" fill="#c9a96b" opacity=".8"/>`).join('')+`<text x="${x+14}" y="${y+10}" font-size="18">🐚</text>`;if(o==='see')return `<g transform="translate(${x} ${y})"><path d="M0 -18 Q12 -2 12 6 A12 12 0 0 1 -12 6 Q-12 -2 0 -18Z" fill="#64b5f6" opacity=".55"/><ellipse cx="-4" cy="2" rx="3" ry="5" fill="#fff" opacity=".7"/><path d="M-26 16 q6 -5 12 0 M14 18 q6 -5 12 0" stroke="#64b5f6" stroke-width="2" fill="none" opacity=".5"/></g>`;if(o==='berge')return `<g stroke="#90caf9" stroke-width="2.2" transform="translate(${x} ${y})"><path d="M-14 0 h28 M0 -14 v28 M-10 -10 l20 20 M10 -10 l-20 20"/></g>`;return `<g fill="#3e3a36" opacity=".5" transform="translate(${x} ${y}) rotate(-15)"><ellipse cx="0" cy="6" rx="9" ry="7"/><circle cx="-10" cy="-4" r="4"/><circle cx="-3" cy="-10" r="4"/><circle cx="5" cy="-10" r="4"/><circle cx="11" cy="-3" r="4"/></g>`}
   // quer (Tablet/PC) 1000x620 · hoch (Handy) 600x1000
   function cardSvg(c,T,portrait){const id=c.id||('c'+(++N));c.id=id;const st=cardStyle(c);const P=PAPER[st.paper];const stg=c.stg;let s,ok;
    const photo=(x,y,w)=>`<g><rect x="${x-6}" y="${y-6}" width="${w+12}" height="${w*2/3+12}" fill="#fff"/><rect x="${x-6}" y="${y+w*2/3+6}" width="${w+12}" height="3" fill="#0001"/>${c.svg.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w*2/3}" `)}</g>`;
-   const title=(x,y,fs)=>`<text x="${x}" y="${y}" font-family="'Lilita One', Impact, sans-serif" font-size="${fs}" fill="${P.title||'#c2185b'}">${xe(c.sc.n)}</text><text x="${x}" y="${y+fs*.85}" font-family="Roboto, sans-serif" font-size="${fs*.42}" font-weight="700" letter-spacing="2" fill="${P.sub||'#9b8a6c'}">${ORT[c.ort][0].toUpperCase()} · ${['MORGEN','MITTAG','ABEND','NACHT'][c.z]}${st.rare?' · ✨ SELTEN':''}</text>`;
-   const addr=(x,y,w)=>['An: Mia','Im Garten · Familienplaner'].map((t,i)=>`<text x="${x}" y="${y+i*36}" font-family="Caveat, cursive" font-size="27" fill="${P.addr||P.ink||'#3a2f22'}">${t}</text><line x1="${x}" x2="${x+w}" y1="${y+i*36+8}" y2="${y+i*36+8}" stroke="${P.line||'#d9cbb0'}" stroke-width="1.5"/>`).join('');
+   const title=(x,y,fs)=>`<text x="${x}" y="${y}" font-family="'Lilita One', Impact, sans-serif" font-size="${fs}" fill="${P.title||'#c2185b'}">${xe(c.sc.n)}</text><text x="${x}" y="${y+fs*.85}" font-family="Roboto, sans-serif" font-size="${fs*.42}" font-weight="700" letter-spacing="2" fill="${P.sub||'#9b8a6c'}">${ORT[c.ort][0].toUpperCase()} · ${TW.day[c.z]}${st.rare?` · ✨ ${TW.rare}`:''}</text>`;
+   const addr=(x,y,w)=>[`${TW.to} ${xe(c.kid||'')}`,xe(TW.home)].map((t,i)=>`<text x="${x}" y="${y+i*36}" font-family="Caveat, cursive" font-size="27" fill="${P.addr||P.ink||'#3a2f22'}">${t}</text><line x1="${x}" x2="${x+w}" y1="${y+i*36+8}" y2="${y+i*36+8}" stroke="${P.line||'#d9cbb0'}" stroke-width="1.5"/>`).join('');
    const lc=P.line||'#d9cbb0';const hd=P.sub||'#9b8a6c';
    if(!portrait){const W=1000,H=620;const t=textSvg(T,stg,668,168,300,415,stg==='jung'?40:stg==='meister'?36:32,P.ink);ok=t.ok;
-    s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Postkarte ${xe(c.sc.n)}" class="card">${border(W,H,id,st)}${photo(36,36,592)}${st.sticker?sticker(c,604,62):''}${title(32,484,38)}${st.trace?trace(c,598,505):''}${addr(36,552,590)}<line x1="648" x2="648" y1="40" y2="580" stroke="${lc}" stroke-width="1.5" stroke-dasharray="4 5"/><text x="668" y="58" font-family="Roboto" font-size="11" font-weight="700" letter-spacing="3" fill="${hd}">POSTKARTE</text>${postmark(c,760,108,st)}${stampSvg(c,870,34,st)}${t.svg}</svg>`}
+    s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${TW.card} ${xe(c.sc.n)}" class="card">${border(W,H,id,st)}${photo(36,36,592)}${st.sticker?sticker(c,604,62):''}${title(32,484,38)}${st.trace?trace(c,598,505):''}${addr(36,552,590)}<line x1="648" x2="648" y1="40" y2="580" stroke="${lc}" stroke-width="1.5" stroke-dasharray="4 5"/><text x="668" y="58" font-family="Roboto" font-size="11" font-weight="700" letter-spacing="3" fill="${hd}">${TW.card.toUpperCase()}</text>${postmark(c,760,108,st)}${stampSvg(c,870,34,st)}${t.svg}</svg>`}
    else{const W=600,H=1000;const t=textSvg(T,stg,36,560,528,330,stg==='jung'?40:stg==='meister'?36:32,P.ink);ok=t.ok;
-    s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Postkarte ${xe(c.sc.n)}" class="card">${border(W,H,id,st)}${photo(34,34,532)}${st.sticker?sticker(c,540,58):''}${title(32,436,32)}${postmark(c,350,494,st)}${stampSvg(c,488,412,st)}<line x1="34" x2="566" y1="534" y2="534" stroke="${lc}" stroke-width="1.5" stroke-dasharray="4 5"/>${t.svg}${addr(36,920,528)}</svg>`}
+    s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${TW.card} ${xe(c.sc.n)}" class="card">${border(W,H,id,st)}${photo(34,34,532)}${st.sticker?sticker(c,540,58):''}${title(32,436,32)}${postmark(c,350,494,st)}${stampSvg(c,488,412,st)}<line x1="34" x2="566" y1="534" y2="534" stroke="${lc}" stroke-width="1.5" stroke-dasharray="4 5"/>${t.svg}${addr(36,920,528)}</svg>`}
    return {svg:s,ok}}
   // ---- API for the planer: the same trip always gives the same card
   const STAGE = (step) => (step >= 5 ? 'meister' : step >= 3 ? 'gross' : 'jung');
@@ -3380,13 +3460,21 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     return Promise.all(['Gloria Hallelujah', 'Patrick Hand', 'Caveat'].map((f) => document.fonts.load(`20px '${f}'`).catch(() => null)));
   })());
+  // Language: German tables stay in the code, English comes from postcard_en.js (same order and lengths)
+  const W_DE={card:'Postkarte',greet:'GRÜSSE',air:'LUFTPOST',misprint:'FEHLDRUCK!',checked:'GEPRÜFT',rare:'SELTEN',to:'An:',home:'Im Garten · Familienplaner',day:['MORGEN','MITTAG','ABEND','NACHT'],comic:['JUHUU!','SCHAU MAL!','WOW!','HIER!!']};
+  const DE={ORT,OD,TX,STK,LAND};let TW=W_DE,EN=null;
+  for(const o in SC)SC[o].forEach(x=>{x.de=[x.n,...x.line]});
+  function setLang(lang){const E=lang==='en'?window.FPCARD_EN:null;EN=E||null;TW=E?E.w:W_DE;ORT=E?E.ort:DE.ORT;OD=E?E.od:DE.OD;TX=E?E.tx:DE.TX;STK=E?E.stk:DE.STK;LAND=E?E.land:DE.LAND;
+   for(const o in SC)SC[o].forEach((x,i)=>{const v=E&&E.sc[o]&&E.sc[o][i]||x.de;x.n=v[0];x.line=[v[1],v[2]]})}
   window.FPCARD = {
     STAGE, fonts, ORTE: Object.keys(ORT),
     // o = { seed, ort, kind, step, name, kid, fund: [[emoji, name, 'souv'|'ruck'|'mat'], ...], portrait }
     svg(o) {
+      setLang(o.lang);
       seed = (Math.abs(o.seed | 0) % 2147483646) + 1;
       NAME[o.kind] = o.name || NAME[o.kind] || o.kind;
       const c = make({ ort: o.ort, kind: o.kind, stg: STAGE(o.step || 2), fund: o.fund && o.fund.length ? o.fund : null });
+      c.kid = o.kid || '';
       return cardSvg(c, makeText(c, o.kid || ''), !!o.portrait).svg;
     },
   };
