@@ -12,7 +12,7 @@
       wish: { line: '💭 {n} wünscht sich heute {w}.', done: '✓ {n} hat sich riesig über den Wunsch gefreut!', go: 'Hingehen', yay: '💭 Wunsch erfüllt! {n} hüpft vor Freude.',
         w: { spielen: 'zu spielen', essen: 'etwas zu essen', trinken: 'etwas zu trinken', baden: 'ein Bad', leckerli: 'ein Leckerli' } },
       tree: { title: '🌳 Wunschbaum der Familie', stage: 'Stufe {s} von 10', full: 'Der Wunschbaum ist gross! Jeden Monat mit Ämtli gibt es eine goldene Frucht.',
-        how: 'Jedes Ämtli gibt 2 💧, jeder Pflege-Knopf 1 💧 (an Tagen mit Ämtli). Alle Kinder giessen zusammen.', today: 'Heute gegossen', gift: '🎁 Bei Stufe {s} bekommt jedes Kind: {i}',
+        how: 'Ämtli = 2 💧 · Pflegen = 1 💧. Alle Kinder giessen zusammen.', today: 'Heute gegossen', gift: '🎁 Bei Stufe {s} bekommt jedes Kind: {i}',
         claim: '🎁 Abholen', got: '🎁 Du hast bekommen: {i}', fruit: 'goldene Frucht +{n} ⭐', none: 'noch nichts' },
       pl: { title: '🏡 Lieblingsplätze', hint: 'Hier wohnen deine Tierchen. Jede Stufe = 1 Platz mehr. Gebaut wird mit Material von Ausflügen.',
         name: { teich: 'Teich', kletter: 'Kletterbaum', stein: 'Sonnenstein', wiese: 'Hasenhügel', hoehle: 'Höhle' },
@@ -25,13 +25,13 @@
         none: 'Hier hast du schon alles.', bought: '✓ {n} gekauft!', boughtDeco: '✓ {n} steht jetzt im Garten. Im Garten-Tab kannst du es verschieben.', more: 'Verkaufen kannst du im 🎒 Rucksack (Material, Samen) und im 📖 Album (Doppelte).',
         craftHint: 'Basteln = mit Material statt ⭐.', care: 'Pflege', trip: 'Für Ausflüge' },
       err: { no_material: 'Dafür hast du zu wenig Material.', built: 'Das ist schon fertig gebaut.', bad_place: 'Diesen Platz gibt es nicht.', bad_spot: 'Dort geht es nicht. Such eine freie grüne Stelle.',
-        nothing_to_claim: 'Im Moment gibt es nichts abzuholen.', shop_off: 'Der Laden ist ausgeschaltet.', tree_off: 'Der Wunschbaum ist ausgeschaltet.', no_points: 'Dafür hast du zu wenig ⭐.',
+        nothing_to_claim: 'Im Moment gibt es nichts abzuholen.', bag_full: 'Dein Rucksack ist voll. Das Geschenk wartet, bis wieder Platz ist.', shop_off: 'Der Laden ist ausgeschaltet.', tree_off: 'Der Wunschbaum ist ausgeschaltet.', no_points: 'Dafür hast du zu wenig ⭐.',
         have_it: 'Das hast du schon.', not_for_sale: 'Das gibt es gerade nicht zu kaufen.', no_item: 'Das hast du nicht.' } },
     en: { tab: '🛒 Shop',
       wish: { line: '💭 Today {n} wishes {w}.', done: '✓ {n} loved that the wish came true!', go: 'Go there', yay: '💭 Wish came true! {n} hops with joy.',
         w: { spielen: 'to play', essen: 'something to eat', trinken: 'something to drink', baden: 'a bath', leckerli: 'a treat' } },
       tree: { title: '🌳 Family wish tree', stage: 'Stage {s} of 10', full: 'The wish tree is big! Every month with chores there is a golden fruit.',
-        how: 'Every chore gives 2 💧, every care button 1 💧 (on days with chores). All children water it together.', today: 'Watered today', gift: '🎁 At stage {s} every child gets: {i}',
+        how: 'Chore = 2 💧 · care = 1 💧. All children water it together.', today: 'Watered today', gift: '🎁 At stage {s} every child gets: {i}',
         claim: '🎁 Pick up', got: '🎁 You got: {i}', fruit: 'golden fruit +{n} ⭐', none: 'nothing yet' },
       pl: { title: '🏡 Favourite places', hint: 'Your pets live here. Every stage = room for 1 more. You build with material from trips.',
         name: { teich: 'Pond', kletter: 'Climbing tree', stein: 'Sun stone', wiese: 'Bunny hill', hoehle: 'Cave' },
@@ -44,7 +44,7 @@
         none: 'You have everything here.', bought: '✓ Bought {n}!', boughtDeco: '✓ {n} stands in the garden now. Move it in the garden tab.', more: 'Sell things in the 🎒 backpack (material, seeds) and in the 📖 album (duplicates).',
         craftHint: 'Craft = with material instead of ⭐.', care: 'Care', trip: 'For trips' },
       err: { no_material: 'You do not have enough material.', built: 'This is fully built already.', bad_place: 'This place does not exist.', bad_spot: 'Not there. Find a free green spot.',
-        nothing_to_claim: 'There is nothing to pick up right now.', shop_off: 'The shop is switched off.', tree_off: 'The wish tree is switched off.', no_points: 'You do not have enough ⭐.',
+        nothing_to_claim: 'There is nothing to pick up right now.', bag_full: 'Your backpack is full. The present waits until there is room.', shop_off: 'The shop is switched off.', tree_off: 'The wish tree is switched off.', no_points: 'You do not have enough ⭐.',
         have_it: 'You have this already.', not_for_sale: 'This is not for sale right now.', no_item: 'You do not have this.' } },
   };
   // the grown wish tree is a big drawing: draw it once per stage and season
@@ -54,7 +54,7 @@
   const treeFit = (svg, s) => { const [w, h] = TREE_BOX[Math.max(1, Math.min(10, s))]; const W = Math.max(300, w + 24); const H = Math.max(170, h) + 16; return svg.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${-W / 2} ${24 - H} ${W} ${H}" width="${W}" height="${H}"`); };
 
   window.FPGARDENUI = (H) => {
-    const { esc, call, fmt, L, titleOf, toast, modal, errMsg } = H;
+    const { esc, call, fmt, L, titleOf, modal, errMsg } = H;
     const T = (lang) => TX[lang === 'en' ? 'en' : 'de'];
     const gerr = (g, t, e) => g.err[String((e && e.code) || '').replace(/^pet_/, '')] || errMsg(t, e);
     const seaOf = (iso) => { const m = Number(String(iso || '').slice(5, 7)) || new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'fruehling' : m <= 8 && m >= 6 ? 'sommer' : m >= 9 && m <= 11 ? 'herbst' : 'winter'; };
@@ -68,7 +68,10 @@
       try { const b = v.getBBox(); if (!b.width) return; const m = Math.max(b.width, b.height) * 1.14; v.setAttribute('viewBox', `${b.x + b.width / 2 - m / 2} ${b.y + b.height / 2 - m / 2} ${m} ${m}`); v.setAttribute('data-fit', '1'); } catch (e) { /* not drawn yet */ }
     });
     const mats = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${MICO[k] || k}`).join(' ');
-    const host = (el) => el.shadowRoot.querySelector('.card') || el.shadowRoot;
+    // the message sits on the page body: a new snapshot redraws the card and must not wipe it away
+    const say = (text) => { const d = document.createElement('div'); d.setAttribute('role', 'status'); d.textContent = text;
+      Object.assign(d.style, { position: 'fixed', left: '50%', top: '38%', transform: 'translateX(-50%)', zIndex: '9500', background: '#11141a', color: '#fff', border: '1px solid #F5C542', borderRadius: '12px', padding: '12px 16px', font: '600 15px system-ui', maxWidth: '90vw', textAlign: 'center', boxShadow: '0 6px 24px rgba(0,0,0,.6)' });
+      document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
     const glass = (frac, gold) => {
       const h = Math.round(70 * Math.max(0, Math.min(1, frac)));
       return `<svg viewBox="0 0 60 92" width="60" height="92" aria-hidden="true"><path d="M8 6 h44 l-4 78 q-1 6 -7 6 h-22 q-6 0 -7 -6z" fill="#ffffff14" stroke="#9fd3f5" stroke-width="3"/><clipPath id="gq"><path d="M10 8 h40 l-4 76 q-1 4 -5 4 h-22 q-4 0 -5 -4z"/></clipPath><rect x="0" y="${88 - h}" width="60" height="${h}" fill="${gold ? '#FFC83D' : '#4FB3E8'}" clip-path="url(#gq)"/>${h > 6 ? `<path d="M10 ${88 - h} q10 -4 20 0 t20 0" stroke="#ffffff99" stroke-width="2" fill="none" clip-path="url(#gq)"/>` : ''}<path d="M30 ${Math.max(14, 80 - h)} q-7 9 0 13 q7 -4 0 -13z" fill="#fff" opacity=".8"/></svg>`;
@@ -84,19 +87,19 @@
 .gpr .pi{font-size:26px;text-align:center}.gpr b{font:700 14px system-ui;display:flex;align-items:center;gap:6px}.gpr small{display:block;color:var(--fp-text2,#9aa3b2);font-size:12px;line-height:1.3}
 .dots3{display:inline-flex;gap:3px}.dots3 i{width:9px;height:9px;border-radius:50%;background:var(--fp-bg3,#2c323d);border:1px solid var(--fp-line,#3a404c)}.dots3 i.on{background:#69C350;border-color:#69C350}
 .gpr .ga{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.gpr .ga small{text-align:right}@media (max-width:520px){.gpr{grid-template-columns:34px minmax(0,1fr)}.gpr .ga{grid-column:1/-1;align-items:stretch}.gpr .ga small{text-align:left}}
-.gdk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.gdk>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center;font:700 13px system-ui}.gdk .row2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.gdk .gbtn{min-height:40px;padding:0 10px;font-size:12.5px}
+.gdk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.gdk>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center;font:700 13px system-ui}.gdk .row2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.gdk .gbtn{min-height:44px;padding:0 10px;font-size:12.5px}
 .gpic{display:inline-flex;align-items:center;justify-content:center}.gpic svg{width:100%;height:100%}
 .gplace{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#F5C542 18%,var(--fp-bg1,#232831));border:1px solid #F5C542;font:700 14px system-ui}.gplace span{flex:1}
 .gw{position:relative}.govl{position:absolute;z-index:900;cursor:crosshair}.govl svg{width:100%;height:100%;display:block}
 .shop-off{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.shop-off .gpic{background:color-mix(in srgb,#F5C542 16%,var(--fp-bg1,#232831));border-radius:18px}.shop-off h3{margin:0 0 2px;font:800 18px system-ui}.shop-off .when{display:inline-block;font:700 12.5px system-ui;background:#F5C542;color:#141414;border-radius:6px;padding:2px 8px}.shop-off .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center}.sitem b{font:700 13.5px system-ui}.sitem small{color:var(--fp-text2,#9aa3b2);font-size:12px;min-height:15px}.sitem .gbtn{width:100%;min-height:42px;font-size:13px;white-space:nowrap;padding:0 8px}`;
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center}.sitem b{font:700 13.5px system-ui}.sitem small{color:var(--fp-text2,#9aa3b2);font-size:12px;min-height:15px}.sitem .gbtn{width:100%;min-height:44px;font-size:13px;white-space:nowrap;padding:0 8px}.chips button{min-height:44px}`;
 
     const methods = {
       _gt() { return T((this._snap() || {}).lang); },
       _fitPics() { if (this.shadowRoot) fit(this.shadowRoot); },
       _wishDone(r) {
         if (!r || !r.wish) return; const st = this._snap().pets[this._pid]; const p = st && st.pets[r.wish];
-        this._hopAt = Date.now(); if (p) toast(host(this), fmt(this._gt().wish.yay, { n: titleOf(p, this._t()) }));
+        this._hopAt = Date.now(); if (p) say(fmt(this._gt().wish.yay, { n: titleOf(p, this._t()) }));
       },
       // ---------------------------------------------------------------- garden tab: wish line on top
       _wishLine(st) {
@@ -134,7 +137,7 @@
           const lv = (gd.places || {})[p] || 0; const m = (gd.place_mat || {})[p]; const c = (gd.cost || [])[lv]; const h = inv[m] || 0;
           const who = ((gd.residents || {})[p] || []).filter((k) => st.pets[k] && st.pets[k].step > 0).map((k) => titleOf(st.pets[k], t));
           const dots = `<span class="dots3" aria-label="${lv}/3">${[1, 2, 3].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
-          const act = lv >= 3 ? `<small>${esc(g.pl.done)}</small>` : `<button class="gbtn" data-build="${p}" ${h < c ? 'disabled' : ''}>${esc(fmt(lv ? g.pl.up : g.pl.build, { c, m: `${MICO[m] || ''} ${t.it[m] || m}` }))}</button><small>${esc(fmt(g.pl.have, { h: `${h} ${MICO[m] || ''}` }))}</small>`;
+          const act = lv >= 3 ? `<small>${esc(g.pl.done)}</small>` : `<button class="gbtn sec2" data-build="${p}" ${h < c ? 'disabled' : ''}>${esc(fmt(lv ? g.pl.up : g.pl.build, { c, m: `${MICO[m] || ''} ${t.it[m] || m}` }))}</button><small>${esc(fmt(g.pl.have, { h: `${h} ${MICO[m] || ''}` }))}</small>`;
           return `<div class="gpr"><span class="pi" aria-hidden="true">${PICO[p]}</span><div><b>${esc(g.pl.name[p])} ${dots}</b><small>${esc(g.pl.what[p])}</small>${lv && p !== 'stein' ? `<small>${esc(who.length ? fmt(g.pl.lives, { n: who.join(', ') }) : g.pl.empty)}</small>` : ''}</div><div class="ga">${act}</div></div>`;
         }).join('');
         return `<div class="tile" style="--pc:#A1704A"><div class="sec">${esc(g.pl.title)}</div><p class="hint" style="margin:0 0 8px">${esc(g.pl.hint)}</p><div class="gpl">${rows}</div></div>`;
@@ -162,7 +165,7 @@
       },
       async _placeAt(x, y) {
         const k = this._placeItem; if (!k || this._gbusy) return; const g = this._gt(); const t = this._t(); this._gbusy = true;
-        try { await call(this._store, this._pid, 'deco', { item: k, x, y }); this._placeItem = null; toast(host(this), fmt(g.deco.placed, { n: t.it[k] || k })); this.update(); } catch (e) { toast(host(this), gerr(g, t, e)); }
+        try { await call(this._store, this._pid, 'deco', { item: k, x, y }); this._placeItem = null; say(fmt(g.deco.placed, { n: t.it[k] || k })); this.update(); } catch (e) { say(gerr(g, t, e)); }
         this._gbusy = false;
       },
       _decoInfo(k) {
@@ -200,13 +203,13 @@
         const g = this._gt(); const t = this._t(); if (b) b.disabled = true;
         try {
           await call(this._store, this._pid, 'buy', craft ? { item: k, craft: true } : { item: k });
-          const G = L() && L().GARDEN; toast(host(this), fmt(G && G.has(k) ? g.shop.boughtDeco : g.shop.bought, { n: t.it[k] || k }));
+          const G = L() && L().GARDEN; say(fmt(G && G.has(k) ? g.shop.boughtDeco : g.shop.bought, { n: t.it[k] || k }));
           if (this._markNew && !(G && G.has(k))) this._markNew([k]); this.update();
-        } catch (e) { if (b) b.disabled = false; toast(host(this), gerr(g, t, e)); }
+        } catch (e) { if (b) b.disabled = false; say(gerr(g, t, e)); }
       },
       async _gAct(action, extra, b, ok) {
         const g = this._gt(); const t = this._t(); if (b) b.disabled = true;
-        try { const r = await call(this._store, this._pid, action, extra); if (ok) toast(host(this), ok(r)); if (action === 'claim' && this._markNew) this._markNew((r && r.items) || []); this.update(); } catch (e) { if (b) b.disabled = false; toast(host(this), gerr(g, t, e)); }
+        try { const r = await call(this._store, this._pid, action, extra); if (ok) say(ok(r)); if (action === 'claim' && this._markNew) this._markNew((r && r.items) || []); this.update(); } catch (e) { if (b) b.disabled = false; say(gerr(g, t, e)); }
       },
       // clicks of part 3; true = handled
       _gardenClick(q) {

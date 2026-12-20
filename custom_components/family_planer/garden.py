@@ -224,6 +224,8 @@ def target(stage: int, n_kids: int) -> int:
 def tree_sync(t: dict[str, Any], kids: dict[str, dict[str, Any]], today: date) -> int:
     """Kids = the states of all children with pets switched on. The stage never goes down."""
     drops = tree_drops(t, kids, today)
+    for pid in kids:   # a child who joins later gets no golden fruits of the months before
+        t["kids"].setdefault(pid, {"got": [], "fruit": list(t["fruit"])})
     n = len(kids)
     s = int(t["stage"])
     while s < STAGES and drops >= target(s + 1, n):
@@ -240,23 +242,29 @@ def claim(t: dict[str, Any], st: dict[str, Any], pid: str) -> dict[str, Any]:
     k = t["kids"].setdefault(pid, {"got": [], "fruit": []})
     got: list[str] = []
     pts = 0
+    full = False
     for stage, items in GIFTS.items():
         if stage <= t["stage"] and stage not in k["got"]:
-            k["got"].append(stage)
+            mine = []
             for item, n in items:
                 if item in DECO:
-                    if not st["inv"].get(item):
+                    if not st["inv"].get(item) and item not in _yard(st)["deco"]:
                         st["inv"][item] = 1
-                        got.append(item)
+                        mine.append(item)
                 elif _p.add_item(st, item, n):
-                    got.append(item)
+                    mine.append(item)
+            if mine or all(i in DECO for i, _ in items):   # a full backpack keeps the present for later
+                k["got"].append(stage)
+            else:
+                full = True
+            got += mine
     for m in t["fruit"]:
         if m not in k["fruit"]:
             k["fruit"].append(m)
             pts += GOLD_FRUIT
     k["fruit"] = k["fruit"][-24:]
     if not got and not pts:
-        raise PetError("nothing_to_claim")
+        raise PetError("bag_full" if full else "nothing_to_claim")
     st["pts"] += pts
     return {"items": got, "pts": pts}
 
