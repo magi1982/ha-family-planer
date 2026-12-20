@@ -646,6 +646,11 @@ def home(st: dict[str, Any]) -> list[str]:
     return cast("list[str]", cur)
 
 
+def on_trip(st: dict[str, Any]) -> set[str]:
+    """Pets on a trip right now (trips.py): they keep their garden place, but nobody feeds or plays with them."""
+    return {t["pet"] for t in st.get("trips", []) if t.get("finds") is None}
+
+
 def set_home(st: dict[str, Any], pet_id: str, inside: bool) -> list[str]:
     """The child moves a hatched pet into the garden or out of it (the active pet always stays)."""
     pet = _pet(st, pet_id)
@@ -716,7 +721,7 @@ def supply(st: dict[str, Any], helper: str = "normal", mode: str = "normal") -> 
 
 def feed_all(st: dict[str, Any], now: datetime) -> dict[str, Any]:
     """Food and drinks for every pet in the garden: the hungriest first, one portion at a time, only what is missing."""
-    pets_in = [st["pets"][k] for k in home(st)]
+    pets_in = [st["pets"][k] for k in home(st) if k not in on_trip(st)]
     if not pets_in:
         raise PetError("no_pet")
     given = {"futter": 0, "wasser": 0}
@@ -751,7 +756,7 @@ def play_all(st: dict[str, Any], now: datetime) -> dict[str, Any]:
         raise PetError("no_toy")
     played: list[str] = []
     tired: list[str] = []
-    for k in home(st):
+    for k in [k for k in home(st) if k not in on_trip(st)]:
         p = st["pets"][k]
         if p["v"].get("laune", 0) >= 95:
             continue

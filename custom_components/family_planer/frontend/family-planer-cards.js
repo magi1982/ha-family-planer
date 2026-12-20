@@ -8478,7 +8478,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           deko: ['ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'kuerbislaterne', 'kompass', 'fernglas', 'schatzkarte', 'sternenstein', 'weitblick', 'zauberspiegel', 'traumkristall', 'regenbogenfeder'] };
         const chips = `<div class="chips">${Object.keys(G).map((k) => { const n = dots(G[k]); return `<button data-rchip="${k}" class="${k === chip ? 'on' : ''}" aria-pressed="${k === chip}">${esc(tt.chips[k])}${n ? `<span class="dot">${n}</span>` : ''}</button>`; }).join('')}</div>`;
         const ids = G[chip].filter((k) => chip === 'material' || chip === 'pflanzen' || inv[k] || ['futter', 'wasser'].includes(k));
-        const things = ids.length ? `<div class="things">${ids.map((k) => `<button class="thing rthing ${inv[k] ? '' : 'none'}" data-rinfo="${esc(k)}">${ico(k, 34)}<b>${esc(t.it[k] || k)}</b><span class="tg"></span><i>${inv[k] || 0}×</i>${neu[k] ? '<span class="nd"></span>' : ''}</button>`).join('')}</div>` : `<p class="hint">${esc(tt.empty)}</p>`;
+        const things = ids.length ? `<div class="things">${ids.map((k) => `<button class="thing rthing ${inv[k] ? '' : 'none'}" data-rinfo="${esc(k)}">${k === 'futter' ? L().ICO.icoB(L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel', 34) : ico(k, 34)}<b>${esc(t.it[k] || k)}</b><span class="tg"></span><i>${inv[k] || 0}×</i>${neu[k] ? '<span class="nd"></span>' : ''}</button>`).join('')}</div>` : `<p class="hint">${esc(tt.empty)}</p>`;
         const hint = chip === 'material' ? `<p class="hint">${esc(tt.matHint)}</p>` : chip === 'pflanzen' ? `<p class="hint">${esc(tt.plantHint)}</p>` : '';
         return `${chips}<div class="tile" style="--pc:${{ pflege: '#69C350', pflanzen: '#8BC34A', material: '#A1704A', deko: '#4FA3E0' }[chip]}">${things}${hint}</div>`;
       },
@@ -9353,7 +9353,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const tw = R.querySelector('.tw2'); if (tw && this._sub && this._sub.tree) { const p = st.pets[this._sub.tree]; L().TREE.render(tw, p.kind, { size: 40, gap: 4, colW: 72, pet: p, fog: (p.art || {}).sight ? null : Math.min(p.step, 3) }); }
     }
     _garden(g, st) {
-      const mine = (st.home || []).map((k) => st.pets[k]).filter((p) => p && p.step > 0);
+      const mine = (st.home || []).filter((k) => !(st.away || []).includes(k)).map((k) => st.pets[k]).filter((p) => p && p.step > 0);
       const bar = (() => { const out = []; const walk = (n) => { if (!n || out.length) return; if (n.matches && n.matches('.bar .scn svg')) { out.push(n); return; } if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.children || []) walk(c); }; walk(document.body); return out[0]; })();
       const W0 = L().WORLD; const Pt = W0.parts; const m = new Date().getMonth(); const base = m >= 2 && m <= 4 ? 'fruehling' : m >= 5 && m <= 7 ? 'sommer' : m >= 8 && m <= 10 ? 'herbst' : 'winter'; const pal = { ...W0.PAL[base], base };
       const GD = { ...L().M.GARDEN, pond: { cx: 500, cy: 213, rx: 128, ry: 13 }, roof: { x: 500, y: 236, z: 150 }, y0: 238, y1: 505, slots: { ...L().M.GARDEN.slots, seerose: [[450, 213], [545, 214], [500, 216]] } };

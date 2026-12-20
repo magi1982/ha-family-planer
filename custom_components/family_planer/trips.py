@@ -120,7 +120,8 @@ def badges(st: dict[str, Any]) -> list[str]:
 
 def away(st: dict[str, Any]) -> set[str]:
     """Pets on a trip right now (they keep their garden place and do not get hungry)."""
-    return {t["pet"] for t in _st(st)["trips"] if t.get("finds") is None}
+    _st(st)
+    return cast("set[str]", _p.on_trip(st))
 
 
 # ------------------------------------------------------------------ trips

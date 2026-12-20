@@ -284,3 +284,15 @@ def test_view_has_part_two():
     v = trips.view(st, TODAY)
     assert {"trips", "souv", "badges", "plants", "fx", "suggest", "away"} <= set(v)
     assert len(v["suggest"]) == 3
+
+
+def test_feed_and_play_all_leave_pets_on_a_trip_alone():
+    st = mk(3)
+    st["inv"]["ball"] = 1
+    for p in st["pets"].values():
+        p["v"].update({"hunger": 30, "laune": 30})
+    trips.start(st, "p1", "wald", 1, TODAY)
+    res = pets.feed_all(st, NOW)
+    assert res["pets"] == 2 and st["pets"]["p1"]["v"]["hunger"] == 30
+    res = pets.play_all(st, NOW)
+    assert "p1" not in res["played"]

@@ -219,7 +219,7 @@
           deko: ['ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'kuerbislaterne', 'kompass', 'fernglas', 'schatzkarte', 'sternenstein', 'weitblick', 'zauberspiegel', 'traumkristall', 'regenbogenfeder'] };
         const chips = `<div class="chips">${Object.keys(G).map((k) => { const n = dots(G[k]); return `<button data-rchip="${k}" class="${k === chip ? 'on' : ''}" aria-pressed="${k === chip}">${esc(tt.chips[k])}${n ? `<span class="dot">${n}</span>` : ''}</button>`; }).join('')}</div>`;
         const ids = G[chip].filter((k) => chip === 'material' || chip === 'pflanzen' || inv[k] || ['futter', 'wasser'].includes(k));
-        const things = ids.length ? `<div class="things">${ids.map((k) => `<button class="thing rthing ${inv[k] ? '' : 'none'}" data-rinfo="${esc(k)}">${ico(k, 34)}<b>${esc(t.it[k] || k)}</b><span class="tg"></span><i>${inv[k] || 0}×</i>${neu[k] ? '<span class="nd"></span>' : ''}</button>`).join('')}</div>` : `<p class="hint">${esc(tt.empty)}</p>`;
+        const things = ids.length ? `<div class="things">${ids.map((k) => `<button class="thing rthing ${inv[k] ? '' : 'none'}" data-rinfo="${esc(k)}">${k === 'futter' ? L().ICO.icoB(L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel', 34) : ico(k, 34)}<b>${esc(t.it[k] || k)}</b><span class="tg"></span><i>${inv[k] || 0}×</i>${neu[k] ? '<span class="nd"></span>' : ''}</button>`).join('')}</div>` : `<p class="hint">${esc(tt.empty)}</p>`;
         const hint = chip === 'material' ? `<p class="hint">${esc(tt.matHint)}</p>` : chip === 'pflanzen' ? `<p class="hint">${esc(tt.plantHint)}</p>` : '';
         return `${chips}<div class="tile" style="--pc:${{ pflege: '#69C350', pflanzen: '#8BC34A', material: '#A1704A', deko: '#4FA3E0' }[chip]}">${things}${hint}</div>`;
       },
