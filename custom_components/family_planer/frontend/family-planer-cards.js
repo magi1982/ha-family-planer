@@ -8341,7 +8341,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     seestern: ['Seestern', 'Verliert ein Seestern einen Arm, wächst er wieder nach.', 'Starfish', 'When a starfish loses an arm, it grows back.'],
     schneckenhaus: ['Schneckenhaus', 'Das Haus wächst mit der Schnecke mit.', 'Snail shell', 'The shell grows together with the snail.'],
     seeglas: ['Seeglas', 'Seeglas war einmal eine Flasche. Die Wellen haben es weich geschliffen.', 'Sea glass', 'Sea glass was once a bottle. The waves made it soft and smooth.'],
-    bernstein: ['Bernstein', 'Bernstein ist versteinertes Baumharz und Millionen Jahre alt.', 'Amber', 'Amber is old tree resin that turned to stone millions of years ago.'],
+    bernstein: ['Bernstein', 'Bernstein ist uraltes, hart gewordenes Baumharz – Millionen Jahre alt.', 'Amber', 'Amber is old tree resin that turned to stone millions of years ago.'],
     tropfstein: ['Tropfstein', 'Ein Tropfstein wächst nur etwa 1 Zentimeter in 100 Jahren.', 'Dripstone', 'A dripstone grows only about 1 centimetre in 100 years.'],
     leuchtpilz: ['Leuchtpilz', 'Manche Pilze leuchten im Dunkeln ganz von allein.', 'Glowing mushroom', 'Some mushrooms glow in the dark all by themselves.'],
     urzeitzahn: ['Urzeit-Zahn', 'Haie verlieren im Leben tausende Zähne – darum findet man so viele.', 'Ancient tooth', 'Sharks lose thousands of teeth in their life – so you find many.'],
