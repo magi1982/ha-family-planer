@@ -330,6 +330,81 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
   window.FPHOUSE = { DEFAULT, OPTIONS, PRESETS, WALL, ROOF, SHUT, clean, use, current, draw, drawPond, geo, features, toHeader, shape };
 })();
 
+// Kopfbild trees (0.27.0, Tierchen-Update part 3): one tree painter for the header and the pet garden.
+// Branches are filled, tapering shapes; the crown is made of leaf clouds with light and shadow (tree14 from the design rounds).
+// Runde 14: schöner Baum-Zeichner. Äste = gefüllte, sich verjüngende Formen; Krone = Laub-Wolken mit Licht/Schatten.
+(function(G){
+const rng=seed=>{let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}};
+const f=n=>Math.round(n*10)/10;
+// Ast-Modell: Stamm + rekursive Äste, asymmetrisch
+function model(o){const R=rng(o.seed);const segs=[];
+ const grow=(x,y,a,len,w,d,par)=>{const bend=(R()-.5)*o.bend;const ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*len;
+  const mx=(x+ex)/2+Math.cos(a+1.5708)*len*bend,my=(y+ey)/2+Math.sin(a+1.5708)*len*bend+len*.05*d*o.droop;
+  const s={x,y,mx,my,ex,ey,w,we:w*.35,d,a,len,kids:[],par};segs.push(s);if(d>=o.depth)return s;
+  const n=d===0?o.n0:(R()<o.p3?3:2);const kw=[];
+  for(let i=0;i<n;i++){const main=i===Math.floor(R()*n);const sp=(d===0?o.sp0:o.sp)*(.75+R()*.5);
+   let na=a+(n===1?0:(i/(n-1)-.5)*2*sp)+(R()-.5)*.35;const up=d<2?o.up:o.up*.45;na=na*(1-up)+(-1.5708)*up;
+   const share=(main?.76:.56)*(d>=2?.92:1);const k=grow(ex,ey,na,len*(main?.8:.66)*(.85+R()*.3),w*share,d+1,s);s.kids.push(k);kw.push(k.w)}
+  s.we=Math.max(...kw);return s};
+ const t=grow(0,0,-1.5708+(o.lean||0),o.trunk,o.w,0,null);return {segs,trunk:t}}
+const q=(s,t)=>({x:(1-t)*(1-t)*s.x+2*t*(1-t)*s.mx+t*t*s.ex,y:(1-t)*(1-t)*s.y+2*t*(1-t)*s.my+t*t*s.ey});
+// Ast als gefüllte Form, die sich verjüngt
+function limb(s,col,flare){const N=8,L=[],Rr=[];for(let i=0;i<=N;i++){const t=i/N,p=q(s,t),p2=q(s,Math.min(1,t+.01)),p1=q(s,Math.max(0,t-.01));const dx=p2.x-p1.x,dy=p2.y-p1.y,l=Math.hypot(dx,dy)||1;
+  let w=(s.w+(s.we-s.w)*t)/2;if(flare)w*=1+Math.pow(1-t,4)*.9;L.push([p.x-dy/l*w,p.y+dx/l*w]);Rr.push([p.x+dy/l*w,p.y-dx/l*w])}
+ const pts=L.concat(Rr.reverse());return `<path d="M${pts.map(p=>f(p[0])+' '+f(p[1])).join(' L')}Z" fill="${col}"/><circle cx="${f(s.ex)}" cy="${f(s.ey)}" r="${f(s.we/2)}" fill="${col}"/>`}
+// Schattenseite (rechts) etwas dunkler
+function limbShade(s,col){const N=8,A=[],B=[];for(let i=0;i<=N;i++){const t=i/N,p=q(s,t),p2=q(s,Math.min(1,t+.01)),p1=q(s,Math.max(0,t-.01));const dx=p2.x-p1.x,dy=p2.y-p1.y,l=Math.hypot(dx,dy)||1;const w=(s.w+(s.we-s.w)*t)/2;
+  A.push([p.x+dy/l*w*.15,p.y-dx/l*w*.15]);B.push([p.x+dy/l*w,p.y-dx/l*w])}
+ const side=Math.cos(s.a+1.5708)>0?1:-1;const pts=A.concat(B.reverse());return `<path d="M${pts.map(p=>f(p[0])+' '+f(p[1])).join(' L')}Z" fill="${col}" opacity=".55"/>`}
+// Laub-Wolke: Kreis + Kranz aus Kreisen = weicher, gewellter Rand
+function blob(cx,cy,r,R,k){let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r*.78)}"/>`;const n=k||9,ph=R()*6.28;
+ for(let i=0;i<n;i++){const a=ph+i/n*6.28,rr=r*(.36+R()*.16),d=r*.66+(R()-.5)*r*.1;o+=`<circle cx="${f(cx+Math.cos(a)*d)}" cy="${f(cy+Math.sin(a)*d*.86)}" r="${f(rr)}"/>`}return o}
+function lobes(cx,cy,r,R,n,arc){// gewellte Form; arc = nur obere Hälfte betonen
+ let o=`<ellipse cx="${f(cx)}" cy="${f(cy+r*.08)}" rx="${f(r*.8)}" ry="${f(r*.7)}"/>`;const ph=R()*6.28;
+ for(let i=0;i<n;i++){const a=ph+i/n*6.28+(R()-.5)*.5;const up=Math.sin(a)<0;const rr=r*(up?.34+R()*.2:.3+R()*.1),d=r*(.62+R()*.12);o+=`<circle cx="${f(cx+Math.cos(a)*d)}" cy="${f(cy+Math.sin(a)*d*.82)}" r="${f(rr)}"/>`}return o}
+function canopy(clumps,cols,seed){let back='',front='';
+ const X0=Math.min(...clumps.map(c=>c.x-c.r*.7)),X1=Math.max(...clumps.map(c=>c.x+c.r*.7)),Y0=Math.min(...clumps.map(c=>c.y-c.r*.5)),Y1=Math.max(...clumps.map(c=>c.y+c.r*.5));back+=`<ellipse cx="${f((X0+X1)/2)}" cy="${f((Y0+Y1)/2)}" rx="${f((X1-X0)/2*.72)}" ry="${f((Y1-Y0)/2*.6)}" fill="${cols[3]}"/>`;
+ clumps.forEach((c,i)=>{const sd=seed*31+i*97;
+  back+=`<g fill="${cols[3]}">${lobes(c.x+c.r*.05,c.y+c.r*.12,c.r*1.04,rng(sd),11)}</g>`;
+  front+=`<g fill="${cols[2]}">${lobes(c.x,c.y,c.r,rng(sd),11)}</g><g fill="${cols[1]}">${lobes(c.x-c.r*.1,c.y-c.r*.14,c.r*.8,rng(sd+1),9)}</g><g fill="${cols[0]}">${lobes(c.x-c.r*.26,c.y-c.r*.34,c.r*.46,rng(sd+2),7)}</g>`});
+ return back+front}
+// Laub-Wolken an Ast-Enden der Tiefe dd
+function clumpsOf(M,dd,minR,maxR){const out=[];maxR=maxR||95;
+ const ext=s=>{let xs=[s.ex],ys=[s.ey];const walk=k=>{xs.push(k.ex);ys.push(k.ey);k.kids.forEach(walk)};s.kids.forEach(walk);
+  return {x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2,r:Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))/2*1.25}};
+ const visit=s=>{const e=ext(s);if(e.r>maxR&&s.kids.length){s.kids.forEach(visit);return}out.push({x:e.x,y:e.y,r:Math.min(maxR,Math.max(minR,e.r))})};
+ M.segs.filter(s=>s.d===dd||(s.d<dd&&!s.kids.length)).forEach(visit);return out.sort((a,b)=>a.y-b.y)}
+G.T14={rng,model,limb,limbShade,canopy,clumpsOf,blob,q,f};
+})(typeof window!=='undefined'?window:globalThis);
+
+(function () {
+  const T14 = window.T14;
+  const MEMO = {};
+  // the header draws the same trees again and again: the branch model of a seed is computed once
+  const MODEL = (seed) => MEMO[seed];
+  const pt=(s,t)=>({x:(1-t)*(1-t)*s.x+2*t*(1-t)*s.mx+t*t*s.ex,y:(1-t)*(1-t)*s.y+2*t*(1-t)*s.my+t*t*s.ey});
+  function snowCaps(segs,minW){return segs.filter(s=>s.d>=1&&s.d<=3&&Math.abs(Math.cos(s.a))>.3).map(s=>{const p1=pt(s,.35),p2=pt(s,.9),w=Math.max(minW,s.w);return `<path d="M${p1.x} ${p1.y-w*.5} Q${(p1.x+p2.x)/2} ${Math.min(p1.y,p2.y)-w*.9} ${p2.x} ${p2.y-w*.5}" stroke="#fff" stroke-width="${Math.max(minW*.7,w*.32)}" fill="none" stroke-linecap="round"/>`}).join('')}
+  const PALC={fruehling:['#c4e87e','#98d35c','#6fbb48','#4e9a3a'],sommer:['#a5d65a','#7cc04a','#58a63c','#3e8a33'],herbst:['#ffd166','#f6a23a','#e5793a','#bf5528'],winter:null};
+  const BARK='#7b5233',BARKD='#5e3d25';
+const kopfTree=(x,y,s,jz,seed,kind)=>{const win=jz==='winter';
+ const cols=kind==='ahorn'?({fruehling:['#ffb38a','#f08a52','#e86a38','#c94a26'],sommer:['#f0905a','#e86a38','#d9572e','#b23f22'],herbst:['#ffb04a','#F08A3D','#E5483B','#a8281f'],winter:null})[jz]:PALC[jz];
+ const M=MODEL(seed)||T14.model({seed,trunk:110,w:52,depth:5,n0:3,sp0:.55,sp:.5,p3:.35,up:.38,bend:.25,droop:.6});const segs=M.segs.slice().sort((a,b)=>a.d-b.d);const tipW=q=>q.kids.length?q.we:Math.max(1.5,q.w*.3);
+ let g=segs.map(q=>T14.limb({...q,we:tipW(q)},BARK,q.d===0)).join('');
+ g+=cols?T14.canopy(T14.clumpsOf(M,2,75,125),cols,seed):snowCaps(M.segs,4);
+ if(cols&&kind==='apfel'){const CL=T14.clumpsOf(M,2,75,125);g+=CL.slice(0,7).map((c,i)=>`<circle cx="${c.x+((i*37)%20-10)}" cy="${c.y+8}" r="12" fill="${jz==='fruehling'?'#FF9EC8':'#e53935'}"/>`).join('')}
+ return `<g transform="translate(${x} ${y}) scale(${s*.13})">${g}</g>`};
+
+  window.FPKOPFTREE = (x, y, s, jz, seed, kind) => {
+    const key = [x, y, s, jz, seed, kind].join('|');
+    if (!MEMO['t' + key]) {
+      if (!MEMO[seed]) MEMO[seed] = T14.model({ seed, trunk: 110, w: 52, depth: 5, n0: 3, sp0: .55, sp: .5, p3: .35, up: .38, bend: .25, droop: .6 });
+      MEMO['t' + key] = kopfTree(x, y, s, jz, seed, kind);
+    }
+    return MEMO['t' + key];
+  };
+  window.FPTREEKIT = { PALC, BARK, BARKD, pt, snowCaps };
+})();
+
 // ---------------------------------------------------------------------------------------------------------
 // Seasons & weather: animated header scene, page background, band, check effect and suggestions.
 // Everything is drawn from data (season from the server, weather from the HA weather entity) – no images.
@@ -417,6 +492,8 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
     return g + '</g>';
   };
   const leafTree = (x, y, s, jz, r, sway) => {
+    // 0.27.0: the new, fuller trees (trees.js); the old flat tree stays as fallback
+    if (window.FPKOPFTREE) return `<g class="${sway ? 'sw' : ''}" style="transform-origin:${x}px ${y}px">${window.FPKOPFTREE(x, y, s * .8, jz, 1630 + Math.round(x), 'blatt')}</g>`;
     const crown = { fruehling: ['#7cc36a', '#ffc4dc'], sommer: ['#3f9a3a', null], herbst: ['#d9792b', '#b84a24'], winter: [null, null] }[jz] || ['#3f9a3a', null];
     let g = `<g transform="translate(${x} ${y}) scale(${s})"><g class="${sway ? 'sw' : ''}" style="transform-origin:0 0">`;
     g += '<path d="M-3 0 L-2 -34 M-2 -22 L-14 -36 M-2 -26 L12 -40 M-2 -34 L-6 -46" stroke="#6b4a2e" stroke-width="5" stroke-linecap="round" fill="none"/>';
@@ -428,6 +505,7 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
   };
   // our garden right of the own house: a big apple tree, a smaller red maple and a flower bed (white & violet in summer)
   const appleTree = (x, y, s, jz, snow, r) => {
+    if (window.FPKOPFTREE) return `<g class="fpgt">${window.FPKOPFTREE(x, y, s * 1.25, jz, 289, 'apfel')}</g>`;
     let g = `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="transform-origin:0 0">`;
     g += '<path d="M-2 0 C -3 -14 -1 -24 -2 -30 M-2 -24 C -10 -30 -18 -32 -24 -40 M-2 -27 C 6 -33 14 -36 22 -44 M-2 -30 C -4 -38 -2 -44 0 -52" stroke="#6e4b30" stroke-width="5" stroke-linecap="round" fill="none"/>';
     if (jz === 'winter') {
@@ -444,6 +522,7 @@ window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((r
     return g + '</g>';
   };
   const redMaple = (x, y, s, jz, snow) => {
+    if (window.FPKOPFTREE) return `<g class="fpgt">${window.FPKOPFTREE(x, y, s, jz, 2986, 'ahorn')}</g>`;
     let g = `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="transform-origin:0 0;animation-delay:-1.3s">`;
     g += '<path d="M0 0 L0 -22 M0 -14 L-10 -24 M0 -17 L9 -27" stroke="#5a3a28" stroke-width="4" stroke-linecap="round" fill="none"/>';
     if (jz === 'winter') {
@@ -6151,7 +6230,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       open: 'Noch zu gewinnen', fam: 'Familie', per: { week: 'jede Woche', month: 'jeden Monat', reach: 'beim Erreichen', day: 'jeden Tag' }, lead: 'Vorne: {n}', noLead: 'Noch niemand vorne',
       units: { pct: '{n} %', days: '{n} Tage', chores: '{n} Ämtli' }, worth: '+{n} Münzen', addFor: 'Belohnung', saving: 'Spart für', waiting: 'Wartet auf Freigabe',
       ready: 'Jetzt einlösbar', inDays: 'in ca. {n} Tagen', inDay: 'morgen', noPace: 'noch keine Prognose', nothing: 'Noch nichts am Laufen',
-      fc: 'Prognose', fcFam: 'Familienschnitt ({p} Münzen/Tag): ca. {n} Tage', fcNow: 'jetzt', awards: 'Auszeichnungen', noAw: 'Noch keine – siehe oben, was es zu gewinnen gibt.' },
+      fc: 'Prognose', fcFam: 'Familienschnitt ({p} Münzen/Tag): ca. {n} Tage', fcNow: 'jetzt', awards: 'Auszeichnungen', noAw: 'Noch keine – siehe oben, was es zu gewinnen gibt.',
+      cups: 'Meine Pokale', cupYear: 'Schuljahr {y}', cupLvl: 'Level {n}', cupNow: 'läuft noch', cupHint: 'Pro Schuljahr zählt das beste Level.' },
     en: { title: 'Coins & rewards', pts: 'coins', lvl: 'Level', next: '{n} more to level {l}', max: 'Highest level reached!',
       shop: 'Rewards for {name}', shopAll: 'All rewards', forAll: 'For everyone', pickHint: 'Tap a person to see and redeem their rewards.', forOnly: 'only for {n}', redeem: 'Redeem', missing: '{n} coins to go', approval: 'needs approval', noapproval: 'instant',
       week: 'max. {n}× per week', none: 'No rewards yet. Add one with "+ Reward" on a person (parent PIN); with nobody chosen in the dialog it is for everyone.',
@@ -6170,7 +6250,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       open: 'Still to win', fam: 'Family', per: { week: 'every week', month: 'every month', reach: 'when reached', day: 'every day' }, lead: 'Ahead: {n}', noLead: 'Nobody ahead yet',
       units: { pct: '{n} %', days: '{n} days', chores: '{n} chores' }, worth: '+{n} points', addFor: 'Reward', saving: 'Saving for', waiting: 'Waiting for approval',
       ready: 'Can be redeemed now', inDays: 'in about {n} days', inDay: 'tomorrow', noPace: 'no forecast yet', nothing: 'Nothing running yet',
-      fc: 'Forecast', fcFam: 'Family average ({p} points/day): about {n} days', fcNow: 'now', awards: 'Awards', noAw: 'None yet – see above what there is to win.' },
+      fc: 'Forecast', fcFam: 'Family average ({p} points/day): about {n} days', fcNow: 'now', awards: 'Awards', noAw: 'None yet – see above what there is to win.',
+      cups: 'My trophies', cupYear: 'School year {y}', cupLvl: 'Level {n}', cupNow: 'still running', cupHint: 'The best level of every school year counts.' },
   };
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
   const COLOR = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#69C350');
@@ -6305,6 +6386,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const detail = sel ? `<div class="sec">${esc(T.awards)} · ${esc(sel.name)}</div>${selAw.length ? `<div class="oas">${selAw.map((a) => { const tx = AWT[a.id] || [a.id, ''];
           const f = (x) => String(x).replace(/\{n\}/g, a.value == null ? '' : a.value).replace('{t}', et);
           return `<div class="oa won" style="--mc:${COLOR(a.color)}">${medal(a, true)}<div class="ot"><b>${esc(f(tx[0]))}</b><span>${esc(f(tx[1]))}</span>${a.since ? `<span class="om"><em>${esc(String(a.since).slice(0, 10).split('-').reverse().join('.'))}</em></span>` : ''}</div></div>`; }).join('')}</div>` : `<div class="hint2">${esc(T.noAw)}</div>`}` : '';
+      // "Meine Pokale": the best level of every school year (levels.py keeps it), the running year with a dashed edge
+      const TIERC = [[21, '#E0115F'], [16, '#7FDBFF'], [11, '#F5C542'], [6, '#C9D1D9'], [1, '#CD8A4E']];
+      const best = sel ? Object.entries((pts[sel.id] || {}).best || {}).filter(([k, n]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && Number(n) > 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)) : [];
+      const cupOf = ([k, n], i) => { const y = Number(k.slice(0, 4)); const c = (TIERC.find(([f]) => Number(n) >= f) || TIERC[4])[1];
+        return `<div class="cup${i === 0 ? ' now' : ''}" style="--mc:${c}"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M14 8 h20 v10 a10 10 0 0 1 -20 0z" fill="var(--mc)"/><path d="M14 11 h-5 a5 5 0 0 0 5 9 M34 11 h5 a5 5 0 0 1 -5 9" stroke="var(--mc)" stroke-width="3" fill="none"/><rect x="21" y="27" width="6" height="7" fill="var(--mc)"/><rect x="15" y="34" width="18" height="5" rx="2" fill="var(--mc)"/><path d="M19 11 v6" stroke="#fff" stroke-width="2" opacity=".5"/></svg>
+          <span><b>${esc(fmt(T.cupLvl, { n: Number(n) }))}</b><em>${esc(fmt(T.cupYear, { y: `${y}/${String(y + 1).slice(2)}` }))}${i === 0 ? ` · ${esc(T.cupNow)}` : ''}</em></span></div>`; };
+      const cups = best.length ? `<div class="sec">${esc(T.cups)} · ${esc(sel.name)}</div><div class="cups">${best.map(cupOf).join('')}</div><div class="hint2">${esc(T.cupHint)}</div>` : '';
       const avail = sel ? (pts[sel.id] || {}).available || 0 : 0;
       const rw = !sel ? s.rewards : s.rewards.filter((r) => !r.persons || !r.persons.length || r.persons.includes(sel.id));
       const pen = (r) => `<button class="pen" data-redit="${esc(r.id)}" title="${esc(T.edit)}" aria-label="${esc(T.edit)}"><ha-icon icon="mdi:pencil-outline"></ha-icon></button>`;
@@ -6362,6 +6450,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         .run span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.run b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.run em{font-style:normal;font-size:11px;color:var(--fp-text2,#999)}
         .run.w{border:1px dashed #e0a84f}.run.w>ha-icon{color:#e0a84f}.run.none{color:var(--fp-text3,#777);font-size:12px;justify-content:center}
         .add1{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:10px;border:1px dashed var(--fp-line,#4a4a4a);background:transparent;color:var(--fp-text2,#bbb);font:inherit;font-size:13px;cursor:pointer}
+        .cups{display:flex;flex-wrap:wrap;gap:10px}.cup{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:12px;background:var(--fp-bg2,#232323);border:2px solid var(--mc)}.cup.now{border-style:dashed}.cup span{display:flex;flex-direction:column}.cup b{font-size:15px}.cup em{font-style:normal;font-size:12px;color:#9aa3b2}
         .oas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
         .oa{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--fp-bg2,#232323);border:0;box-shadow:inset 0 3px 0 var(--mc)}
         .oa:not(.won) .md{filter:saturate(.75)}.ot{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.ot b{font-size:14px}.ot>span{font-size:12px;color:var(--fp-text2,#aaa);line-height:1.35}
@@ -6417,7 +6506,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         <div class="top"><h2>${esc(T.title)}</h2></div>
         ${s.pin_default ? `<div class="warn"><ha-icon icon="mdi:shield-alert-outline"></ha-icon><span>${esc(T.startPin)}</span><button class="sg ok" data-chpin>${esc(T.changePin)}</button></div>` : ''}
         <div class="people">${cards}</div>
-        ${detail}
+        ${detail}${cups}
         ${openAw}
         ${pending}
         <div class="sec">${esc(sel ? fmt(T.shop, { name: sel.name }) : T.shopAll)}</div>${shop}
@@ -7195,6 +7284,9 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       F('decay', 'select', 'Hunger & Co. sinken', 'Needs go down', 'Wie schnell Hunger, Durst, Energie und Laune sinken. Tierchen leiden nie (nie unter 10 %), in den Ferien steht alles still.', 'How fast hunger, thirst, energy and mood go down. Pets never suffer (never below 10 %), during holidays everything pauses.',
         { opts: [['off', { de: 'Gar nicht', en: 'Not at all' }], ['slow', { de: 'Langsam', en: 'Slowly' }], ['normal', { de: 'Normal', en: 'Normal' }]] }),
       F('trips', 'bool', 'Ausflüge', 'Trips', 'Kinder schicken Tierchen auf Ausflüge (ab Jungtier, höchstens 1 neuer pro Tag) und bekommen Souvenirs, Material, Samen und eine Postkarte. Aus: keine neuen Ausflüge, laufende kommen trotzdem zurück.', 'Children send pets on trips (from young pets, at most 1 new trip a day) and get souvenirs, material, seeds and a postcard. Off: no new trips, running trips still come back.'),
+      F('shop', 'bool', 'Tierchen-Laden', 'Pet shop', 'Kinder kaufen mit ⭐ Spielzeug und Garten-Deko (jede Woche 1 Angebot) oder basteln Deko aus Material. Aus: kein Laden; Kompass und Fernglas gibt es weiter bei den Ausflügen.', 'Children buy toys and garden decorations with ⭐ (1 offer every week) or craft decorations from material. Off: no shop; compass and binoculars stay with the trips.'),
+      F('prices', 'select', 'Preise im Laden', 'Shop prices', 'Wie teuer der Laden ist. Günstig = 25 % billiger, Teuer = 50 % teurer.', 'How expensive the shop is. Low = 25 % cheaper, high = 50 % more.', { opts: [['low', { de: 'Günstig', en: 'Low' }], ['normal', { de: 'Normal', en: 'Normal' }], ['high', { de: 'Teuer', en: 'High' }]] }),
+      F('tree', 'bool', 'Wunschbaum', 'Wish tree', 'Ein Familien-Baum im Garten: Ämtli und Pflege geben Tropfen, der Baum wächst in 10 Stufen und bringt jedem Kind Geschenke. Aus: kein Baum, keine Tropfen.', 'A family tree in the garden: chores and care give drops, the tree grows in 10 stages and brings presents to every child. Off: no tree, no drops.'),
       F('helper', 'select', 'Vorrat-Hilfe (Erweitert)', 'Supply help (advanced)', 'Wie viel Futter und Trinken ein Ämtli bringt. Die Hilfe rechnet mit dem, was die Tierchen im Garten brauchen und was das Kind in den letzten 14 Tagen gefüttert hat (Ferien zählen nicht). Normal: Vorrat unter 2 Tagen → das Ämtli füllt auf 2 Tage auf. Grosszügig: auf 3 Tage. Aus: jedes Ämtli gibt 1 Futter und 1 Trinken pro 2 Gartentierchen. Höchstens 99.', 'How much food and drink a chore brings. The help counts what the pets in the garden need and what the child fed in the last 14 days (holidays do not count). Normal: supply below 2 days → the chore fills up to 2 days. Generous: up to 3 days. Off: every chore gives 1 food and 1 drink per 2 garden pets. At most 99.',
         { opts: [['normal', { de: 'Normal (2 Tage)', en: 'Normal (2 days)' }], ['generous', { de: 'Grosszügig (3 Tage)', en: 'Generous (3 days)' }], ['off', { de: 'Aus (fest pro Ämtli)', en: 'Off (fixed per chore)' }]] }),
     ] },
@@ -8272,13 +8364,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const SEASONS = ['fruehling', 'sommer', 'herbst', 'winter'];
   const PLACE_ICO = { wald: '🌲', see: '🏞️', berge: '⛰️', strand: '🏖️', hoehle: '🕳️', fruehling: '🌸', sommer: '☀️', herbst: '🍂', winter: '❄️' };
   const EMO = { holz: '🪵', steine: '🪨', moos: '🌿', sand: '⏳', s_walderdbeere: '🍓', s_seerose: '🪷', s_edelweiss: '🤍', s_sonnenblume: '🌻', s_kuerbis: '🎃', s_ananas: '🍍', s_kristall: '💠',
-    kleeblatt: '🍀', bergkristall: '💎', drachenschuppe: '🐉', schatzkarte: '🗺️', flaschenpost: '🍾', osterei: '🥚', kitzelfeder: '🪶', honigwabe: '🍯', gluehglas: '🫙', kompass: '🧭', fernglas: '🔭', kuerbislaterne: '🏮', perle: '🦪', goldnugget: '🪙', nest: '🪺' };
+    kleeblatt: '🍀', bergkristall: '💎', drachenschuppe: '🐉', schatzkarte: '🗺️', flaschenpost: '🍾', osterei: '🥚', kitzelfeder: '🪶', honigwabe: '🍯', gluehglas: '🫙', kompass: '🧭', fernglas: '🔭', frisbee: '🥏', trampolin: '🤸', rutschbahn: '🛝', kuerbislaterne: '🏮', perle: '🦪', goldnugget: '🪙', nest: '🪺' };
   const PLANTS = ['sonnenblume', 'kuerbis', 'edelweiss', 'ananas', 'walderdbeere', 'kristall', 'seerose'];
   const SEED = (k) => `s_${k}`;
   const MAT = ['holz', 'steine', 'moos', 'sand'];
   const PFLEGE_NEW = ['kitzelfeder', 'osterei', 'bergkristall', 'kleeblatt', 'drachenschuppe', 'flaschenpost', 'gluehglas'];
   const GLOBAL_USE = ['kleeblatt', 'drachenschuppe', 'flaschenpost', 'honigwabe', 'gluehglas'];
-  const PET_USE = ['kitzelfeder', 'osterei', 'bergkristall'];
+  const PET_USE = ['kitzelfeder', 'osterei', 'bergkristall', 'frisbee', 'trampolin', 'rutschbahn'];
   const NEU_MS = 10 * 60 * 1000;
   const TX = {
     de: { tabs: { garten: 'Garten', tier: 'Tierchen', aus: 'Ausflüge', ruck: '🎒 Rucksack', album: '📖 Album' }, stat: '📊 Statistik',
@@ -8362,7 +8454,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     const T = (lang) => TX[lang === 'en' ? 'en' : 'de'];
     const sName = (k, en) => (SN[k] ? SN[k][en ? 2 : 0] : k);
     const sFact = (k, en) => (SN[k] ? SN[k][en ? 3 : 1] : '');
-    const ico = (k, n) => { const I = L().ICO; const key = k.startsWith('lf_') ? k.slice(3) : k; return I.ICO[key] ? I.icoB(key, n) : `<span class="eico" style="width:${n}px;height:${n}px;font-size:${Math.round(n * 0.6)}px">${EMO[k] || (SOUV[k] || ['❓'])[0]}</span>`; };
+    const ico = (k, n) => { const I = L().ICO; const GA = L().GARDEN; if (GA && GA.has(k)) return `<span class="eico" style="width:${n}px;height:${n}px;background:none">${GA.thing(k, n)}</span>`; const key = k.startsWith('lf_') ? k.slice(3) : k; return I.ICO[key] ? I.icoB(key, n) : `<span class="eico" style="width:${n}px;height:${n}px;font-size:${Math.round(n * 0.6)}px">${EMO[k] || (SOUV[k] || ['❓'])[0]}</span>`; };
     const dayDiff = (a, b) => Math.round((new Date(`${a}T12:00:00`) - new Date(`${b}T12:00:00`)) / 864e5);
     const terr = (tt, t, e) => tt.err[String((e && e.code) || '').replace(/^pet_/, '')] || errMsg(t, e);
     // red NEU dots: things collected in the last 10 minutes (and special wheel prizes), until they are tapped
@@ -8397,6 +8489,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       _tt() { return T((this._snap() || {}).lang); },
       _en() { return (this._snap() || {}).lang === 'en'; },
       _neu() { return neuGet(this._pid); },
+      _markNew(ids) { markNew(this._pid, ids); },
       _seenNeu(k) { const o = neuGet(this._pid); if (o[k]) { delete o[k]; neuSet(this._pid, o); } },
       _tabDots(st) {
         const neu = Object.keys(this._neu());
@@ -8476,7 +8569,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         const fav = Object.keys(inv).filter((k) => k.startsWith('lf_')).sort();
         const G = { pflege: ['futter', 'wasser', 'keks', 'energy', 'seife', 'happy', ...fav, ...PFLEGE_NEW, 'wachs_s', 'wachs_m', 'wachs_l', 'glitzerpille'],
           pflanzen: [...PLANTS.map(SEED), 'honigwabe'], material: MAT,
-          deko: ['ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'kuerbislaterne', 'kompass', 'fernglas', 'schatzkarte', 'sternenstein', 'weitblick', 'zauberspiegel', 'traumkristall', 'regenbogenfeder'] };
+          deko: [...Object.keys(inv).filter((k) => L().GARDEN && L().GARDEN.has(k)), 'ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'frisbee', 'trampolin', 'rutschbahn', 'kuerbislaterne', 'kompass', 'fernglas', 'schatzkarte', 'sternenstein', 'weitblick', 'zauberspiegel', 'traumkristall', 'regenbogenfeder'] };
         const chips = `<div class="chips">${Object.keys(G).map((k) => { const n = dots(G[k]); return `<button data-rchip="${k}" class="${k === chip ? 'on' : ''}" aria-pressed="${k === chip}">${esc(tt.chips[k])}${n ? `<span class="dot">${n}</span>` : ''}</button>`; }).join('')}</div>`;
         const ids = G[chip].filter((k) => chip === 'material' || chip === 'pflanzen' || inv[k] || ['futter', 'wasser'].includes(k));
         const things = ids.length ? `<div class="things">${ids.map((k) => `<button class="thing rthing ${inv[k] ? '' : 'none'}" data-rinfo="${esc(k)}">${k === 'futter' ? L().ICO.icoB(L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel', 34) : ico(k, 34)}<b>${esc(t.it[k] || k)}</b><span class="tg"></span><i>${inv[k] || 0}×</i>${neu[k] ? `<span class="nd">${esc(tt.neuDot)}</span>` : ''}</button>`).join('')}</div>` : `<p class="hint">${esc(tt.empty)}</p>`;
@@ -8598,6 +8691,235 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   };
 })();
 
+// Tierchen part 3 on the Tierchen page: the daily wish, the family wish tree, the 5 homes ("Lieblingsplätze"),
+// decorations in the garden and the shop tab. pets_ui.js mixes these methods into its page (window.FPGARDENUI(helpers)).
+// The browser only sends what the child wants; the server checks prices, stars, material, places and drops.
+(() => {
+  const PLACES = ['teich', 'kletter', 'stein', 'wiese', 'hoehle'];
+  const PICO = { teich: '🪷', kletter: '🌳', stein: '🥚', wiese: '🐰', hoehle: '🐉' };
+  const MICO = { holz: '🪵', steine: '🪨', moos: '🌿', sand: '⏳' };
+  const TOYS = ['ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'frisbee', 'trampolin', 'rutschbahn'];
+  const TOY_EMO = { frisbee: '🥏', trampolin: '🤸', rutschbahn: '🛝' };
+  const TX = {
+    de: { tab: '🛒 Laden',
+      wish: { line: '💭 {n} wünscht sich heute {w}.', done: '✓ {n} hat sich riesig über den Wunsch gefreut!', go: 'Hingehen', yay: '💭 Wunsch erfüllt! {n} hüpft vor Freude.',
+        w: { spielen: 'zu spielen', essen: 'etwas zu essen', trinken: 'etwas zu trinken', baden: 'ein Bad', leckerli: 'ein Leckerli' } },
+      tree: { title: '🌳 Wunschbaum der Familie', stage: 'Stufe {s} von 10', full: 'Der Wunschbaum ist gross! Jeden Monat mit Ämtli gibt es eine goldene Frucht.',
+        how: 'Jedes Ämtli gibt 2 💧, jeder Pflege-Knopf 1 💧 (an Tagen mit Ämtli). Alle Kinder giessen zusammen.', today: 'Heute gegossen', gift: '🎁 Bei Stufe {s} bekommt jedes Kind: {i}',
+        claim: '🎁 Abholen', got: '🎁 Du hast bekommen: {i}', fruit: 'goldene Frucht +{n} ⭐', none: 'noch nichts' },
+      pl: { title: '🏡 Lieblingsplätze', hint: 'Hier wohnen deine Tierchen. Jede Stufe = 1 Platz mehr. Gebaut wird mit Material von Ausflügen.',
+        name: { teich: 'Teich', kletter: 'Kletterbaum', stein: 'Sonnenstein', wiese: 'Hasenhügel', hoehle: 'Höhle' },
+        what: { teich: 'Für Schwimmer · weniger Durst', kletter: 'Für Flieger und Kletterer', stein: 'Kinderstube: Eier wachsen schneller', wiese: 'Für Bodentiere · weniger Hunger', hoehle: 'Für Drachen und Fabelwesen · ab und zu 1 Stein' },
+        build: 'Bauen · {c} {m}', up: 'Ausbauen · {c} {m}', have: 'Du hast {h}', done: '✓ Fertig gebaut', lives: 'Wohnt hier: {n}', empty: 'Noch niemand da', built: '🔨 Gebaut! Stufe {s}.' },
+      deco: { title: '🪴 Deko im Garten', move: 'Verschieben', store: 'Wegräumen', put: 'Aufstellen', tap: 'Tippe im Garten auf einen freien Platz für: {n}', cancel: 'Abbrechen',
+        placed: '✓ {n} steht jetzt im Garten.', stored: '✓ {n} ist im Rucksack.', putIn: '🏡 Im Garten aufstellen' },
+      shop: { offer: '✨ Angebot der Woche', left: 'noch {n} Tage', left1: 'nur noch heute', season: 'Nur diese Woche!', off: '20 % günstiger', buy: 'Kaufen · {p} ⭐', craft: 'Basteln · {m}',
+        miss: 'Dir fehlen {n} ⭐', chips: { spiel: 'Spielzeug', garten: 'Garten', aus: 'Ausflüge', mehr: 'Mehr' }, emptyAll: 'Alles gekauft! Nächste Woche gibt es neue Deko.',
+        none: 'Hier hast du schon alles.', bought: '✓ {n} gekauft!', boughtDeco: '✓ {n} steht jetzt im Garten. Im Garten-Tab kannst du es verschieben.', more: 'Verkaufen kannst du im 🎒 Rucksack (Material, Samen) und im 📖 Album (Doppelte).',
+        craftHint: 'Basteln = mit Material statt ⭐.', care: 'Pflege', trip: 'Für Ausflüge' },
+      err: { no_material: 'Dafür hast du zu wenig Material.', built: 'Das ist schon fertig gebaut.', bad_place: 'Diesen Platz gibt es nicht.', bad_spot: 'Dort geht es nicht. Such eine freie grüne Stelle.',
+        nothing_to_claim: 'Im Moment gibt es nichts abzuholen.', shop_off: 'Der Laden ist ausgeschaltet.', tree_off: 'Der Wunschbaum ist ausgeschaltet.', no_points: 'Dafür hast du zu wenig ⭐.',
+        have_it: 'Das hast du schon.', not_for_sale: 'Das gibt es gerade nicht zu kaufen.', no_item: 'Das hast du nicht.' } },
+    en: { tab: '🛒 Shop',
+      wish: { line: '💭 Today {n} wishes {w}.', done: '✓ {n} loved that the wish came true!', go: 'Go there', yay: '💭 Wish came true! {n} hops with joy.',
+        w: { spielen: 'to play', essen: 'something to eat', trinken: 'something to drink', baden: 'a bath', leckerli: 'a treat' } },
+      tree: { title: '🌳 Family wish tree', stage: 'Stage {s} of 10', full: 'The wish tree is big! Every month with chores there is a golden fruit.',
+        how: 'Every chore gives 2 💧, every care button 1 💧 (on days with chores). All children water it together.', today: 'Watered today', gift: '🎁 At stage {s} every child gets: {i}',
+        claim: '🎁 Pick up', got: '🎁 You got: {i}', fruit: 'golden fruit +{n} ⭐', none: 'nothing yet' },
+      pl: { title: '🏡 Favourite places', hint: 'Your pets live here. Every stage = room for 1 more. You build with material from trips.',
+        name: { teich: 'Pond', kletter: 'Climbing tree', stein: 'Sun stone', wiese: 'Bunny hill', hoehle: 'Cave' },
+        what: { teich: 'For swimmers · less thirst', kletter: 'For fliers and climbers', stein: 'Nursery: eggs grow faster', wiese: 'For ground animals · less hunger', hoehle: 'For dragons and fable pets · now and then 1 stone' },
+        build: 'Build · {c} {m}', up: 'Upgrade · {c} {m}', have: 'You have {h}', done: '✓ Fully built', lives: 'Lives here: {n}', empty: 'Nobody here yet', built: '🔨 Built! Stage {s}.' },
+      deco: { title: '🪴 Decoration in the garden', move: 'Move', store: 'Put away', put: 'Put up', tap: 'Tap a free spot in the garden for: {n}', cancel: 'Cancel',
+        placed: '✓ {n} stands in the garden now.', stored: '✓ {n} is in the backpack.', putIn: '🏡 Put it in the garden' },
+      shop: { offer: '✨ Offer of the week', left: '{n} days left', left1: 'only today', season: 'This week only!', off: '20 % cheaper', buy: 'Buy · {p} ⭐', craft: 'Craft · {m}',
+        miss: 'You need {n} ⭐ more', chips: { spiel: 'Toys', garten: 'Garden', aus: 'Trips', mehr: 'More' }, emptyAll: 'You have everything! Next week there is new decoration.',
+        none: 'You have everything here.', bought: '✓ Bought {n}!', boughtDeco: '✓ {n} stands in the garden now. Move it in the garden tab.', more: 'Sell things in the 🎒 backpack (material, seeds) and in the 📖 album (duplicates).',
+        craftHint: 'Craft = with material instead of ⭐.', care: 'Care', trip: 'For trips' },
+      err: { no_material: 'You do not have enough material.', built: 'This is fully built already.', bad_place: 'This place does not exist.', bad_spot: 'Not there. Find a free green spot.',
+        nothing_to_claim: 'There is nothing to pick up right now.', shop_off: 'The shop is switched off.', tree_off: 'The wish tree is switched off.', no_points: 'You do not have enough ⭐.',
+        have_it: 'You have this already.', not_for_sale: 'This is not for sale right now.', no_item: 'You do not have this.' } },
+  };
+  // the grown wish tree is a big drawing: draw it once per stage and season
+  const TREE_SVG = new Map();
+  // measured size per stage (getBBox): the small tree is not lost in a big empty box, the big one is never cut
+  const TREE_BOX = [0, [188, 63], [206, 100], [232, 114], [261, 163], [285, 218], [307, 268], [327, 301], [382, 341], [405, 378], [429, 388]];
+  const treeFit = (svg, s) => { const [w, h] = TREE_BOX[Math.max(1, Math.min(10, s))]; const W = Math.max(300, w + 24); const H = Math.max(170, h) + 16; return svg.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${-W / 2} ${24 - H} ${W} ${H}" width="${W}" height="${H}"`); };
+
+  window.FPGARDENUI = (H) => {
+    const { esc, call, fmt, L, titleOf, toast, modal, errMsg } = H;
+    const T = (lang) => TX[lang === 'en' ? 'en' : 'de'];
+    const gerr = (g, t, e) => g.err[String((e && e.code) || '').replace(/^pet_/, '')] || errMsg(t, e);
+    const seaOf = (iso) => { const m = Number(String(iso || '').slice(5, 7)) || new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'fruehling' : m <= 8 && m >= 6 ? 'sommer' : m >= 9 && m <= 11 ? 'herbst' : 'winter'; };
+    const pic = (k, n) => {
+      const G = L() && L().GARDEN; if (G && G.has(k)) return `<span class="gpic" style="width:${n}px;height:${n}px">${G.thing(k, n)}</span>`;
+      const I = L() && L().ICO; if (I && I.ICO[k]) return I.icoB(k, n);
+      return `<span class="gpic emo" style="width:${n}px;height:${n}px;font-size:${Math.round(n * 0.62)}px">${TOY_EMO[k] || '🎁'}</span>`;
+    };
+    // garden things have very different sizes (a sled is flat, a lighthouse is tall): fit each picture to what is drawn
+    const fit = (root) => root.querySelectorAll('.gpic svg:not([data-fit])').forEach((v) => {
+      try { const b = v.getBBox(); if (!b.width) return; const m = Math.max(b.width, b.height) * 1.14; v.setAttribute('viewBox', `${b.x + b.width / 2 - m / 2} ${b.y + b.height / 2 - m / 2} ${m} ${m}`); v.setAttribute('data-fit', '1'); } catch (e) { /* not drawn yet */ }
+    });
+    const mats = (m) => Object.entries(m || {}).map(([k, n]) => `${n} ${MICO[k] || k}`).join(' ');
+    const host = (el) => el.shadowRoot.querySelector('.card') || el.shadowRoot;
+    const glass = (frac, gold) => {
+      const h = Math.round(70 * Math.max(0, Math.min(1, frac)));
+      return `<svg viewBox="0 0 60 92" width="60" height="92" aria-hidden="true"><path d="M8 6 h44 l-4 78 q-1 6 -7 6 h-22 q-6 0 -7 -6z" fill="#ffffff14" stroke="#9fd3f5" stroke-width="3"/><clipPath id="gq"><path d="M10 8 h40 l-4 76 q-1 4 -5 4 h-22 q-4 0 -5 -4z"/></clipPath><rect x="0" y="${88 - h}" width="60" height="${h}" fill="${gold ? '#FFC83D' : '#4FB3E8'}" clip-path="url(#gq)"/>${h > 6 ? `<path d="M10 ${88 - h} q10 -4 20 0 t20 0" stroke="#ffffff99" stroke-width="2" fill="none" clip-path="url(#gq)"/>` : ''}<path d="M30 ${Math.max(14, 80 - h)} q-7 9 0 13 q7 -4 0 -13z" fill="#fff" opacity=".8"/></svg>`;
+    };
+    const CSS = `.gwish{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#B58CFF 16%,var(--fp-bg1,#232831));border:1px solid color-mix(in srgb,#B58CFF 45%,transparent);font:600 14px system-ui;color:var(--fp-text,#eef1f5)}.gwish span{flex:1;min-width:180px}.gwish.done{background:color-mix(in srgb,#69C350 14%,var(--fp-bg1,#232831));border-color:color-mix(in srgb,#69C350 45%,transparent)}
+.gx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media (max-width:760px){.gx{grid-template-columns:1fr}}
+.gx .tile{margin:0}.wtr{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:10px;align-items:center}@media (max-width:520px){.wtr{grid-template-columns:1fr auto}.wtr .wti{grid-column:1/-1}}
+.wtr .wts svg{width:100%;height:auto;max-height:200px;display:block}.wtr .wtg{display:flex;flex-direction:column;align-items:center;gap:2px;font:700 12px system-ui;color:var(--fp-text2,#9aa3b2)}
+.wti{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--fp-text,#eef1f5)}.wti .kids{display:flex;flex-wrap:wrap;gap:4px}.wti .kids span{background:var(--fp-bg3,#2c323d);border-radius:999px;padding:3px 9px;font:600 12.5px system-ui}
+.gbtn{min-height:44px;border-radius:12px;border:0;background:#69C350;color:#10200c;font:800 14px system-ui;cursor:pointer;padding:0 16px}.gbtn[disabled]{background:var(--fp-bg3,#2c323d);color:var(--fp-text2,#9aa3b2);cursor:default}
+.gbtn.sec2{background:var(--fp-bg3,#2c323d);color:var(--fp-text,#eef1f5);border:1px solid var(--fp-line,#2f3541)}.gbtn.sec2[disabled]{opacity:.5}.gbtn.gold{background:#F5C542;color:#141414}
+.gpl{display:flex;flex-direction:column;gap:8px}.gpr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541)}
+.gpr .pi{font-size:26px;text-align:center}.gpr b{font:700 14px system-ui;display:flex;align-items:center;gap:6px}.gpr small{display:block;color:var(--fp-text2,#9aa3b2);font-size:12px;line-height:1.3}
+.dots3{display:inline-flex;gap:3px}.dots3 i{width:9px;height:9px;border-radius:50%;background:var(--fp-bg3,#2c323d);border:1px solid var(--fp-line,#3a404c)}.dots3 i.on{background:#69C350;border-color:#69C350}
+.gpr .ga{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.gpr .ga small{text-align:right}@media (max-width:520px){.gpr{grid-template-columns:34px minmax(0,1fr)}.gpr .ga{grid-column:1/-1;align-items:stretch}.gpr .ga small{text-align:left}}
+.gdk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.gdk>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center;font:700 13px system-ui}.gdk .row2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.gdk .gbtn{min-height:40px;padding:0 10px;font-size:12.5px}
+.gpic{display:inline-flex;align-items:center;justify-content:center}.gpic svg{width:100%;height:100%}
+.gplace{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#F5C542 18%,var(--fp-bg1,#232831));border:1px solid #F5C542;font:700 14px system-ui}.gplace span{flex:1}
+.gw{position:relative}.govl{position:absolute;z-index:900;cursor:crosshair}.govl svg{width:100%;height:100%;display:block}
+.shop-off{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.shop-off .gpic{background:color-mix(in srgb,#F5C542 16%,var(--fp-bg1,#232831));border-radius:18px}.shop-off h3{margin:0 0 2px;font:800 18px system-ui}.shop-off .when{display:inline-block;font:700 12.5px system-ui;background:#F5C542;color:#141414;border-radius:6px;padding:2px 8px}.shop-off .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:12px;background:var(--fp-bg1,#232831);border:1px solid var(--fp-line,#2f3541);text-align:center}.sitem b{font:700 13.5px system-ui}.sitem small{color:var(--fp-text2,#9aa3b2);font-size:12px;min-height:15px}.sitem .gbtn{width:100%;min-height:42px;font-size:13px;white-space:nowrap;padding:0 8px}`;
+
+    const methods = {
+      _gt() { return T((this._snap() || {}).lang); },
+      _fitPics() { if (this.shadowRoot) fit(this.shadowRoot); },
+      _wishDone(r) {
+        if (!r || !r.wish) return; const st = this._snap().pets[this._pid]; const p = st && st.pets[r.wish];
+        this._hopAt = Date.now(); if (p) toast(host(this), fmt(this._gt().wish.yay, { n: titleOf(p, this._t()) }));
+      },
+      // ---------------------------------------------------------------- garden tab: wish line on top
+      _wishLine(st) {
+        const g = this._gt(); const w = (st.garden || {}).wish; const p = w && st.pets[w.pet]; if (!p) return '';
+        const n = esc(titleOf(p, this._t()));
+        if (w.done) return `<div class="gwish done"><span>${fmt(esc(g.wish.done), { n })}</span></div>`;
+        return `<div class="gwish"><span>${fmt(esc(g.wish.line), { n, w: esc(g.wish.w[w.what] || w.what) })}</span><button class="gbtn sec2" data-mk="${esc(w.pet)}">${esc(g.wish.go)}</button></div>`;
+      },
+      _placeBar() {
+        if (!this._placeItem) return ''; const g = this._gt(); const t = this._t();
+        return `<div class="gplace" role="status"><span>${esc(fmt(g.deco.tap, { n: t.it[this._placeItem] || this._placeItem }))}</span><button class="gbtn sec2" data-gcancel>${esc(g.deco.cancel)}</button></div>`;
+      },
+      // ---------------------------------------------------------------- garden tab: tiles under the beds
+      _gardenMore(s, st) {
+        return `<div class="gx">${this._treeTile(s, st)}${this._placesTile(st)}</div>${this._decoTile(st)}`;
+      },
+      _treeTile(s, st) {
+        const tr = st.tree; if (!st.tree_on || !tr) return ''; const g = this._gt(); const t = this._t(); const sea = seaOf(st.today);
+        const key = `${tr.stage}|${sea}`; const G = L() && L().GARDEN;
+        if (G && !TREE_SVG.has(key)) TREE_SVG.set(key, treeFit(G.tree(tr.stage, sea, 260), tr.stage));
+        const full = tr.next == null; const frac = full ? 1 : (tr.drops - tr.prev) / Math.max(1, tr.next - tr.prev);
+        const names = Object.fromEntries((s.persons || []).map((p) => [p.id, p.name]));
+        const kids = Object.entries(tr.today || {}).map(([pid, n]) => `<span>${esc(names[pid] || '?')} 💧${Number(n) || 0}</span>`).join('');
+        const nextG = Object.keys(tr.gifts || {}).map(Number).filter((k) => k > tr.stage).sort((a, b) => a - b)[0];
+        const gift = nextG ? `<p class="hint" style="margin:0">${esc(fmt(g.tree.gift, { s: nextG, i: (tr.gifts[nextG] || []).map((k) => t.it[k] || k).join(', ') }))}</p>` : '';
+        const can = (tr.open || []).length || tr.fruit;
+        return `<div class="tile" style="--pc:#F5C542"><div class="sec">${esc(g.tree.title)}</div><div class="wtr"><div class="wts">${TREE_SVG.get(key) || ''}</div>
+          <div class="wtg">${glass(frac, full)}<span>${esc(fmt(g.tree.stage, { s: tr.stage }))}</span></div>
+          <div class="wti"><b>${esc(g.tree.today)}</b><div class="kids">${kids || `<span>${esc(g.tree.none)}</span>`}</div>${full ? `<p class="hint" style="margin:0">${esc(g.tree.full)}</p>` : gift}
+          ${can ? `<button class="gbtn gold" data-claim>${esc(g.tree.claim)}</button>` : ''}</div></div><p class="hint">${esc(g.tree.how)}</p></div>`;
+      },
+      _placesTile(st) {
+        const gd = st.garden; if (!gd) return ''; const g = this._gt(); const t = this._t(); const inv = st.inv || {};
+        const rows = PLACES.map((p) => {
+          const lv = (gd.places || {})[p] || 0; const m = (gd.place_mat || {})[p]; const c = (gd.cost || [])[lv]; const h = inv[m] || 0;
+          const who = ((gd.residents || {})[p] || []).filter((k) => st.pets[k] && st.pets[k].step > 0).map((k) => titleOf(st.pets[k], t));
+          const dots = `<span class="dots3" aria-label="${lv}/3">${[1, 2, 3].map((i) => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+          const act = lv >= 3 ? `<small>${esc(g.pl.done)}</small>` : `<button class="gbtn" data-build="${p}" ${h < c ? 'disabled' : ''}>${esc(fmt(lv ? g.pl.up : g.pl.build, { c, m: `${MICO[m] || ''} ${t.it[m] || m}` }))}</button><small>${esc(fmt(g.pl.have, { h: `${h} ${MICO[m] || ''}` }))}</small>`;
+          return `<div class="gpr"><span class="pi" aria-hidden="true">${PICO[p]}</span><div><b>${esc(g.pl.name[p])} ${dots}</b><small>${esc(g.pl.what[p])}</small>${lv && p !== 'stein' ? `<small>${esc(who.length ? fmt(g.pl.lives, { n: who.join(', ') }) : g.pl.empty)}</small>` : ''}</div><div class="ga">${act}</div></div>`;
+        }).join('');
+        return `<div class="tile" style="--pc:#A1704A"><div class="sec">${esc(g.pl.title)}</div><p class="hint" style="margin:0 0 8px">${esc(g.pl.hint)}</p><div class="gpl">${rows}</div></div>`;
+      },
+      _decoTile(st) {
+        const gd = st.garden || {}; const G = L() && L().GARDEN; const g = this._gt(); const t = this._t();
+        const placed = Object.keys(gd.deco || {}); const loose = Object.keys(st.inv || {}).filter((k) => G && G.has(k) && st.inv[k] > 0);
+        if (!placed.length && !loose.length) return '';
+        const card = (k, inG) => `<div>${pic(k, 56)}<span>${esc(t.it[k] || k)}</span><div class="row2">${inG ? `<button class="gbtn sec2" data-gmove="${esc(k)}">${esc(g.deco.move)}</button><button class="gbtn sec2" data-gstore="${esc(k)}">${esc(g.deco.store)}</button>` : `<button class="gbtn" data-gmove="${esc(k)}">${esc(g.deco.put)}</button>`}</div></div>`;
+        return `<div class="tile" style="--pc:#4FA3E0;margin-top:10px"><div class="sec">${esc(g.deco.title)}</div><div class="gdk">${loose.map((k) => card(k, false)).join('')}${placed.map((k) => card(k, true)).join('')}</div></div>`;
+      },
+      // placing a decoration: a layer over the garden shows where it may stand; a tap sends the spot to the server
+      _placeOverlay(gw, st) {
+        if (!this._placeItem) return; const gd = st.garden || {};
+        const ref = gw.querySelector('svg[viewBox="0 0 1000 520"]'); if (!ref) return;
+        const a = gw.getBoundingClientRect(); const r = ref.getBoundingClientRect(); if (!r.width) return;
+        const [gx0, gy0, gx1, gy1] = gd.ground || [20, 300, 980, 505];
+        const bad = (gd.zones || []).map((z) => `<rect x="${z[1]}" y="${z[2]}" width="${z[3] - z[1]}" height="${z[4] - z[2]}" rx="10"/>`).join('');
+        const o = document.createElement('div'); o.className = 'govl';
+        Object.assign(o.style, { left: `${r.left - a.left}px`, top: `${r.top - a.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        o.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><g opacity=".45" fill="#000"><path d="M0 0 H1000 V520 H0Z M${gx0} ${gy0} V${gy1} H${gx1} V${gy0}Z" fill-rule="evenodd"/>${bad}</g><rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" fill="none" stroke="#F5C542" stroke-width="4" stroke-dasharray="14 10"/></svg>`;
+        o.addEventListener('click', (ev) => { ev.stopPropagation(); const b = o.getBoundingClientRect(); this._placeAt(Math.round((ev.clientX - b.left) / b.width * 1000), Math.round((ev.clientY - b.top) / b.height * 520)); });
+        gw.appendChild(o);
+      },
+      async _placeAt(x, y) {
+        const k = this._placeItem; if (!k || this._gbusy) return; const g = this._gt(); const t = this._t(); this._gbusy = true;
+        try { await call(this._store, this._pid, 'deco', { item: k, x, y }); this._placeItem = null; toast(host(this), fmt(g.deco.placed, { n: t.it[k] || k })); this.update(); } catch (e) { toast(host(this), gerr(g, t, e)); }
+        this._gbusy = false;
+      },
+      _decoInfo(k) {
+        const st = this._snap().pets[this._pid]; const t = this._t(); const g = this._gt(); const x = ((t.info || {}).x || {})[k] || ['', '', ''];
+        const html = `<style>.gpic{display:inline-flex}.gpic svg{width:100%;height:100%}.gbtn{min-height:48px;border-radius:12px;border:0;background:#69C350;color:#10200c;font:800 15px system-ui;cursor:pointer}</style><div style="text-align:center">${pic(k, 110)}</div><p style="font-size:14.5px">${esc(x[0])}</p>${x[2] ? `<p class="hint">${esc(x[2])}</p>` : ''}<p class="hint">${esc(((t.info || {}).have) || '')} ${(st.inv || {})[k] || 0}×</p><button class="gbtn" data-put style="width:100%">${esc(g.deco.putIn)}</button>`;
+        modal(t.it[k] || k, html, (root, close) => { fit(root); root.querySelector('[data-put]').addEventListener('click', () => { close(); this._startPlace(k); }); }, '#4FA3E0');
+      },
+      _startPlace(k) {
+        this._placeItem = k; this._tab = 'garten'; this._sub = null; this._render();
+        const gw = this.shadowRoot.querySelector('.gw'); if (gw && gw.scrollIntoView) gw.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      },
+      // ---------------------------------------------------------------- shop tab
+      _laden(s, t, st) {
+        const g = this._gt(); const shop = (st.garden || {}).shop || {}; const pts = st.pts || 0; const chip = this._schip || 'spiel'; const inv = st.inv || {};
+        const btn = (k, p, mat) => {
+          const buy = p > pts ? `<button class="gbtn" disabled>${esc(fmt(g.shop.buy, { p }))}</button><small>${esc(fmt(g.shop.miss, { n: p - pts }))}</small>` : `<button class="gbtn" data-buy="${esc(k)}">${esc(fmt(g.shop.buy, { p }))}</button>`;
+          const ok = mat && Object.entries(mat).every(([m, n]) => (inv[m] || 0) >= n);
+          return buy + (mat ? `<button class="gbtn sec2" data-buy="${esc(k)}" data-craft ${ok ? '' : 'disabled'}>${esc(fmt(g.shop.craft, { m: mats(mat) }))}</button>` : '');
+        };
+        const off = shop.offer;
+        const top = off ? `<div class="tile" style="--pc:#F5C542"><div class="sec">${esc(g.shop.offer)}</div><div class="shop-off">${pic(off.item, 96)}<div><h3>${esc(t.it[off.item] || off.item)}</h3><span class="when">${esc(off.days <= 1 ? g.shop.left1 : fmt(g.shop.left, { n: off.days }))} · ${esc(off.season ? g.shop.season : g.shop.off)}</span><div class="acts2">${btn(off.item, off.price, off.mat)}</div></div></div></div>` : '';
+        const chips = `<div class="chips">${Object.entries(g.shop.chips).map(([k, n]) => `<button data-schip="${k}" class="${k === chip ? 'on' : ''}" aria-pressed="${k === chip}">${esc(n)}</button>`).join('')}</div>`;
+        const item = (k, p, mat) => `<div class="sitem">${pic(k, 60)}<b>${esc(t.it[k] || k)}</b>${btn(k, p, mat)}</div>`;
+        const offK = off && off.item;
+        let list = [];
+        if (chip === 'spiel') list = TOYS.filter((k) => (shop.toys || {})[k] != null && k !== offK).map((k) => item(k, shop.toys[k]));
+        else if (chip === 'garten') list = Object.entries(shop.deco || {}).filter(([k]) => k !== offK).sort((a, b) => a[1].price - b[1].price).map(([k, v]) => item(k, v.price, v.mat));
+        else if (chip === 'aus') list = Object.entries(shop.trip || {}).map(([k, p]) => item(k, p));
+        else list = Object.entries(shop.care || {}).map(([k, p]) => item(k, p));
+        const none = !off && !Object.keys(shop.toys || {}).length && !Object.keys(shop.deco || {}).length;
+        const hint = chip === 'garten' ? `<p class="hint">${esc(g.shop.craftHint)}</p>` : chip === 'mehr' ? `<p class="hint">${esc(g.shop.more)}</p>` : '';
+        return `${top}${none ? `<p class="hint">${esc(g.shop.emptyAll)}</p>` : ''}${chips}<div class="tile" style="--pc:#4FA3E0">${list.length ? `<div class="sgrid">${list.join('')}</div>` : `<p class="hint">${esc(g.shop.none)}</p>`}${hint}</div>`;
+      },
+      async _buy(k, craft, b) {
+        const g = this._gt(); const t = this._t(); if (b) b.disabled = true;
+        try {
+          await call(this._store, this._pid, 'buy', craft ? { item: k, craft: true } : { item: k });
+          const G = L() && L().GARDEN; toast(host(this), fmt(G && G.has(k) ? g.shop.boughtDeco : g.shop.bought, { n: t.it[k] || k }));
+          if (this._markNew && !(G && G.has(k))) this._markNew([k]); this.update();
+        } catch (e) { if (b) b.disabled = false; toast(host(this), gerr(g, t, e)); }
+      },
+      async _gAct(action, extra, b, ok) {
+        const g = this._gt(); const t = this._t(); if (b) b.disabled = true;
+        try { const r = await call(this._store, this._pid, action, extra); if (ok) toast(host(this), ok(r)); if (action === 'claim' && this._markNew) this._markNew((r && r.items) || []); this.update(); } catch (e) { if (b) b.disabled = false; toast(host(this), gerr(g, t, e)); }
+      },
+      // clicks of part 3; true = handled
+      _gardenClick(q) {
+        let b; const g = this._gt(); const t = this._t();
+        if ((b = q('[data-schip]'))) { this._schip = b.dataset.schip; this._render(); return true; }
+        if ((b = q('[data-buy]'))) { this._buy(b.dataset.buy, b.hasAttribute('data-craft'), b); return true; }
+        if ((b = q('[data-build]'))) { this._gAct('build', { place: b.dataset.build }, b, (r) => fmt(g.pl.built, { s: (r && r.stage) || '' })); return true; }
+        if ((b = q('[data-claim]'))) {
+          this._gAct('claim', {}, b, (r) => fmt(g.tree.got, { i: [...((r && r.items) || []).map((k) => t.it[k] || k), ...(r && r.pts ? [fmt(g.tree.fruit, { n: r.pts })] : [])].join(', ') })); return true;
+        }
+        if ((b = q('[data-gmove]'))) { this._startPlace(b.dataset.gmove); return true; }
+        if ((b = q('[data-gstore]'))) { const k = b.dataset.gstore; this._gAct('deco', { item: k, store: true }, b, () => fmt(g.deco.stored, { n: t.it[k] || k })); return true; }
+        if (q('[data-gcancel]')) { this._placeItem = null; this._render(); return true; }
+        if ((b = q('[data-rinfo]'))) { const G = L() && L().GARDEN; if (G && G.has(b.dataset.rinfo)) { this._decoInfo(b.dataset.rinfo); return true; } }
+        return false;
+      },
+    };
+    return { methods, css: CSS, tab: (lang) => T(lang).tab };
+  };
+})();
+
 // Tierchen: pet + wheel on the person card, rising rewards after a chore, pets in the banner, the wheel,
 // hatching and evolving, and the Tierchen page (fp-pets-inner). The graphics come from family-planer-pets.js
 // (window.fpLoadPets); every action goes to the server (family_planer/pet), which checks it.
@@ -8631,6 +8953,42 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       info: { what: 'Was ist das?', eff: 'Wirkung', how: 'So setzt du es ein', from: 'Woher bekommst du es?', have: 'Du hast', of: 'von höchstens', demo: '▶ Vorschau', useNow: 'Jetzt einsetzen', pick: 'Welches Tier soll aus deinem Ei schlüpfen?', wished: 'Dein Ei mit {n} liegt bereit – setze Punkte ein, dann schlüpft es.', sightOn: 'Weitblick aktiv: Der ganze Entwicklungsbaum ist bis {n} Uhr sichtbar.', noEgg: 'Dafür brauchst du ein Ei, das noch nicht geschlüpft ist.', yes: 'Ja, einsetzen', forWhom: 'Für welches Tierchen?', sure: 'Wirklich für {n} einsetzen?', sureWish: 'Wirklich ein Ei mit {n}?', ownHint: '✓ = hast du schon', fable: 'Fabelwesen', stays: 'bleibt im Inventar', usedUp: 'wird verbraucht', forGood: 'wirkt für immer', favs: 'Lieblingsessen deiner Tierchen – Futter passt immer, du musst nichts aussuchen:', tired: 'Zum Spielen braucht dein Tierchen mindestens 20 % Energie. Ist es schon ganz fröhlich, passiert nichts.', onlyNeed: 'Braucht dein Tierchen es gerade nicht, wird nichts verbraucht.', noFit: 'Keines deiner Tierchen kann das gerade brauchen.', pv: { star: 'Balken voll + Sternen-Aura!', colour: 'Neue Farbe – für immer!', sight: 'Ganzer Baum sichtbar – für immer!', wish: 'Wunsch-Ei!' }, noPet: 'Dafür brauchst du ein geschlüpftes Tierchen.', tapHint: 'Tippe auf ein Ding für eine Erklärung.',
         s1: 'Tierchen-Seite', s2: 'Aktuelles Tierchen', s3care: 'Pflegen & spielen: antippen', s3pill: 'Entwicklung: Pille antippen', s3art: 'Tierchen wählen & bestätigen', s3wish: 'Tier wählen & bestätigen', tapIt: 'Ding antippen',
         x: {
+          blumenbeet: ['Ein kleines Beet voller Blumen.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: 40 ⭐ oder Bastel-Ecke (Material)'],
+          gartenzwerg: ['Er passt auf den Garten auf.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: 60 ⭐ oder Bastel-Ecke (Material)'],
+          windrad: ['Es dreht sich im Wind.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: 90 ⭐ oder Bastel-Ecke (Material)'],
+          sonnenschirm: ['Schatten für heisse Tage.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: 100 ⭐ oder Bastel-Ecke (Material)'],
+          lichterkette: ['Kleine Lichter für den Abend.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: 120 ⭐ oder Bastel-Ecke (Material)'],
+          pilzhaus: ['Ein kleines Haus aus einem Pilz.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: 150 ⭐ oder Bastel-Ecke (Material)'],
+          springbrunnen: ['Wasser sprudelt aus einer Schale.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: 500 ⭐ oder Bastel-Ecke (Material)'],
+          tulpen: ['Bunte Frühlingsblumen.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Frühling'],
+          vogeltraenke: ['Vögel trinken und baden darin.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Frühling'],
+          osterhase: ['Ein Hase aus Holz mit Eiern.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Frühling'],
+          schmetterlingshaus: ['Ein Häuschen für Schmetterlinge.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Frühling'],
+          bluetenbogen: ['Ein Bogen voller Blüten.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Frühling'],
+          blumentor: ['Ein Tor aus Blumen.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Frühling'],
+          liegestuhl: ['Zum Ausruhen in der Sonne.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Sommer'],
+          sandburg: ['Eine Burg aus Sand mit Fahne.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Sommer'],
+          planschbecken: ['Kühles Wasser zum Planschen.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Sommer'],
+          palmenbar: ['Eine kleine Bar mit Palmendach.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Sommer'],
+          leuchtturm: ['Ein kleiner Turm mit Licht.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Sommer'],
+          glacewagen: ['Ein Wagen mit Glace.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Sommer'],
+          laubhaufen: ['Bunte Blätter zum Hineinspringen.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Herbst'],
+          drachen: ['Ein Drachen, der im Wind tanzt.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Herbst'],
+          kuerbisturm: ['Drei Kürbisse übereinander.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Herbst'],
+          apfelkiste: ['Eine Kiste voller Äpfel.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Herbst'],
+          vogelscheuche: ['Sie trägt einen alten Hut.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Herbst'],
+          laternenbaum: ['Ein kleiner Baum mit Laternen.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Herbst'],
+          schneemann: ['Mit Karottennase und Schal.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Winter'],
+          schlitten: ['Ein Holzschlitten für den Schnee.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Winter'],
+          sternlaterne: ['Eine Laterne in Sternform.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Winter'],
+          eistor: ['Ein Tor aus glitzerndem Eis.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Winter'],
+          iglu: ['Ein Haus aus Schnee.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Winter'],
+          rentier: ['Ein Rentier aus Holz.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Laden: Angebot der Woche im Winter'],
+          vogelhaus: ['Ein Geschenk vom Wunschbaum.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Wunschbaum (Geschenk)'],
+          haengematte: ['Ein Geschenk vom Wunschbaum.', 'Schmückt den Garten (Rucksack → in den Garten stellen)', 'Wunschbaum (Geschenk)'],
+          frisbee: ['Eine Scheibe zum Werfen und Fangen.', 'Laune +25, Energie −12', 'Laden: 60 ⭐'],
+          trampolin: ['Hüpfen, bis die Ohren fliegen!', 'Laune +30, Energie −15', 'Laden: 180 ⭐'],
+          rutschbahn: ['Hoch, runter, nochmals!', 'Laune +30, Energie −10', 'Laden: 250 ⭐'],
           lf_apfel: ['Lieblingsessen „Apfel“. Höchstens 5.', 'Passendes Tierchen: Laune voll + wächst 15 · sonst Laune +20', 'Glücksrad (Extra), Flaschenpost'],
           lf_bambus: ['Lieblingsessen „Bambus“. Höchstens 5.', 'Passendes Tierchen: Laune voll + wächst 15 · sonst Laune +20', 'Glücksrad (Extra), Flaschenpost'],
           lf_beeren: ['Lieblingsessen „Beeren“. Höchstens 5.', 'Passendes Tierchen: Laune voll + wächst 15 · sonst Laune +20', 'Glücksrad (Extra), Flaschenpost'],
@@ -8648,10 +9006,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           lf_nuss: ['Lieblingsessen „Nüsse“. Höchstens 5.', 'Passendes Tierchen: Laune voll + wächst 15 · sonst Laune +20', 'Glücksrad (Extra), Flaschenpost'],
           lf_wurm: ['Lieblingsessen „Würmer“. Höchstens 5.', 'Passendes Tierchen: Laune voll + wächst 15 · sonst Laune +20', 'Glücksrad (Extra), Flaschenpost'],
           lf_zweig: ['Lieblingsessen „Zweige“. Höchstens 5.', 'Passendes Tierchen: Laune voll + wächst 15 · sonst Laune +20', 'Glücksrad (Extra), Flaschenpost'],
-          holz: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Bauen (bald) · verkaufen 2 ⭐', 'Ausflüge: Wald, Glücksrad (Extra)'],
-          steine: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Bauen (bald) · verkaufen 2 ⭐', 'Ausflüge: See, Berge, Höhle, Glücksrad (Extra)'],
-          moos: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Bauen (bald) · verkaufen 2 ⭐', 'Ausflüge: Wald, Glücksrad (Extra)'],
-          sand: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Bauen (bald) · verkaufen 2 ⭐', 'Ausflüge: See, Strand, Glücksrad (Extra)'],
+          holz: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Lieblingsplätze bauen, Deko basteln · verkaufen 2 ⭐', 'Ausflüge: Wald, Glücksrad (Extra)'],
+          steine: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Lieblingsplätze bauen, Deko basteln · verkaufen 2 ⭐', 'Ausflüge: See, Berge, Höhle, Glücksrad (Extra)'],
+          moos: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Lieblingsplätze bauen, Deko basteln · verkaufen 2 ⭐', 'Ausflüge: Wald, Glücksrad (Extra)'],
+          sand: ['Baumaterial für die Lieblingsplätze im Garten. Höchstens 30.', 'Lieblingsplätze bauen, Deko basteln · verkaufen 2 ⭐', 'Ausflüge: See, Strand, Glücksrad (Extra)'],
           s_walderdbeere: ['Pflanze sie im Garten. Jede Pflanze wächst 1× im Garten und wird immer wieder reif.', 'Walderdbeere → Goldene Erdbeere', 'Ausflüge: Wald'],
           s_seerose: ['Pflanze sie im Garten. Jede Pflanze wächst 1× im Garten und wird immer wieder reif.', 'Seerose → Seerosen-Boot', 'Ausflüge: See'],
           s_edelweiss: ['Pflanze sie im Garten. Jede Pflanze wächst 1× im Garten und wird immer wieder reif.', 'Edelweiss → Glücks-Edelweiss', 'Ausflüge: Berge'],
@@ -8694,7 +9052,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           regenbogenfeder: ['Eine Regenbogenfeder schenkt deinem Tierchen für immer die Regenbogen-Farbe – im Entwicklungsbaum ein- und ausschaltbar.', 'Regenbogen-Farbe', 'Glücksrad: Sternfeld (Artefakt), manche Level'] } },
       err: { away: 'Das Tierchen ist auf Ausflug. Es kommt bald zurück.', not_needed: 'Das braucht dein Tierchen gerade nicht – es bleibt in deinem Inventar.', no_item: 'Davon hast du gerade nichts.', too_tired: 'Zu müde zum Spielen – gib zuerst einen Energydrink.', not_egg: 'Das geht nur mit einem Ei, das noch nicht geschlüpft ist.', bad_wish: 'Dieses Tier geht hier nicht – wähle ein anderes.', fully_grown: 'Dein Tierchen ist schon ganz gross.', egg: 'Zuerst muss dein Ei schlüpfen.', bar_full: 'Der Balken ist schon voll – jetzt entwickeln!',
         fully_grown: 'Schon ganz ausgewachsen.', no_points: 'Keine Punkte – erledige Ämtli.', not_ready: 'Noch nicht bereit.', egg: 'Ein Ei braucht noch keine Pflege.', spun: 'Heute schon gedreht.', off: 'Tierchen sind ausgeschaltet.', home_full: 'Der Garten ist voll. Nimm zuerst ein Tierchen heraus.', home_active: 'Dein aktives Tierchen bleibt im Garten.', no_toy: 'Du hast noch kein Spielzeug.', x: 'Hat nicht geklappt.' },
-      it: { lf_apfel: 'Apfel', lf_bambus: 'Bambus', lf_beeren: 'Beeren', lf_blatt: 'Blätter', lf_chili: 'Chili', lf_fisch: 'Fisch', lf_garnele: 'Garnelen', lf_grille: 'Grillen', lf_kaese: 'Käse', lf_karotte: 'Karotte', lf_keule: 'Fleischkeule', lf_knochen: 'Knochen', lf_koerner: 'Körner', lf_nektar: 'Nektar', lf_nuss: 'Nüsse', lf_wurm: 'Würmer', lf_zweig: 'Zweige', holz: 'Holz', steine: 'Steine', moos: 'Moos', sand: 'Sand', s_walderdbeere: 'Walderdbeer-Samen', s_seerose: 'Seerosen-Samen', s_edelweiss: 'Edelweiss-Samen', s_sonnenblume: 'Sonnenblumen-Kerne', s_kuerbis: 'Kürbis-Kerne', s_ananas: 'Ananas-Samen', s_kristall: 'Kristall-Keim', kleeblatt: 'Glücksklee', bergkristall: 'Bergkristall', drachenschuppe: 'Drachenschuppe', schatzkarte: 'Schatzkarte', flaschenpost: 'Flaschenpost', osterei: 'Osterei', kitzelfeder: 'Kitzelfeder', honigwabe: 'Honigwabe', gluehglas: 'Glühwürmchen-Glas', kompass: 'Kompass', fernglas: 'Fernglas', kuerbislaterne: 'Kürbis-Laterne', futter: 'Futter', wasser: 'Wasser', keks: 'Leckerli', energy: 'Energydrink', seife: 'Seife', happy: 'Glücks-Bonbon', ball: 'Ball', wolle: 'Wollknäuel', blasen: 'Seifenblasen', buerste: 'Bürste', wachs_s: 'Pille S', wachs_m: 'Pille M', wachs_l: 'Pille L',
+      it: { blumenbeet: 'Blumenbeet', gartenzwerg: 'Gartenzwerg', windrad: 'Windrad', sonnenschirm: 'Sonnenschirm', lichterkette: 'Lichterkette', pilzhaus: 'Pilzhaus', springbrunnen: 'Springbrunnen', tulpen: 'Tulpen', vogeltraenke: 'Vogeltränke', osterhase: 'Osterhase', schmetterlingshaus: 'Schmetterlingshaus', bluetenbogen: 'Blütenbogen', blumentor: 'Blumentor', liegestuhl: 'Liegestuhl', sandburg: 'Sandburg', planschbecken: 'Planschbecken', palmenbar: 'Palmen-Bar', leuchtturm: 'Leuchtturm', glacewagen: 'Glacewagen', laubhaufen: 'Laubhaufen', drachen: 'Drachen', kuerbisturm: 'Kürbisturm', apfelkiste: 'Apfelkiste', vogelscheuche: 'Vogelscheuche', laternenbaum: 'Laternenbaum', schneemann: 'Schneemann', schlitten: 'Schlitten', sternlaterne: 'Sternlaterne', eistor: 'Eistor', iglu: 'Iglu', rentier: 'Rentier', vogelhaus: 'Vogelhaus', haengematte: 'Hängematte', frisbee: 'Frisbee', trampolin: 'Trampolin', rutschbahn: 'Rutschbahn', lf_apfel: 'Apfel', lf_bambus: 'Bambus', lf_beeren: 'Beeren', lf_blatt: 'Blätter', lf_chili: 'Chili', lf_fisch: 'Fisch', lf_garnele: 'Garnelen', lf_grille: 'Grillen', lf_kaese: 'Käse', lf_karotte: 'Karotte', lf_keule: 'Fleischkeule', lf_knochen: 'Knochen', lf_koerner: 'Körner', lf_nektar: 'Nektar', lf_nuss: 'Nüsse', lf_wurm: 'Würmer', lf_zweig: 'Zweige', holz: 'Holz', steine: 'Steine', moos: 'Moos', sand: 'Sand', s_walderdbeere: 'Walderdbeer-Samen', s_seerose: 'Seerosen-Samen', s_edelweiss: 'Edelweiss-Samen', s_sonnenblume: 'Sonnenblumen-Kerne', s_kuerbis: 'Kürbis-Kerne', s_ananas: 'Ananas-Samen', s_kristall: 'Kristall-Keim', kleeblatt: 'Glücksklee', bergkristall: 'Bergkristall', drachenschuppe: 'Drachenschuppe', schatzkarte: 'Schatzkarte', flaschenpost: 'Flaschenpost', osterei: 'Osterei', kitzelfeder: 'Kitzelfeder', honigwabe: 'Honigwabe', gluehglas: 'Glühwürmchen-Glas', kompass: 'Kompass', fernglas: 'Fernglas', kuerbislaterne: 'Kürbis-Laterne', futter: 'Futter', wasser: 'Wasser', keks: 'Leckerli', energy: 'Energydrink', seife: 'Seife', happy: 'Glücks-Bonbon', ball: 'Ball', wolle: 'Wollknäuel', blasen: 'Seifenblasen', buerste: 'Bürste', wachs_s: 'Pille S', wachs_m: 'Pille M', wachs_l: 'Pille L',
         glitzerpille: 'Entwicklungs-Pille', kissen: 'Sternkissen', laterne: 'Laterne', sternenstein: 'Sternenstein', weitblick: 'Weitblick-Kristall', zauberspiegel: 'Zauberspiegel', traumkristall: 'Traumkristall', regenbogenfeder: 'Regenbogenfeder' } },
     en: { steps: ['Egg', 'Baby', 'Young', 'Grown', 'Final form', 'Glow', 'Legend'], egg: 'Your egg', active: 'active', pts: 'points', coins: 'coins',
       who: 'Whose pets?', off: 'Pets off', all: { feed: '🍎 Feed all', play: '🎾 Play with all', fed: '✓ Gave {f} food and {w} drinks to {n} pets.', short: 'There was not enough food for everyone. Do a chore to get more.', full: '😊 Everyone is full.', empty: '🎒 No food left. Do a chore to get more.', played: '✓ {n} pets played.', tired: '😴 Too tired: {names}.', allTired: '😴 Everyone is tired. Let them sleep or give energy.', happy: '😊 Everyone is happy already.', noToy: '🧸 You have no toy yet.' },
@@ -8720,6 +9078,42 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       info: { what: 'What is it?', eff: 'Effect', how: 'How to use it', from: 'Where do you get it?', have: 'You have', of: 'of at most', demo: '▶ Preview', useNow: 'Use now', pick: 'Which animal should hatch from your egg?', wished: 'Your egg with {n} is ready – put points in and it hatches.', sightOn: 'Far-sight active: the whole evolution tree is visible until {n}.', noEgg: 'You need an egg that has not hatched yet.', yes: 'Yes, use it', forWhom: 'For which pet?', sure: 'Really use it for {n}?', sureWish: 'Really an egg with {n}?', ownHint: '✓ = you have it', fable: 'Fable creatures', stays: 'stays in your inventory', usedUp: 'is used up', forGood: 'works for good', favs: 'Favourite food of your pets – food always fits, nothing to choose:', tired: 'To play, your pet needs at least 20 % energy. If it is already very happy, nothing happens.', onlyNeed: 'If your pet does not need it right now, nothing is used up.', noFit: 'None of your pets can use that right now.', pv: { star: 'Bar full + star aura!', colour: 'New colour – for good!', sight: 'Whole tree visible – for good!', wish: 'Wish egg!' }, noPet: 'You need a hatched pet for this.', tapHint: 'Tap a thing for an explanation.',
         s1: 'Pets page', s2: 'Current pet', s3care: 'Care & play: tap it', s3pill: 'Growth: tap the pill', s3art: 'Pick a pet & confirm', s3wish: 'Pick an animal & confirm', tapIt: 'Tap the thing',
         x: {
+          blumenbeet: ['A small bed full of flowers.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: 40 ⭐ or craft corner (material)'],
+          gartenzwerg: ['He looks after the garden.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: 60 ⭐ or craft corner (material)'],
+          windrad: ['It turns in the wind.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: 90 ⭐ or craft corner (material)'],
+          sonnenschirm: ['Shade for hot days.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: 100 ⭐ or craft corner (material)'],
+          lichterkette: ['Little lights for the evening.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: 120 ⭐ or craft corner (material)'],
+          pilzhaus: ['A little house made of a mushroom.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: 150 ⭐ or craft corner (material)'],
+          springbrunnen: ['Water bubbles out of a bowl.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: 500 ⭐ or craft corner (material)'],
+          tulpen: ['Colourful spring flowers.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in spring'],
+          vogeltraenke: ['Birds drink and bathe in it.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in spring'],
+          osterhase: ['A wooden bunny with eggs.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in spring'],
+          schmetterlingshaus: ['A little house for butterflies.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in spring'],
+          bluetenbogen: ['An arch full of blossoms.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in spring'],
+          blumentor: ['A gate made of flowers.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in spring'],
+          liegestuhl: ['For resting in the sun.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in summer'],
+          sandburg: ['A castle of sand with a flag.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in summer'],
+          planschbecken: ['Cool water for splashing.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in summer'],
+          palmenbar: ['A little bar with a palm roof.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in summer'],
+          leuchtturm: ['A little tower with a light.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in summer'],
+          glacewagen: ['A cart with ice cream.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in summer'],
+          laubhaufen: ['Colourful leaves to jump into.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in autumn'],
+          drachen: ['A kite that dances in the wind.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in autumn'],
+          kuerbisturm: ['Three pumpkins on top of each other.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in autumn'],
+          apfelkiste: ['A crate full of apples.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in autumn'],
+          vogelscheuche: ['It wears an old hat.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in autumn'],
+          laternenbaum: ['A little tree with lanterns.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in autumn'],
+          schneemann: ['With a carrot nose and a scarf.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in winter'],
+          schlitten: ['A wooden sledge for the snow.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in winter'],
+          sternlaterne: ['A lantern shaped like a star.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in winter'],
+          eistor: ['A gate of sparkling ice.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in winter'],
+          iglu: ['A house of snow.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in winter'],
+          rentier: ['A wooden reindeer.', 'Decorates the garden (backpack → put it in the garden)', 'Shop: offer of the week in winter'],
+          vogelhaus: ['A present from the wish tree.', 'Decorates the garden (backpack → put it in the garden)', 'Wish tree (present)'],
+          haengematte: ['A present from the wish tree.', 'Decorates the garden (backpack → put it in the garden)', 'Wish tree (present)'],
+          frisbee: ['A disc to throw and catch.', 'Mood +25, energy −12', 'Shop: 60 ⭐'],
+          trampolin: ['Bounce until the ears fly!', 'Mood +30, energy −15', 'Shop: 180 ⭐'],
+          rutschbahn: ['Up, down, again!', 'Mood +30, energy −10', 'Shop: 250 ⭐'],
           lf_apfel: ['Favourite food “Apple”. At most 5.', 'Matching pet: mood full + grows 15 · others: mood +20', 'Wheel (extra), message in a bottle'],
           lf_bambus: ['Favourite food “Bamboo”. At most 5.', 'Matching pet: mood full + grows 15 · others: mood +20', 'Wheel (extra), message in a bottle'],
           lf_beeren: ['Favourite food “Berries”. At most 5.', 'Matching pet: mood full + grows 15 · others: mood +20', 'Wheel (extra), message in a bottle'],
@@ -8737,10 +9131,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           lf_nuss: ['Favourite food “Nuts”. At most 5.', 'Matching pet: mood full + grows 15 · others: mood +20', 'Wheel (extra), message in a bottle'],
           lf_wurm: ['Favourite food “Worms”. At most 5.', 'Matching pet: mood full + grows 15 · others: mood +20', 'Wheel (extra), message in a bottle'],
           lf_zweig: ['Favourite food “Twigs”. At most 5.', 'Matching pet: mood full + grows 15 · others: mood +20', 'Wheel (extra), message in a bottle'],
-          holz: ['Building material for the favourite places in the garden. At most 30.', 'Building (soon) · sell for 2 ⭐', 'Trips: forest, wheel (extra)'],
-          steine: ['Building material for the favourite places in the garden. At most 30.', 'Building (soon) · sell for 2 ⭐', 'Trips: lake, mountains, cave, wheel (extra)'],
-          moos: ['Building material for the favourite places in the garden. At most 30.', 'Building (soon) · sell for 2 ⭐', 'Trips: forest, wheel (extra)'],
-          sand: ['Building material for the favourite places in the garden. At most 30.', 'Building (soon) · sell for 2 ⭐', 'Trips: lake, beach, wheel (extra)'],
+          holz: ['Building material for the favourite places in the garden. At most 30.', 'Build favourite places, craft decorations · sell for 2 ⭐', 'Trips: forest, wheel (extra)'],
+          steine: ['Building material for the favourite places in the garden. At most 30.', 'Build favourite places, craft decorations · sell for 2 ⭐', 'Trips: lake, mountains, cave, wheel (extra)'],
+          moos: ['Building material for the favourite places in the garden. At most 30.', 'Build favourite places, craft decorations · sell for 2 ⭐', 'Trips: forest, wheel (extra)'],
+          sand: ['Building material for the favourite places in the garden. At most 30.', 'Build favourite places, craft decorations · sell for 2 ⭐', 'Trips: lake, beach, wheel (extra)'],
           s_walderdbeere: ['Plant it in the garden. Each plant grows once in the garden and gets ripe again and again.', 'wild strawberry → golden strawberry', 'Trips: forest'],
           s_seerose: ['Plant it in the garden. Each plant grows once in the garden and gets ripe again and again.', 'water lily → lily boat', 'Trips: lake'],
           s_edelweiss: ['Plant it in the garden. Each plant grows once in the garden and gets ripe again and again.', 'edelweiss → lucky edelweiss', 'Trips: mountains'],
@@ -8783,7 +9177,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
           regenbogenfeder: ['A rainbow feather gives your pet the rainbow colour for good – switch it on and off in the evolution tree.', 'Rainbow colour', 'Wheel: star field (artefact), some levels'] } },
       err: { away: 'The pet is on a trip. It comes back soon.', not_needed: 'Your pet does not need that right now – it stays in your inventory.', no_item: 'You have none of that right now.', too_tired: 'Too tired to play – give an energy drink first.', not_egg: 'This only works with an egg that has not hatched yet.', bad_wish: 'This animal does not work here – pick another one.', fully_grown: 'Your pet is fully grown.', egg: 'Your egg has to hatch first.', bar_full: 'The bar is full – evolve now!',
         fully_grown: 'Already fully grown.', no_points: 'No points – do chores.', not_ready: 'Not ready yet.', egg: 'An egg needs no care yet.', spun: 'Already spun today.', off: 'Pets are switched off.', home_full: 'The garden is full. Remove a pet first.', home_active: 'Your active pet stays in the garden.', no_toy: 'You have no toy yet.', x: 'That did not work.' },
-      it: { lf_apfel: 'Apple', lf_bambus: 'Bamboo', lf_beeren: 'Berries', lf_blatt: 'Leaves', lf_chili: 'Chili', lf_fisch: 'Fish', lf_garnele: 'Shrimps', lf_grille: 'Crickets', lf_kaese: 'Cheese', lf_karotte: 'Carrot', lf_keule: 'Drumstick', lf_knochen: 'Bone', lf_koerner: 'Grains', lf_nektar: 'Nectar', lf_nuss: 'Nuts', lf_wurm: 'Worms', lf_zweig: 'Twigs', holz: 'Wood', steine: 'Stones', moos: 'Moss', sand: 'Sand', s_walderdbeere: 'Wild strawberry seeds', s_seerose: 'Water lily seeds', s_edelweiss: 'Edelweiss seeds', s_sonnenblume: 'Sunflower seeds', s_kuerbis: 'Pumpkin seeds', s_ananas: 'Pineapple seeds', s_kristall: 'Crystal sprout', kleeblatt: 'Lucky clover', bergkristall: 'Rock crystal', drachenschuppe: 'Dragon scale', schatzkarte: 'Treasure map', flaschenpost: 'Message in a bottle', osterei: 'Easter egg', kitzelfeder: 'Tickle feather', honigwabe: 'Honeycomb', gluehglas: 'Firefly jar', kompass: 'Compass', fernglas: 'Binoculars', kuerbislaterne: 'Pumpkin lantern', futter: 'Food', wasser: 'Water', keks: 'Treat', energy: 'Energy drink', seife: 'Soap', happy: 'Lucky candy', ball: 'Ball', wolle: 'Wool ball', blasen: 'Bubbles', buerste: 'Brush', wachs_s: 'Pill S', wachs_m: 'Pill M', wachs_l: 'Pill L',
+      it: { blumenbeet: 'Flower bed', gartenzwerg: 'Garden gnome', windrad: 'Pinwheel', sonnenschirm: 'Sunshade', lichterkette: 'Fairy lights', pilzhaus: 'Mushroom house', springbrunnen: 'Fountain', tulpen: 'Tulips', vogeltraenke: 'Bird bath', osterhase: 'Easter bunny', schmetterlingshaus: 'Butterfly house', bluetenbogen: 'Blossom arch', blumentor: 'Flower gate', liegestuhl: 'Deck chair', sandburg: 'Sandcastle', planschbecken: 'Paddling pool', palmenbar: 'Palm bar', leuchtturm: 'Lighthouse', glacewagen: 'Ice cream cart', laubhaufen: 'Leaf pile', drachen: 'Kite', kuerbisturm: 'Pumpkin tower', apfelkiste: 'Apple crate', vogelscheuche: 'Scarecrow', laternenbaum: 'Lantern tree', schneemann: 'Snowman', schlitten: 'Sledge', sternlaterne: 'Star lantern', eistor: 'Ice gate', iglu: 'Igloo', rentier: 'Reindeer', vogelhaus: 'Bird house', haengematte: 'Hammock', frisbee: 'Frisbee', trampolin: 'Trampoline', rutschbahn: 'Slide', lf_apfel: 'Apple', lf_bambus: 'Bamboo', lf_beeren: 'Berries', lf_blatt: 'Leaves', lf_chili: 'Chili', lf_fisch: 'Fish', lf_garnele: 'Shrimps', lf_grille: 'Crickets', lf_kaese: 'Cheese', lf_karotte: 'Carrot', lf_keule: 'Drumstick', lf_knochen: 'Bone', lf_koerner: 'Grains', lf_nektar: 'Nectar', lf_nuss: 'Nuts', lf_wurm: 'Worms', lf_zweig: 'Twigs', holz: 'Wood', steine: 'Stones', moos: 'Moss', sand: 'Sand', s_walderdbeere: 'Wild strawberry seeds', s_seerose: 'Water lily seeds', s_edelweiss: 'Edelweiss seeds', s_sonnenblume: 'Sunflower seeds', s_kuerbis: 'Pumpkin seeds', s_ananas: 'Pineapple seeds', s_kristall: 'Crystal sprout', kleeblatt: 'Lucky clover', bergkristall: 'Rock crystal', drachenschuppe: 'Dragon scale', schatzkarte: 'Treasure map', flaschenpost: 'Message in a bottle', osterei: 'Easter egg', kitzelfeder: 'Tickle feather', honigwabe: 'Honeycomb', gluehglas: 'Firefly jar', kompass: 'Compass', fernglas: 'Binoculars', kuerbislaterne: 'Pumpkin lantern', futter: 'Food', wasser: 'Water', keks: 'Treat', energy: 'Energy drink', seife: 'Soap', happy: 'Lucky candy', ball: 'Ball', wolle: 'Wool ball', blasen: 'Bubbles', buerste: 'Brush', wachs_s: 'Pill S', wachs_m: 'Pill M', wachs_l: 'Pill L',
         glitzerpille: 'Evolution pill', kissen: 'Star pillow', laterne: 'Lantern', sternenstein: 'Star stone', weitblick: 'Far-sight crystal', zauberspiegel: 'Magic mirror', traumkristall: 'Dream crystal', regenbogenfeder: 'Rainbow feather' } },
   };
   const T = (snap) => TXT[(snap && snap.lang) === 'en' ? 'en' : 'de'];
@@ -9124,9 +9518,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     .tw2{margin:0}.offbox h3{margin:0 0 6px;font-size:17px}.offbox p{font-size:14px;margin:6px 0}
     .pptoast{position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:20;background:#11141a;border:1px solid #F5C542;color:#fff;border-radius:12px;padding:10px 14px;font:600 13px system-ui;max-width:90%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.6)}
     @media (max-width:760px){.dev{grid-template-columns:1fr}.gos{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}.things{grid-template-columns:repeat(4,1fr)}.bar{flex-wrap:wrap}.tabs{margin:0}}
-    @media (max-width:980px){.bar{flex-wrap:wrap}.bar .sw{margin-right:auto}.tabs{order:9;flex:1 1 100%;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{padding:6px 2px;font-size:12.5px;line-height:1.2}}`;
+    .ptsb{cursor:pointer;font:inherit;border:0}
+    @media (max-width:980px){.bar{flex-wrap:wrap}.bar .sw{margin-right:auto}.tabs{order:9;flex:1 1 100%;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.tabs.six{grid-template-columns:repeat(6,minmax(0,1fr))}.tabs button{padding:6px 2px;font-size:12.5px;line-height:1.2}}@media (max-width:560px){.tabs.six{grid-template-columns:repeat(3,minmax(0,1fr))}}`;
 
   let TRIP_CSS = ''; // part 2 (pets_trips_ui.js)
+  let GARDEN_CSS = ''; let GTAB = null; // part 3 (pets_garden_ui.js)
   class FpPetsInner extends HTMLElement {
     setConfig(cfg) {
       this._cfg = cfg || {};
@@ -9152,15 +9548,16 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const s = this._snap(); const t = this._t(); clearInterval(this._vt);
       { const st0 = this._pid && (s.pets || {})[this._pid]; FX = (st0 && st0.fx) || {}; FXDAY = (st0 && st0.today) || new Date().toISOString().slice(0, 10); }
       if (!enabled(s)) { this.shadowRoot.innerHTML = `<style>${PAGE_CSS}</style><div class="card"><p class="hint">${t.off}</p></div>`; return; }
-      const head = `<style>${PAGE_CSS}${TRIP_CSS}${L().P4.CSS}${L().M.CSS}${L().CARE.CSS}${L().CSS}</style>`;
+      const head = `<style>${PAGE_CSS}${TRIP_CSS}${GARDEN_CSS}${L().P4.CSS}${L().M.CSS}${L().CARE.CSS}${L().CSS}</style>`;
       if (!this._pid || !(s.pets || {})[this._pid]) { this.shadowRoot.innerHTML = `${head}<div class="card">${this._who()}</div>`; return; }
       const pr = person(s, this._pid); const st = s.pets[this._pid];
       const bar = `<div class="tile bar" style="--pc:${pcol(pr)}">${this._av(pr, st)}<button class="sw" data-who>${esc(pr.name)} <span>▾</span></button>
-        ${st.on ? `<div class="tabs">${Object.entries(t.tabs).map(([k, n]) => { const d = (this._tabDots ? this._tabDots(st) : {})[k]; return `<button data-tab="${k}" class="${this._tab === k ? 'on' : ''}">${n}${d ? `<span class="dot">${d}</span>` : ''}</button>`; }).join('')}</div><span class="chip">⭐ <b>${st.pts}</b></span><button class="set" data-set aria-label="${t.settings}"><ha-icon icon="mdi:cog-outline"></ha-icon></button>` : '<span style="flex:1"></span>'}</div>`;
+        ${st.on ? `<div class="tabs${st.shop_on && GTAB ? ' six' : ''}">${Object.entries({ ...t.tabs, ...(st.shop_on && GTAB ? { laden: GTAB(s.lang) } : {}) }).map(([k, n]) => { const d = (this._tabDots ? this._tabDots(st) : {})[k]; return `<button data-tab="${k}" class="${this._tab === k ? 'on' : ''}">${n}${d ? `<span class="dot">${d}</span>` : ''}</button>`; }).join('')}</div>${st.shop_on && GTAB ? `<button class="chip ptsb" data-tab="laden">⭐ <b>${st.pts}</b></button>` : `<span class="chip">⭐ <b>${st.pts}</b></span>`}<button class="set" data-set aria-label="${t.settings}"><ha-icon icon="mdi:cog-outline"></ha-icon></button>` : '<span style="flex:1"></span>'}</div>`;
       const setBox = this._setOpen ? `<div class="tile" style="--pc:#9aa3b2"><div class="sec">${t.settings}</div><button class="okb" data-tab="stat" style="margin:0 0 8px">${esc(this._tt ? this._tt().stat : '📊')}</button><p class="hint">${t.offInfo}</p><div class="conf">${this._sure ? `<b>${t.sure}</b><button class="okb" data-setx>${t.cancel}</button><button class="okb yes" data-off>${t.yesOff}</button>` : `<button class="okb" data-sure>${t.offBtn}</button>`}</div></div>` : '';
       const body = st.on ? this._body(s, t, pr, st) : `<div class="tile offbox" style="--pc:#555"><h3>${t.offH}</h3><p>${t.offP1}</p><p>${fmt(t.offP2, { n: st.pts })}</p><button class="okb green" data-on>${t.onBtn}</button></div>`;
       this.shadowRoot.innerHTML = `${head}<div class="card">${bar}${setBox}<div class="body">${body}</div></div>`;
       this._after(s, t, pr, st);
+      if (this._fitPics) this._fitPics();
     }
     _av(pr, st) { const p = st && st.on ? st.pets[st.active] : null; return `<span class="av"><span class="ava">${avatar(pr, 64)}</span>${p ? `<span class="pet">${svgOf(st.active, p)}</span>` : ''}</span>`; }
     _who() {
@@ -9176,9 +9573,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       if ((this._tab === 'ruck' || this._tab === 'inv') && this._ruck) return this._ruck(t, st);
       if (this._tab === 'album' || this._tab === 'samm') return this._album ? this._album(s, t, st) : this._coll(s, t, st);
       if (this._tab === 'stat') return this._stats(t, pr, st);
+      if (this._tab === 'laden' && this._laden && st.shop_on) return this._laden(s, t, st);
       const any = (st.home || []).length > 0;
       const btns = any ? `<div class="allrow"><button class="okb green" data-feedall ${this._busy ? 'disabled' : ''}>${this._busy === 'feed' ? '…' : esc(t.all.feed)}</button><button class="okb" data-playall ${this._busy ? 'disabled' : ''}>${this._busy === 'play' ? '…' : esc(t.all.play)}</button></div><p class="fb" aria-live="polite">${esc(this._fb || '')}</p>` : '';
-      return `<div class="tile" style="--pc:${pcol(pr)}">${btns}<div class="gw"></div><p class="hint">${any ? t.garden : t.gardenEmpty}</p>${this._beds ? this._beds(st) : ''}</div>`;
+      return `<div class="tile" style="--pc:${pcol(pr)}">${btns}${this._wishLine ? this._wishLine(st) : ''}${this._placeBar ? this._placeBar() : ''}<div class="gw"></div><p class="hint">${any ? t.garden : t.gardenEmpty}</p>${this._beds ? this._beds(st) : ''}</div>${this._gardenMore ? this._gardenMore(s, st) : ''}`;
     }
     _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v}</span>`; }
     _thing(t, st, id) { return `<button class="thing" data-use="${id}">${L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
@@ -9366,16 +9764,25 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const tw = R.querySelector('.tw2'); if (tw && this._sub && this._sub.tree) { const p = st.pets[this._sub.tree]; L().TREE.render(tw, p.kind, { size: 40, gap: 4, colW: 72, pet: p, fog: (p.art || {}).sight ? null : Math.min(p.step, 3) }); }
     }
     _garden(g, st) {
-      const mine = (st.home || []).filter((k) => !(st.away || []).includes(k)).map((k) => st.pets[k]).filter((p) => p && p.step > 0);
+      // pets at their home (part 3) are drawn there sleeping or playing; the others walk in the garden
+      const gd = st.garden || {}; const resIds = new Set(); const res = { eggs: Object.values(st.pets).filter((p) => p.step === 0).length };
+      Object.entries(gd.residents || {}).forEach(([pl, ids]) => { res[pl] = ids.filter((k) => st.pets[k] && st.pets[k].step > 0 && !(st.away || []).includes(k)).map((k) => { resIds.add(k); const p = st.pets[k]; return { kind: p.kind, st: ST[p.step], look: lookOf(p) }; }); });
+      const mine = (st.home || []).filter((k) => !(st.away || []).includes(k) && !resIds.has(k)).map((k) => st.pets[k]).filter((p) => p && p.step > 0);
       const bar = (() => { const out = []; const walk = (n) => { if (!n || out.length) return; if (n.matches && n.matches('.bar .scn svg')) { out.push(n); return; } if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.children || []) walk(c); }; walk(document.body); return out[0]; })();
       const W0 = L().WORLD; const Pt = W0.parts; const m = new Date().getMonth(); const base = m >= 2 && m <= 4 ? 'fruehling' : m >= 5 && m <= 7 ? 'sommer' : m >= 8 && m <= 10 ? 'herbst' : 'winter'; const pal = { ...W0.PAL[base], base };
       const GD = { ...L().M.GARDEN, pond: { cx: 500, cy: 213, rx: 128, ry: 13 }, roof: { x: 500, y: 236, z: 150 }, y0: 238, y1: 505, slots: { ...L().M.GARDEN.slots, seerose: [[450, 213], [545, 214], [500, 216]] } };
       let ban = '';
-      if (bar) { const c = bar.cloneNode(true); c.setAttribute('viewBox', '390 0 500 120'); c.setAttribute('preserveAspectRatio', 'none'); c.removeAttribute('class'); c.setAttribute('style', 'position:absolute;left:0;top:0;width:1000px;height:240px;z-index:0;pointer-events:none'); ban = c.outerHTML; }
-      const ground = base === 'winter' ? '#e8eef4' : base === 'herbst' ? '#b39a5c' : '#8FC060';
-      GD.draw = () => [ban, Pt.svgL(1000, 520, 1, `<rect y="234" width="1000" height="290" fill="${ground}"/>`), Pt.svgL(1000, 520, 250, Pt.gHedge(pal, -10, 330, 252) + Pt.gHedge(pal, 680, 1010, 252)),
-        Pt.svgL(1000, 520, 300, Pt.gMaple(pal, 985, 300, 1.15)), Pt.svgL(1000, 520, 338, Pt.gTree(pal)), Pt.svgL(1000, 520, 340, Pt.gBush(pal, 252, 340, 26) + Pt.gBush(pal, 690, 330, 22)),
-        Pt.svgL(1000, 520, 404, Pt.gLamp()), Pt.svgL(1000, 520, 470, Pt.gBush(pal, 820, 470, 24)), Pt.svgL(1000, 520, 480, Pt.gFlowers(pal)), Pt.svgL(1000, 520, 506, Pt.gBush(pal, 70, 512, 34) + Pt.gBush(pal, 960, 512, 30))].join('');
+      if (bar) { const c = bar.cloneNode(true); c.querySelectorAll('.fpgt').forEach((n) => n.remove()); c.setAttribute('viewBox', '390 0 500 120'); c.setAttribute('preserveAspectRatio', 'none'); c.removeAttribute('class'); c.setAttribute('style', 'position:absolute;left:0;top:0;width:1000px;height:240px;z-index:0;pointer-events:none'); ban = c.outerHTML; }
+      // plan A (part 3): path from the house, free middle for the pets, homes, beds behind a fence, wish tree on the hill
+      const GA = L().GARDEN; const tr = st.tree || {};
+      const key = JSON.stringify([base, gd.places, gd.deco, [...resIds], res, st.plants, tr.stage, st.tree_on]);
+      if (this._gaKey !== key || !this._gaSvg) {
+        this._gaKey = key;
+        const lay = GA ? GA.layers({ sea: base, places: gd.places, residents: res, plants: st.plants, plantDays: st.plant_days, deco: gd.deco, tree: st.tree_on === false ? -1 : (tr.stage || 0) }) : [];
+        this._gaSvg = [Pt.svgL(1000, 520, 250, Pt.gHedge(pal, -10, 330, 252) + Pt.gHedge(pal, 680, 1010, 252)), Pt.svgL(1000, 520, 506, Pt.gBush(pal, 70, 512, 34) + Pt.gBush(pal, 960, 512, 30)), ...lay.map(([z, s]) => Pt.svgL(1000, 520, z, s))].join('');
+      }
+      const gsvg = this._gaSvg;
+      GD.draw = () => ban + gsvg;
       const host = document.createElement('div'); g.appendChild(host);
       const sc = new (L().M.Scene)(host, { geo: GD, labels: false }); sc.social = 0.4; try { sc.setPool(true); } catch (e) { /* no pool */ }
       mine.forEach((p, n) => { const a = sc.add(p.kind, ST[p.step], 120 + ((n * 137) % 760), 300 + ((n * 71) % 180)); { const lk = lookOf(p); if (Object.keys(lk).length) { a.var = { ...lk }; a.deco = [...(lk.deco || [])]; a.key = ''; a.setView('front'); } } });
@@ -9383,6 +9790,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const still = window.FPMOTIONSET ? window.FPMOTIONSET.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (this._hopAt && Date.now() - this._hopAt < 3000 && !still) { const T0 = L().M.T; sc.actors.forEach((a, n) => { a.q = [T0.pose('', n * 0.12), T0.hopTo(a.x, a.y, a.z || 0, 22, 0.5, 'freut sich'), T0.settle()]; a.cur = null; }); }
       this._hopAt = 0;
+      if (this._placeOverlay) requestAnimationFrame(() => this._placeOverlay(g, st));
     }
     // feed or play with every pet in the garden: one line of feedback, the server decides who gets what
     async _all(kind) {
@@ -9391,6 +9799,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       try {
         const r = await call(this._store, this._pid, kind === 'feed' ? 'feed_all' : 'play_all');
         if (kind === 'feed' ? r.pets : r.played.length) this._hopAt = Date.now();
+        if (this._wishDone) this._wishDone(r);
         if (kind === 'feed') this._fb = fmt(A.fed, { f: r.given.futter, w: r.given.wasser, n: r.pets }) + (r.short ? ' ' + A.short : '');
         else this._fb = (r.played.length ? fmt(A.played, { n: r.played.length }) : A.allTired) + (r.played.length && r.tired.length ? ' ' + fmt(A.tired, { names: r.tired.map(nm).join(', ') }) : '');
       } catch (e) { const c = String((e && e.code) || '').replace(/^pet_/, '');
@@ -9399,11 +9808,12 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       this.update();
     }
     async _act(action, extra, okFn) {
-      const t = this._t(); try { const r = await call(this._store, this._pid, action, extra); if (okFn) okFn(r); return r; } catch (e) { toast(this.shadowRoot.querySelector('.card') || this.shadowRoot, errMsg(t, e)); return null; }
+      const t = this._t(); try { const r = await call(this._store, this._pid, action, extra); if (this._wishDone) this._wishDone(r); if (okFn) okFn(r); return r; } catch (e) { toast(this.shadowRoot.querySelector('.card') || this.shadowRoot, errMsg(t, e)); return null; }
     }
     _click(e) {
       const q = (sel) => e.target.closest(sel);
       let b;
+      if (this._gardenClick && this._gardenClick(q)) return;
       if (this._tripClick && this._tripClick(q)) return;
       if ((b = q('[data-kid]'))) { this._pid = b.dataset.kid; this._tab = 'garten'; this._sub = null; this._setOpen = false; this._render(); return; }
       if (q('[data-who]')) { this._pid = null; this._sub = null; this._render(); return; }
@@ -9438,6 +9848,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       }
     }
   }
+  if (window.FPGARDENUI) { const X = window.FPGARDENUI({ esc, call, fmt, L, svgOf, titleOf, toast, modal, errMsg }); Object.assign(FpPetsInner.prototype, X.methods); GARDEN_CSS = X.css; GTAB = X.tab; }
   if (window.FPTRIPUI) { const X = window.FPTRIPUI({ esc, call, fmt, L, svgOf, titleOf, toast, modal, errMsg }); Object.assign(FpPetsInner.prototype, X.methods); TRIP_CSS = X.css; }
   if (!customElements.get('fp-pets-inner')) customElements.define('fp-pets-inner', FpPetsInner);
 })();

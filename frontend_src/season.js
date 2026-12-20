@@ -85,6 +85,8 @@
     return g + '</g>';
   };
   const leafTree = (x, y, s, jz, r, sway) => {
+    // 0.27.0: the new, fuller trees (trees.js); the old flat tree stays as fallback
+    if (window.FPKOPFTREE) return `<g class="${sway ? 'sw' : ''}" style="transform-origin:${x}px ${y}px">${window.FPKOPFTREE(x, y, s * .8, jz, 1630 + Math.round(x), 'blatt')}</g>`;
     const crown = { fruehling: ['#7cc36a', '#ffc4dc'], sommer: ['#3f9a3a', null], herbst: ['#d9792b', '#b84a24'], winter: [null, null] }[jz] || ['#3f9a3a', null];
     let g = `<g transform="translate(${x} ${y}) scale(${s})"><g class="${sway ? 'sw' : ''}" style="transform-origin:0 0">`;
     g += '<path d="M-3 0 L-2 -34 M-2 -22 L-14 -36 M-2 -26 L12 -40 M-2 -34 L-6 -46" stroke="#6b4a2e" stroke-width="5" stroke-linecap="round" fill="none"/>';
@@ -96,6 +98,7 @@
   };
   // our garden right of the own house: a big apple tree, a smaller red maple and a flower bed (white & violet in summer)
   const appleTree = (x, y, s, jz, snow, r) => {
+    if (window.FPKOPFTREE) return `<g class="fpgt">${window.FPKOPFTREE(x, y, s * 1.25, jz, 289, 'apfel')}</g>`;
     let g = `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="transform-origin:0 0">`;
     g += '<path d="M-2 0 C -3 -14 -1 -24 -2 -30 M-2 -24 C -10 -30 -18 -32 -24 -40 M-2 -27 C 6 -33 14 -36 22 -44 M-2 -30 C -4 -38 -2 -44 0 -52" stroke="#6e4b30" stroke-width="5" stroke-linecap="round" fill="none"/>';
     if (jz === 'winter') {
@@ -112,6 +115,7 @@
     return g + '</g>';
   };
   const redMaple = (x, y, s, jz, snow) => {
+    if (window.FPKOPFTREE) return `<g class="fpgt">${window.FPKOPFTREE(x, y, s, jz, 2986, 'ahorn')}</g>`;
     let g = `<g transform="translate(${x} ${y}) scale(${s})"><g class="sw" style="transform-origin:0 0;animation-delay:-1.3s">`;
     g += '<path d="M0 0 L0 -22 M0 -14 L-10 -24 M0 -17 L9 -27" stroke="#5a3a28" stroke-width="4" stroke-linecap="round" fill="none"/>';
     if (jz === 'winter') {

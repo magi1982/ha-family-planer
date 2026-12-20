@@ -13,13 +13,13 @@
   const SEASONS = ['fruehling', 'sommer', 'herbst', 'winter'];
   const PLACE_ICO = { wald: '🌲', see: '🏞️', berge: '⛰️', strand: '🏖️', hoehle: '🕳️', fruehling: '🌸', sommer: '☀️', herbst: '🍂', winter: '❄️' };
   const EMO = { holz: '🪵', steine: '🪨', moos: '🌿', sand: '⏳', s_walderdbeere: '🍓', s_seerose: '🪷', s_edelweiss: '🤍', s_sonnenblume: '🌻', s_kuerbis: '🎃', s_ananas: '🍍', s_kristall: '💠',
-    kleeblatt: '🍀', bergkristall: '💎', drachenschuppe: '🐉', schatzkarte: '🗺️', flaschenpost: '🍾', osterei: '🥚', kitzelfeder: '🪶', honigwabe: '🍯', gluehglas: '🫙', kompass: '🧭', fernglas: '🔭', kuerbislaterne: '🏮', perle: '🦪', goldnugget: '🪙', nest: '🪺' };
+    kleeblatt: '🍀', bergkristall: '💎', drachenschuppe: '🐉', schatzkarte: '🗺️', flaschenpost: '🍾', osterei: '🥚', kitzelfeder: '🪶', honigwabe: '🍯', gluehglas: '🫙', kompass: '🧭', fernglas: '🔭', frisbee: '🥏', trampolin: '🤸', rutschbahn: '🛝', kuerbislaterne: '🏮', perle: '🦪', goldnugget: '🪙', nest: '🪺' };
   const PLANTS = ['sonnenblume', 'kuerbis', 'edelweiss', 'ananas', 'walderdbeere', 'kristall', 'seerose'];
   const SEED = (k) => `s_${k}`;
   const MAT = ['holz', 'steine', 'moos', 'sand'];
   const PFLEGE_NEW = ['kitzelfeder', 'osterei', 'bergkristall', 'kleeblatt', 'drachenschuppe', 'flaschenpost', 'gluehglas'];
   const GLOBAL_USE = ['kleeblatt', 'drachenschuppe', 'flaschenpost', 'honigwabe', 'gluehglas'];
-  const PET_USE = ['kitzelfeder', 'osterei', 'bergkristall'];
+  const PET_USE = ['kitzelfeder', 'osterei', 'bergkristall', 'frisbee', 'trampolin', 'rutschbahn'];
   const NEU_MS = 10 * 60 * 1000;
   const TX = {
     de: { tabs: { garten: 'Garten', tier: 'Tierchen', aus: 'Ausflüge', ruck: '🎒 Rucksack', album: '📖 Album' }, stat: '📊 Statistik',
@@ -103,7 +103,7 @@
     const T = (lang) => TX[lang === 'en' ? 'en' : 'de'];
     const sName = (k, en) => (SN[k] ? SN[k][en ? 2 : 0] : k);
     const sFact = (k, en) => (SN[k] ? SN[k][en ? 3 : 1] : '');
-    const ico = (k, n) => { const I = L().ICO; const key = k.startsWith('lf_') ? k.slice(3) : k; return I.ICO[key] ? I.icoB(key, n) : `<span class="eico" style="width:${n}px;height:${n}px;font-size:${Math.round(n * 0.6)}px">${EMO[k] || (SOUV[k] || ['❓'])[0]}</span>`; };
+    const ico = (k, n) => { const I = L().ICO; const GA = L().GARDEN; if (GA && GA.has(k)) return `<span class="eico" style="width:${n}px;height:${n}px;background:none">${GA.thing(k, n)}</span>`; const key = k.startsWith('lf_') ? k.slice(3) : k; return I.ICO[key] ? I.icoB(key, n) : `<span class="eico" style="width:${n}px;height:${n}px;font-size:${Math.round(n * 0.6)}px">${EMO[k] || (SOUV[k] || ['❓'])[0]}</span>`; };
     const dayDiff = (a, b) => Math.round((new Date(`${a}T12:00:00`) - new Date(`${b}T12:00:00`)) / 864e5);
     const terr = (tt, t, e) => tt.err[String((e && e.code) || '').replace(/^pet_/, '')] || errMsg(t, e);
     // red NEU dots: things collected in the last 10 minutes (and special wheel prizes), until they are tapped
@@ -138,6 +138,7 @@
       _tt() { return T((this._snap() || {}).lang); },
       _en() { return (this._snap() || {}).lang === 'en'; },
       _neu() { return neuGet(this._pid); },
+      _markNew(ids) { markNew(this._pid, ids); },
       _seenNeu(k) { const o = neuGet(this._pid); if (o[k]) { delete o[k]; neuSet(this._pid, o); } },
       _tabDots(st) {
         const neu = Object.keys(this._neu());
@@ -217,7 +218,7 @@
         const fav = Object.keys(inv).filter((k) => k.startsWith('lf_')).sort();
         const G = { pflege: ['futter', 'wasser', 'keks', 'energy', 'seife', 'happy', ...fav, ...PFLEGE_NEW, 'wachs_s', 'wachs_m', 'wachs_l', 'glitzerpille'],
           pflanzen: [...PLANTS.map(SEED), 'honigwabe'], material: MAT,
-          deko: ['ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'kuerbislaterne', 'kompass', 'fernglas', 'schatzkarte', 'sternenstein', 'weitblick', 'zauberspiegel', 'traumkristall', 'regenbogenfeder'] };
+          deko: [...Object.keys(inv).filter((k) => L().GARDEN && L().GARDEN.has(k)), 'ball', 'wolle', 'blasen', 'buerste', 'kissen', 'laterne', 'frisbee', 'trampolin', 'rutschbahn', 'kuerbislaterne', 'kompass', 'fernglas', 'schatzkarte', 'sternenstein', 'weitblick', 'zauberspiegel', 'traumkristall', 'regenbogenfeder'] };
         const chips = `<div class="chips">${Object.keys(G).map((k) => { const n = dots(G[k]); return `<button data-rchip="${k}" class="${k === chip ? 'on' : ''}" aria-pressed="${k === chip}">${esc(tt.chips[k])}${n ? `<span class="dot">${n}</span>` : ''}</button>`; }).join('')}</div>`;
         const ids = G[chip].filter((k) => chip === 'material' || chip === 'pflanzen' || inv[k] || ['futter', 'wasser'].includes(k));
         const things = ids.length ? `<div class="things">${ids.map((k) => `<button class="thing rthing ${inv[k] ? '' : 'none'}" data-rinfo="${esc(k)}">${k === 'futter' ? L().ICO.icoB(L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel', 34) : ico(k, 34)}<b>${esc(t.it[k] || k)}</b><span class="tg"></span><i>${inv[k] || 0}×</i>${neu[k] ? `<span class="nd">${esc(tt.neuDot)}</span>` : ''}</button>`).join('')}</div>` : `<p class="hint">${esc(tt.empty)}</p>`;
