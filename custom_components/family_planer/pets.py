@@ -379,6 +379,8 @@ def spend(st: dict[str, Any], pet_id: str, amount: int, speed: str = "normal") -
 def use(st: dict[str, Any], pet_id: str, item: str, now: datetime, speed: str = "normal", wish: str | None = None) -> dict[str, Any]:
     """Use an item on a pet. Nothing is used up when the pet does not need it."""
     pet = _pet(st, pet_id)
+    if pet_id in on_trip(st):
+        raise PetError("away")
     if item not in CAPS:
         raise PetError("no_item")
     if st["inv"].get(item, 0) <= 0:
@@ -662,6 +664,8 @@ def set_home(st: dict[str, Any], pet_id: str, inside: bool) -> list[str]:
             raise PetError("home_full")
         cur.append(pet_id)
     elif not inside and pet_id in cur:
+        if pet_id in on_trip(st):
+            raise PetError("away")
         if pet_id == st.get("active"):
             raise PetError("home_active")
         cur.remove(pet_id)

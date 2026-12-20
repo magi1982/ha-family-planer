@@ -92,7 +92,7 @@
           zauberspiegel: ['Ein Zauberspiegel schenkt deinem Tierchen für immer die glitzernde Kristall-Farbe – im Entwicklungsbaum ein- und ausschaltbar.', 'Kristall-Farbe', 'Glücksrad: Sternfeld (Artefakt), manche Level'],
           traumkristall: ['Der Traumkristall erfüllt einen Wunsch: Du suchst ein Tier aus und bekommst sofort sein Ei.', 'Wunsch-Ei', 'Glücksrad: Sternfeld (Artefakt), manche Level'],
           regenbogenfeder: ['Eine Regenbogenfeder schenkt deinem Tierchen für immer die Regenbogen-Farbe – im Entwicklungsbaum ein- und ausschaltbar.', 'Regenbogen-Farbe', 'Glücksrad: Sternfeld (Artefakt), manche Level'] } },
-      err: { not_needed: 'Das braucht dein Tierchen gerade nicht – es bleibt in deinem Inventar.', no_item: 'Davon hast du gerade nichts.', too_tired: 'Zu müde zum Spielen – gib zuerst einen Energydrink.', not_egg: 'Das geht nur mit einem Ei, das noch nicht geschlüpft ist.', bad_wish: 'Dieses Tier geht hier nicht – wähle ein anderes.', fully_grown: 'Dein Tierchen ist schon ganz gross.', egg: 'Zuerst muss dein Ei schlüpfen.', bar_full: 'Der Balken ist schon voll – jetzt entwickeln!',
+      err: { away: 'Das Tierchen ist auf Ausflug. Es kommt bald zurück.', not_needed: 'Das braucht dein Tierchen gerade nicht – es bleibt in deinem Inventar.', no_item: 'Davon hast du gerade nichts.', too_tired: 'Zu müde zum Spielen – gib zuerst einen Energydrink.', not_egg: 'Das geht nur mit einem Ei, das noch nicht geschlüpft ist.', bad_wish: 'Dieses Tier geht hier nicht – wähle ein anderes.', fully_grown: 'Dein Tierchen ist schon ganz gross.', egg: 'Zuerst muss dein Ei schlüpfen.', bar_full: 'Der Balken ist schon voll – jetzt entwickeln!',
         fully_grown: 'Schon ganz ausgewachsen.', no_points: 'Keine Punkte – erledige Ämtli.', not_ready: 'Noch nicht bereit.', egg: 'Ein Ei braucht noch keine Pflege.', spun: 'Heute schon gedreht.', off: 'Tierchen sind ausgeschaltet.', home_full: 'Der Garten ist voll. Nimm zuerst ein Tierchen heraus.', home_active: 'Dein aktives Tierchen bleibt im Garten.', no_toy: 'Du hast noch kein Spielzeug.', x: 'Hat nicht geklappt.' },
       it: { lf_apfel: 'Apfel', lf_bambus: 'Bambus', lf_beeren: 'Beeren', lf_blatt: 'Blätter', lf_chili: 'Chili', lf_fisch: 'Fisch', lf_garnele: 'Garnelen', lf_grille: 'Grillen', lf_kaese: 'Käse', lf_karotte: 'Karotte', lf_keule: 'Fleischkeule', lf_knochen: 'Knochen', lf_koerner: 'Körner', lf_nektar: 'Nektar', lf_nuss: 'Nüsse', lf_wurm: 'Würmer', lf_zweig: 'Zweige', holz: 'Holz', steine: 'Steine', moos: 'Moos', sand: 'Sand', s_walderdbeere: 'Walderdbeer-Samen', s_seerose: 'Seerosen-Samen', s_edelweiss: 'Edelweiss-Samen', s_sonnenblume: 'Sonnenblumen-Kerne', s_kuerbis: 'Kürbis-Kerne', s_ananas: 'Ananas-Samen', s_kristall: 'Kristall-Keim', kleeblatt: 'Glücksklee', bergkristall: 'Bergkristall', drachenschuppe: 'Drachenschuppe', schatzkarte: 'Schatzkarte', flaschenpost: 'Flaschenpost', osterei: 'Osterei', kitzelfeder: 'Kitzelfeder', honigwabe: 'Honigwabe', gluehglas: 'Glühwürmchen-Glas', kompass: 'Kompass', fernglas: 'Fernglas', kuerbislaterne: 'Kürbis-Laterne', futter: 'Futter', wasser: 'Wasser', keks: 'Leckerli', energy: 'Energydrink', seife: 'Seife', happy: 'Glücks-Bonbon', ball: 'Ball', wolle: 'Wollknäuel', blasen: 'Seifenblasen', buerste: 'Bürste', wachs_s: 'Pille S', wachs_m: 'Pille M', wachs_l: 'Pille L',
         glitzerpille: 'Entwicklungs-Pille', kissen: 'Sternkissen', laterne: 'Laterne', sternenstein: 'Sternenstein', weitblick: 'Weitblick-Kristall', zauberspiegel: 'Zauberspiegel', traumkristall: 'Traumkristall', regenbogenfeder: 'Regenbogenfeder' } },
@@ -181,7 +181,7 @@
           zauberspiegel: ['A magic mirror gives your pet the sparkling crystal colour for good – switch it on and off in the evolution tree.', 'Crystal colour', 'Wheel: star field (artefact), some levels'],
           traumkristall: ['The dream crystal grants a wish: pick an animal and get its egg right away.', 'Wish egg', 'Wheel: star field (artefact), some levels'],
           regenbogenfeder: ['A rainbow feather gives your pet the rainbow colour for good – switch it on and off in the evolution tree.', 'Rainbow colour', 'Wheel: star field (artefact), some levels'] } },
-      err: { not_needed: 'Your pet does not need that right now – it stays in your inventory.', no_item: 'You have none of that right now.', too_tired: 'Too tired to play – give an energy drink first.', not_egg: 'This only works with an egg that has not hatched yet.', bad_wish: 'This animal does not work here – pick another one.', fully_grown: 'Your pet is fully grown.', egg: 'Your egg has to hatch first.', bar_full: 'The bar is full – evolve now!',
+      err: { away: 'The pet is on a trip. It comes back soon.', not_needed: 'Your pet does not need that right now – it stays in your inventory.', no_item: 'You have none of that right now.', too_tired: 'Too tired to play – give an energy drink first.', not_egg: 'This only works with an egg that has not hatched yet.', bad_wish: 'This animal does not work here – pick another one.', fully_grown: 'Your pet is fully grown.', egg: 'Your egg has to hatch first.', bar_full: 'The bar is full – evolve now!',
         fully_grown: 'Already fully grown.', no_points: 'No points – do chores.', not_ready: 'Not ready yet.', egg: 'An egg needs no care yet.', spun: 'Already spun today.', off: 'Pets are switched off.', home_full: 'The garden is full. Remove a pet first.', home_active: 'Your active pet stays in the garden.', no_toy: 'You have no toy yet.', x: 'That did not work.' },
       it: { lf_apfel: 'Apple', lf_bambus: 'Bamboo', lf_beeren: 'Berries', lf_blatt: 'Leaves', lf_chili: 'Chili', lf_fisch: 'Fish', lf_garnele: 'Shrimps', lf_grille: 'Crickets', lf_kaese: 'Cheese', lf_karotte: 'Carrot', lf_keule: 'Drumstick', lf_knochen: 'Bone', lf_koerner: 'Grains', lf_nektar: 'Nectar', lf_nuss: 'Nuts', lf_wurm: 'Worms', lf_zweig: 'Twigs', holz: 'Wood', steine: 'Stones', moos: 'Moss', sand: 'Sand', s_walderdbeere: 'Wild strawberry seeds', s_seerose: 'Water lily seeds', s_edelweiss: 'Edelweiss seeds', s_sonnenblume: 'Sunflower seeds', s_kuerbis: 'Pumpkin seeds', s_ananas: 'Pineapple seeds', s_kristall: 'Crystal sprout', kleeblatt: 'Lucky clover', bergkristall: 'Rock crystal', drachenschuppe: 'Dragon scale', schatzkarte: 'Treasure map', flaschenpost: 'Message in a bottle', osterei: 'Easter egg', kitzelfeder: 'Tickle feather', honigwabe: 'Honeycomb', gluehglas: 'Firefly jar', kompass: 'Compass', fernglas: 'Binoculars', kuerbislaterne: 'Pumpkin lantern', futter: 'Food', wasser: 'Water', keks: 'Treat', energy: 'Energy drink', seife: 'Soap', happy: 'Lucky candy', ball: 'Ball', wolle: 'Wool ball', blasen: 'Bubbles', buerste: 'Brush', wachs_s: 'Pill S', wachs_m: 'Pill M', wachs_l: 'Pill L',
         glitzerpille: 'Evolution pill', kissen: 'Star pillow', laterne: 'Lantern', sternenstein: 'Star stone', weitblick: 'Far-sight crystal', zauberspiegel: 'Magic mirror', traumkristall: 'Dream crystal', regenbogenfeder: 'Rainbow feather' } },
@@ -217,7 +217,17 @@
   const kindOf = (p) => (p.step >= 4 && p.name ? p.name : kindName(p.kind));
   const titleOf = (p, t) => (p.step === 0 ? t.egg : p.nick || kindOf(p));
   // what is drawn: the look from the tree plus the artefact effects that are switched on (they survive every evolution)
-  const lookOf = (p) => { const a = (p && p.art) || {}; return { ...((p && p.look) || {}), ...(a.skin ? { skin: a.skin } : {}), ...(a.aura_on ? { aura: 'sterne' } : {}) }; };
+  // garden effects from harvested plants (trips.py fx with an end day): crown, party hat, glitter
+  let FX = {}; let FXDAY = '';
+  const fxOn = (k) => !!FX[k] && String(FX[k]) >= FXDAY;
+  const lookOf = (p) => {
+    const a = (p && p.art) || {}; const lk = { ...((p && p.look) || {}), ...(a.skin ? { skin: a.skin } : {}), ...(a.aura_on ? { aura: 'sterne' } : {}) };
+    if (!p || !p.step) return lk;
+    const add = [fxOn('krone') ? 'krone' : '', fxOn('fest') ? 'partyhut' : ''].filter((d) => d && !(lk.deco || []).includes(d));
+    if (add.length) lk.deco = [...(lk.deco || []), ...add];
+    if (fxOn('glanz') && !lk.aura) lk.aura = 'sterne';
+    return lk;
+  };
   const svgOf = (id, p, mood) => (p.step === 0 ? L().P4.egg(p.kind || eggKind(id, p)) : L().P4.svg(p.kind, ST[p.step], mood || 'froh', { noShadow: 1, ...lookOf(p) }));
   const themeOf = (p) => (p.look && p.look.theme) || L().TREE.TH[p.kind] || 'wald';
   const colOf = (p, fb) => (p.step ? THC[themeOf(p)] || '#FFE27A' : fb);
@@ -463,10 +473,10 @@
     .kid .nm{font:600 15px system-ui;margin-top:8px}.kid small{color:var(--fp-text2,#9aa3b2);font-size:12px;margin:2px 0 8px}
     .chip{display:inline-flex;align-items:center;gap:5px;background:var(--fp-bg3,#2c323d);border:1px solid var(--fp-line,#2f3541);border-radius:9px;padding:6px 10px;font-size:13px}.chip b{font-size:15px}
     .bar{display:flex;align-items:center;gap:10px;padding:10px 12px 12px}.bar .av{margin-right:22px}
-    .sw{background:none;border:0;color:inherit;font:700 17px system-ui;padding:6px 8px;cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.sw span{color:var(--fp-text2,#9aa3b2);font-size:13px}
+    .sw{background:none;border:0;color:inherit;font:700 17px system-ui;padding:6px 8px;min-height:44px;cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.sw span{color:var(--fp-text2,#9aa3b2);font-size:13px}
     .tabs{display:flex;gap:4px;background:var(--fp-bg1,#171a20);border-radius:12px;padding:4px;margin:0 auto 0 8px;flex-wrap:wrap}
-    .tabs button{background:transparent;border:0;color:var(--fp-text2,#9aa3b2);border-radius:9px;padding:8px 13px;font:700 13.5px system-ui;cursor:pointer}.tabs button.on{background:var(--fp-bg3,#2c323d);color:var(--fp-text,#eef1f5)}
-    .set{width:40px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--fp-bg3,#2c323d);border:1px solid var(--fp-line,#2f3541);color:var(--fp-text2,#9aa3b2);cursor:pointer}.set ha-icon{--mdc-icon-size:20px}
+    .tabs button{background:transparent;border:0;color:var(--fp-text2,#9aa3b2);border-radius:9px;padding:8px 13px;min-height:44px;font:700 13.5px system-ui;cursor:pointer}.tabs button.on{background:var(--fp-bg3,#2c323d);color:var(--fp-text,#eef1f5)}
+    .set{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--fp-bg3,#2c323d);border:1px solid var(--fp-line,#2f3541);color:var(--fp-text2,#9aa3b2);cursor:pointer}.set ha-icon{--mdc-icon-size:20px}
     .conf{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.conf .yes{background:#5a2a2a;border-color:#a14a4a}
     .dev{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:10px;align-items:start}.dev.two{align-items:stretch}
     .big{display:flex;flex-direction:column;align-items:center;text-align:center}.big .top{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
@@ -513,7 +523,8 @@
     .gw{border-radius:10px;overflow:hidden}.gw .gwater,.gw .gdark{display:none}
     .tw2{margin:0}.offbox h3{margin:0 0 6px;font-size:17px}.offbox p{font-size:14px;margin:6px 0}
     .pptoast{position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:20;background:#11141a;border:1px solid #F5C542;color:#fff;border-radius:12px;padding:10px 14px;font:600 13px system-ui;max-width:90%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.6)}
-    @media (max-width:760px){.dev{grid-template-columns:1fr}.gos{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}.things{grid-template-columns:repeat(4,1fr)}.bar{flex-wrap:wrap}.tabs{margin:0}}`;
+    @media (max-width:760px){.dev{grid-template-columns:1fr}.gos{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}.things{grid-template-columns:repeat(4,1fr)}.bar{flex-wrap:wrap}.tabs{margin:0}}
+    @media (max-width:980px){.bar{flex-wrap:wrap}.bar .sw{margin-right:auto}.tabs{order:9;flex:1 1 100%;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{padding:6px 2px;font-size:12.5px;line-height:1.2}}`;
 
   let TRIP_CSS = ''; // part 2 (pets_trips_ui.js)
   class FpPetsInner extends HTMLElement {
@@ -539,6 +550,7 @@
     }
     _render() {
       const s = this._snap(); const t = this._t(); clearInterval(this._vt);
+      { const st0 = this._pid && (s.pets || {})[this._pid]; FX = (st0 && st0.fx) || {}; FXDAY = (st0 && st0.today) || new Date().toISOString().slice(0, 10); }
       if (!enabled(s)) { this.shadowRoot.innerHTML = `<style>${PAGE_CSS}</style><div class="card"><p class="hint">${t.off}</p></div>`; return; }
       const head = `<style>${PAGE_CSS}${TRIP_CSS}${L().P4.CSS}${L().M.CSS}${L().CARE.CSS}${L().CSS}</style>`;
       if (!this._pid || !(s.pets || {})[this._pid]) { this.shadowRoot.innerHTML = `${head}<div class="card">${this._who()}</div>`; return; }

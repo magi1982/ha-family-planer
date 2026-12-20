@@ -92,6 +92,7 @@ USE_ITEMS = frozenset(("kleeblatt", "bergkristall", "drachenschuppe", "flaschenp
                        "honigwabe", "gluehglas", *("lf_" + f for f in _p.FAV_FOODS)))
 PLANTS = {"sonnenblume": 4, "kuerbis": 5, "edelweiss": 7, "ananas": 5, "walderdbeere": 7, "kristall": 10, "seerose": 4}
 REGROW = 0.55                           # a harvested plant is ripe again after this share of its time
+BOAT_JOY = 30
 FX_DAYS = {"krone": 3, "glanz": 3, "boot": 1, "party": 1, "honig": 2}
 NIGHTS = 3                              # Glühwürmchen-Glas
 KEEP_DAYS = 61                          # collected postcards stay about 2 months
@@ -397,6 +398,10 @@ def harvest(st: dict[str, Any], kind: str, today: date) -> dict[str, Any]:
         fx["glanz"] = _until(today, FX_DAYS["glanz"])
     elif kind == "seerose":
         fx["boot"] = _until(today, FX_DAYS["boot"])
+        for k in _p.home(st):           # a boat trip on the pond: everybody in the garden is happier
+            pet = st["pets"].get(k)
+            if pet and pet["step"] > 0 and k not in away(st):
+                pet["v"]["laune"] = min(100, pet["v"]["laune"] + BOAT_JOY)
     elif kind == "ananas":
         fx["party"] = _until(today, FX_DAYS["party"])
         for k in _p.home(st):
@@ -408,8 +413,8 @@ def harvest(st: dict[str, Any], kind: str, today: date) -> dict[str, Any]:
     elif kind == "walderdbeere":
         if st.get("wheel") == today.isoformat():
             st["wheel"] = ""          # spin once more today
-        else:
-            _p.add_item(st, "kleeblatt")
+        elif not _p.add_item(st, "kleeblatt"):
+            res["full"] = "kleeblatt"
     elif kind == "kuerbis":
         _p.add_item(st, "kuerbislaterne")
         if st["inv"].get("kuerbislaterne", 0) >= 3:
@@ -439,14 +444,22 @@ def use(st: dict[str, Any], pet_id: str, item: str, now: datetime, speed: str = 
         st["luck"]["fabel"] = min(_p.FABEL_PITY_DAYS - 1, st["luck"].get("fabel", 0) + 15)
         return {"fabel": True}
     if item == "flaschenpost":
-        _p._take(st, item)
+        def room(k: str) -> bool:
+            return bool(st["inv"].get(k, 0) < _p.CAPS.get(k, 0))
         liked = sorted({"lf_" + _p.FOOD[st["pets"][k]["kind"]] for k in _p.home(st)
                         if st["pets"].get(k, {}).get("kind") in _p.FOOD})
-        if liked and rng.random() < 0.5:
+        liked = [k for k in liked if room(k)]
+        mats = [m for m in _p.MATERIALS if room(m)]
+        if not liked and not mats:
+            raise PetError("bag_full")      # keep the bottle until there is room
+        _p._take(st, item)
+        if liked and (not mats or rng.random() < 0.5):
             it = rng.choice(liked)
-            return {"items": [it] if _p.add_item(st, it) else []}
-        m = rng.choice(_p.MATERIALS)
-        return {"items": [m] if _p.add_item(st, m, 2) else []}
+            _p.add_item(st, it)
+            return {"items": [it]}
+        m = rng.choice(mats)
+        _p.add_item(st, m, 2)
+        return {"items": [m]}
     if item == "honigwabe":
         if st["fx"].get("honig", "") >= today.isoformat():
             raise PetError("not_needed")
