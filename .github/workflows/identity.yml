@@ -1,9 +1,12 @@
 # Checks that every new commit uses a public project identity
-# (name magibuilds and a GitHub noreply mail). Protects the maintainer's privacy.
+# (name magibuilds and a GitHub noreply mail) and that no private name is in the
+# files or commit messages. Protects the maintainer's privacy.
 name: Identity
 
 on:
+  # push only on main: branches are checked in the pull request (no double runs)
   push:
+    branches: [main]
   pull_request:
 
 permissions: {}
@@ -20,6 +23,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check author and committer of new commits
+        id: identity
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
@@ -41,3 +45,11 @@ jobs:
             range="$AFTER~1..$AFTER"
           fi
           bash .github/scripts/check_identity.sh "$range"
+          echo "range=$range" >> "$GITHUB_OUTPUT"
+      - name: Check files and commit messages for private names
+        env:
+          # The names live only in the repository secret, never in the code.
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+          RANGE: ${{ steps.identity.outputs.range }}
+        run: bash .github/scripts/check_private_names.sh "$RANGE"
