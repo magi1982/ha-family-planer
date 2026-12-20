@@ -107,7 +107,7 @@
         glitzerpille: 'Evolution pill', kissen: 'Star pillow', laterne: 'Lantern', sternenstein: 'Star stone', weitblick: 'Far-sight crystal', zauberspiegel: 'Magic mirror', traumkristall: 'Dream crystal', regenbogenfeder: 'Rainbow feather' } },
   };
   const T = (snap) => TXT[(snap && snap.lang) === 'en' ? 'en' : 'de'];
-  const fmt = (s, o) => String(s).replace(/\{(\w)\}/g, (_, k) => (o[k] != null ? o[k] : ''));
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : ''));
   const ST = ['ei', 'baby', 'jung', 'gross', 'gross', 'gross', 'gross'];
   const NEED = { hunger: ['🍎', '#7CD06A'], durst: ['💧', '#5ec3ec'], energie: ['⚡', '#FFD34D'], laune: ['😊', '#FF8FC8'] };
   const EFF = { futter: [['hunger', '+35']], wasser: [['durst', '+48']], keks: [['laune', '+20']], energy: [['energie', 'voll']], seife: [['laune', '+10']], happy: [['laune', 'voll']],
@@ -418,7 +418,7 @@
     .tag{font:800 10.5px system-ui;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--nc) 20%,#1c2027);color:var(--nc);white-space:nowrap}
     .back{display:flex;align-items:center;gap:12px;margin-bottom:10px}
     .gos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}.gcard{display:flex;flex-direction:column;gap:6px;min-width:0}.gcard>.tile{flex:1}.okb.hb{width:100%;min-height:44px}p.hb{text-align:center;margin:0;min-height:44px;display:flex;align-items:center;justify-content:center}
-    .top .hm{font-style:normal;font-size:11px;color:var(--fp-text2,#9aa3b2);margin-left:auto}.hcount{font-weight:700}.hcount.warn{color:#FF8A3D}
+    .top .hm{font-style:normal;font-size:12.5px;font-weight:600;white-space:nowrap;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.16);color:var(--fp-text,#eef1f5);margin-left:auto}.top .hm.in{background:rgba(105,195,80,.22)}.hcount{font-weight:700}.hcount.warn{color:#FF8A3D}
     .allrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.allrow .okb{min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb{min-height:20px;margin:0 0 8px;font-size:13.5px;color:var(--fp-text,#eef1f5)}
     .go{display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;margin:0;font:inherit;color:inherit;border:0}.go .top{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
     .go .spot svg{width:96px;height:96px;overflow:visible}.go .n{font:800 16px system-ui;margin-top:2px}.go .k{color:var(--fp-text2,#9aa3b2);font:600 11.5px system-ui;min-height:14px}
@@ -624,7 +624,7 @@
       const row = (ic, l, v) => `<div><span>${ic} ${l}</span><b title="${esc(v)}">${esc(v)}</b></div>`;
       const inG = new Set(st.home || []); const hmax = st.home_max || 8;
       const homeBtn = (id, p) => (p.step === 0 ? '' : id === st.active ? `<p class="hint hb">${esc(t.home.stays)}</p>` : `<button class="okb hb" data-home="${esc(id)}" data-in="${inG.has(id) ? 0 : 1}">${esc(inG.has(id) ? t.home.out : t.home.in)}</button>`);
-      const card = ([id, p0]) => { const p = fin(p0); const col = colOf(p, '#FFE27A'); return `<div class="gcard"><button class="tile go" style="--pc:${col}" data-card="${esc(id)}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${id === st.active ? `<em class="act">${t.active}</em>` : ''}${p.step > 0 ? `<em class="hm">${esc(inG.has(id) ? t.home.badge : t.home.wait)}</em>` : ''}</div>
+      const card = ([id, p0]) => { const p = fin(p0); const col = colOf(p, '#FFE27A'); return `<div class="gcard"><button class="tile go" style="--pc:${col}" data-card="${esc(id)}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${id === st.active ? `<em class="act">${t.active}</em>` : ''}${p.step > 0 ? `<em class="hm${inG.has(id) ? ' in' : ''}">${esc(inG.has(id) ? t.home.badge : t.home.wait)}</em>` : ''}</div>
         <div class="spot" style="--tc:${col}">${svgOf(id, p)}</div><b class="n">${esc(titleOf(p, t))}</b><small class="k">${p.step && p.nick ? esc(kindOf(p)) : '&nbsp;'}</small>
         ${p.step ? `<div class="rows">${row('🔥', t.line, (L().TREE.THEME_TXT[themeOf(p)] || '').replace('-Linie', ''))}${row('✦', t.special, ((L().M.SPECIAL || {})[p.kind] || {}).n || '–')}${row('🍎', t.eats, ((L().ICO.FNAME || {})[L().ICO.FOOD[p.kind]]) || '')}${row('📍', t.likes, favs(p.kind))}${row('📅', t.together, fmt(t.days, { n: Math.max(1, Math.round((Date.now() - new Date(p.since).getTime()) / 864e5)) }))}</div>` : ''}
         <div class="gb${p.ready ? ' ready' : ''}"><i style="width:${pctOf(p, steps)}%"></i></div></button>${homeBtn(id, p)}</div>`; };
@@ -684,6 +684,10 @@
       const host = document.createElement('div'); g.appendChild(host);
       const sc = new (L().M.Scene)(host, { geo: GD, labels: false }); sc.social = 0.4; try { sc.setPool(true); } catch (e) { /* no pool */ }
       mine.forEach((p, n) => { const a = sc.add(p.kind, ST[p.step], 120 + ((n * 137) % 760), 300 + ((n * 71) % 180)); { const lk = lookOf(p); if (Object.keys(lk).length) { a.var = { ...lk }; a.deco = [...(lk.deco || [])]; a.key = ''; a.setView('front'); } } });
+      // after "feed all" / "play with all": every garden pet hops once (not with motion Off or the device's reduce motion)
+      const still = window.FPMOTIONSET ? window.FPMOTIONSET.still() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (this._hopAt && Date.now() - this._hopAt < 3000 && !still) { const T0 = L().M.T; sc.actors.forEach((a, n) => { a.q = [T0.pose('', n * 0.12), T0.hopTo(a.x, a.y, a.z || 0, 22, 0.5, 'freut sich'), T0.settle()]; a.cur = null; }); }
+      this._hopAt = 0;
     }
     // feed or play with every pet in the garden: one line of feedback, the server decides who gets what
     async _all(kind) {
@@ -691,11 +695,12 @@
       const st = this._snap().pets[this._pid]; const nm = (id) => { const p = st.pets[id]; return p ? titleOf(fin(p), t) : ''; };
       try {
         const r = await call(this._store, this._pid, kind === 'feed' ? 'feed_all' : 'play_all');
+        if (kind === 'feed' ? r.pets : r.played.length) this._hopAt = Date.now();
         if (kind === 'feed') this._fb = fmt(A.fed, { f: r.given.futter, w: r.given.wasser, n: r.pets }) + (r.short ? ' ' + A.short : '');
         else this._fb = (r.played.length ? fmt(A.played, { n: r.played.length }) : A.allTired) + (r.played.length && r.tired.length ? ' ' + fmt(A.tired, { names: r.tired.map(nm).join(', ') }) : '');
       } catch (e) { const c = String((e && e.code) || '').replace(/^pet_/, '');
         this._fb = c === 'not_needed' ? (kind === 'feed' ? A.full : A.happy) : c === 'no_item' ? A.empty : c === 'no_toy' ? A.noToy : errMsg(t, e); }
-      this._busy = ''; clearTimeout(this._fbT); this._fbT = setTimeout(() => { this._fb = ''; const el = this.shadowRoot && this.shadowRoot.querySelector('.fb'); if (el) el.textContent = ''; }, 6000);
+      this._busy = ''; clearTimeout(this._fbT); this._fbT = setTimeout(() => { this._fb = ''; const el = this.shadowRoot && this.shadowRoot.querySelector('.fb'); if (el) el.textContent = ''; }, 10000);
       this.update();
     }
     async _act(action, extra, okFn) {
@@ -714,7 +719,7 @@
       if (q('[data-on]')) { this._act('onoff', { on: true }); return; }
       if (q('[data-back]')) { this._sub = this._sub && this._sub.tree && this._sub.from ? { pet: this._sub.from } : null; this._render(); return; }
       if (q('[data-feedall]') || q('[data-playall]')) { this._all(q('[data-feedall]') ? 'feed' : 'play'); return; }
-      if ((b = q('[data-home]'))) { const t = this._t(); this._hfull = false; call(this._store, this._pid, 'home', { pet: b.dataset.home, on: b.dataset.in === '1' }).then(() => this.update()).catch((err) => { if (String(err && err.code).endsWith('home_full')) { this._hfull = true; this._render(); } else toast(this.shadowRoot.querySelector('.card') || this.shadowRoot, errMsg(t, err)); }); return; }
+      if ((b = q('[data-home]'))) { if (b.disabled) return; const t = this._t(); this._hfull = false; b.disabled = true; b.textContent = '…'; call(this._store, this._pid, 'home', { pet: b.dataset.home, on: b.dataset.in === '1' }).then(() => this.update()).catch((err) => { if (String(err && err.code).endsWith('home_full')) { this._hfull = true; this._render(); } else { toast(this.shadowRoot.querySelector('.card') || this.shadowRoot, errMsg(t, err)); this._render(); } }); return; }
       if ((b = q('[data-card]'))) { this._sub = { pet: b.dataset.card }; this._render(); return; }
       if ((b = q('[data-tree]'))) { this._sub = { tree: b.dataset.tree, from: this._sub && this._sub.pet }; this._render(); return; }
       if ((b = q('[data-mk]'))) { this._sub = null; this._tab = 'tier'; this._act('active', { pet: b.dataset.mk }); return; }
