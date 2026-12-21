@@ -1,0 +1,16 @@
+# Checks before every push (same as .github/workflows). One command per line.
+# Set up once: a Python 3.13 venv with requirements_test.txt, ruff==0.17.8, bandit==1.9.4 and zizmor==1.33.1, plus gitleaks and Node.
+# Only in the CI: hassfest, HACS, CodeQL.
+python frontend_src/build.py && git diff --exit-code custom_components/family_planer/frontend
+node --check custom_components/family_planer/frontend/family-planer-cards.js
+node --check custom_components/family_planer/frontend/family-planer-pets.js
+# Without the Home Assistant test plugin, like the CI (it blocks sockets and event loops).
+python -m pytest -q tests -p no:homeassistant -p no:socket -p no:asyncio -p no:aiohttp -p no:cacheprovider --cov --cov-report=
+python -m pytest -q tests_ha -p no:cacheprovider --cov --cov-append --cov-report=term-missing --cov-fail-under=95
+coverage report --include="*/config_flow.py" --fail-under=100
+mypy
+bandit -q -r custom_components -ll
+npm ci --silent --ignore-scripts --prefix frontend_src
+frontend_src/node_modules/.bin/eslint -c frontend_src/eslint.security.mjs custom_components/family_planer/frontend/family-planer-cards.js custom_components/family_planer/frontend/family-planer-pets.js
+gitleaks git --redact --no-banner --exit-code 1 .
+zizmor --offline --min-severity low .github/workflows/
