@@ -1,6 +1,8 @@
 /* Family Planer – care animations in the front view (design draft, round 15): feeding, drinking, treats, energy drink,
    pills, growing up, hatching, playing, brushing, bathing. Used by the animation page and by the GUI popups. */
 (() => {
+  // shown text in the language of the planer (pets_en.js); without that file it stays German
+  const en = (s) => (window.FPPETS_EN ? window.FPPETS_EN.tr(s) : s);
   const P4 = window.P4; const IC = window.FPICO; const rnd = (a, b) => a + Math.random() * (b - a);
   const CSS = `.care{position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 115%,#4f9a3f 0 30%,#2b4a2a 31%,#16241a 70%);aspect-ratio:4/3;width:100%}
   .care .pet{position:absolute;left:50%;bottom:6%;width:62%;transform:translateX(-50%);transform-origin:50% 100%}.care .pet svg{width:100%;height:auto;display:block;overflow:visible}
@@ -15,20 +17,20 @@
   class Care {
     constructor(host, k, stage, o) {
       this.o = o || {}; this.k = k; this.st = stage || 'gross'; this.mood = this.o.mood || 'froh'; this.look = this.o.look || {}; this.v = { hunger: 45, durst: 50, energie: 60, laune: 55, ...(this.o.v || {}) };
-      host.classList.add('care'); host.innerHTML = `<div class="bars">${BARS.map(([b, i, c, n]) => `<div class="bar">${i}<small class="bn">${n}</small><i><b data-b="${b}" style="background:${c}"></b></i></div>`).join('')}</div><div class="pet"></div><div class="flash"></div><div class="msg"></div>`;
+      host.classList.add('care'); host.innerHTML = `<div class="bars">${BARS.map(([b, i, c, n]) => `<div class="bar">${i}<small class="bn">${en(n)}</small><i><b data-b="${b}" style="background:${c}"></b></i></div>`).join('')}</div><div class="pet"></div><div class="flash"></div><div class="msg"></div>`;
       if (this.o.noBars) host.querySelector('.bars').style.display = 'none';
       this.h = host; this.pet = host.querySelector('.pet'); this.draw(); this.bars(); this.busy = false;
     }
     draw(mood) { if (mood) this.mood = mood; this.pet.innerHTML = this.st === 'ei' ? P4.egg(this.k) : P4.svg(this.k, this.st, this.mood, { noShadow: 1, noBowl: 1, ...this.look }); }
     bars() { this.h.querySelectorAll('[data-b]').forEach((b) => { b.style.width = Math.max(4, Math.min(100, this.v[b.dataset.b])) + '%'; }); }
     add(b, n) { this.v[b] = Math.min(100, this.v[b] + n); this.bars(); }
-    fx(txt, x, y, o) { const p = o || {}; const e = document.createElement('div'); e.className = 'fx'; e.textContent = txt; e.style.left = x + '%'; e.style.top = y + '%'; e.style.fontSize = (p.size || 15) + 'px'; this.h.appendChild(e);
+    fx(txt, x, y, o) { const p = o || {}; const e = document.createElement('div'); e.className = 'fx'; e.textContent = en(txt); e.style.left = x + '%'; e.style.top = y + '%'; e.style.fontSize = (p.size || 15) + 'px'; this.h.appendChild(e);
       e.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-10px) scale(1.1)', opacity: 1, offset: .2 }, { transform: `translate(calc(-50% + ${p.dx || 0}px),${p.dy || -60}px) scale(1)`, opacity: 0 }], { duration: p.dur || 1400, easing: 'ease-out' }).onfinish = () => e.remove(); }
     item(key, to) { const e = document.createElement('div'); e.className = 'it'; e.innerHTML = IC.icoB(key, 60); this.h.appendChild(e); const t = to || [50, 52];
       const a = e.animate([{ left: '8%', bottom: '8%', transform: 'scale(.6) rotate(0)' }, { left: ((8 + t[0]) / 2) + '%', bottom: '62%', transform: 'scale(1) rotate(-20deg)', offset: .5 }, { left: (t[0] - 7) + '%', bottom: (100 - t[1] - 8) + '%', transform: 'scale(.5) rotate(20deg)', opacity: 1, offset: .92 }, { left: (t[0] - 7) + '%', bottom: (100 - t[1] - 8) + '%', transform: 'scale(.1)', opacity: 0 }], { duration: 1000, easing: 'cubic-bezier(.3,.7,.4,1)' }); return new Promise((r) => { a.onfinish = () => { e.remove(); r(); }; }); }
     pa(frames, ms) { return new Promise((r) => { this.pet.animate(frames, { duration: ms, easing: 'ease-in-out' }).onfinish = r; }); }
     chew(n) { const f = []; for (let i = 0; i < n; i++) f.push({ transform: 'translateX(-50%) scale(1,1)' }, { transform: 'translateX(-50%) scale(1.04,.95)' }); f.push({ transform: 'translateX(-50%)' }); return this.pa(f, n * 260); }
-    msg(t) { const m = this.h.querySelector('.msg'); m.textContent = t; m.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 2200 }); }
+    msg(t) { const m = this.h.querySelector('.msg'); m.textContent = en(t); m.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 2200 }); }
     flash(ms) { this.h.querySelector('.flash').animate([{ opacity: 0 }, { opacity: .95, offset: .4 }, { opacity: 0 }], { duration: ms || 700 }); }
     sparkle(n, ch) { for (let i = 0; i < n; i++) setTimeout(() => this.fx(ch || '✨', rnd(25, 75), rnd(25, 70), { dy: -rnd(30, 70), dx: rnd(-30, 30), size: rnd(12, 20) }), i * 70); }
     async run(kind) {
