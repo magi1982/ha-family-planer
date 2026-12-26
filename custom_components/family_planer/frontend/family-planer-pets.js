@@ -329,6 +329,136 @@
   window.FPHOUSE = { DEFAULT, OPTIONS, PRESETS, WALL, ROOF, SHUT, clean, use, current, draw, drawPond, geo, features, toHeader, shape };
 })();
 
+// English texts for the pet graphics (window.FPPETS_EN): kinds, forms, looks, foods and the short messages while caring.
+// The names in the evolution tree stay German inside: the server stores them and the tree finds a pet by its stored name
+// (tree.js pathOf). So texts are only translated at the moment they are shown, never before they are sent.
+(() => {
+  const KIND = {
+    // the same in both languages, needed for the names of the lines ("Glut-Panda")
+    Panda: 'Panda', Hamster: 'Hamster', Otter: 'Otter', Axolotl: 'Axolotl', Pony: 'Pony', Koala: 'Koala', Flamingo: 'Flamingo', Tiger: 'Tiger',
+    Pegasus: 'Pegasus', Kitsune: 'Kitsune', Yeti: 'Yeti', Nessie: 'Nessie', Wolpertinger: 'Wolpertinger',
+    Fuchs: 'Fox', Katze: 'Cat', Hund: 'Dog', Hase: 'Rabbit', Igel: 'Hedgehog', Waschbär: 'Raccoon', Erdmännchen: 'Meerkat',
+    Eichhörnchen: 'Squirrel', Maus: 'Mouse', Einhorn: 'Unicorn', Frosch: 'Frog', Eidechse: 'Lizard', Chamäleon: 'Chameleon',
+    Drache: 'Dragon', Eule: 'Owl', Pinguin: 'Penguin', Ente: 'Duck', Papagei: 'Parrot', Biene: 'Bee', Marienkäfer: 'Ladybird',
+    Schmetterling: 'Butterfly', Reh: 'Deer', Faultier: 'Sloth', Robbe: 'Seal', Biber: 'Beaver', Fledermaus: 'Bat',
+    Kolibri: 'Hummingbird', Phönix: 'Phoenix', Greif: 'Griffin'
+  };
+  // first half of the names of the lines ("Glut-Fuchs" -> "Ember fox")
+  const PRE = {
+    Glut: 'Ember', Flammen: 'Flame', Lava: 'Lava', Tau: 'Dew', Wellen: 'Wave', Ozean: 'Ocean', Mond: 'Moon', Schatten: 'Shadow',
+    Galaxie: 'Galaxy', Moos: 'Moss', Wald: 'Forest', Urwald: 'Jungle', Zucker: 'Sugar', Feen: 'Fairy', Zauber: 'Magic', Wolken: 'Cloud',
+    Sternen: 'Star', Himmels: 'Sky', Frost: 'Frost', Eis: 'Ice', Polar: 'Polar', Leucht: 'Glowing'
+  };
+  // special colours ("Goldfell-Katze" -> "Golden cat")
+  const SKIN = {
+    Gold: 'Golden', Silber: 'Silver', Kristall: 'Crystal', Feuer: 'Fire', Galaxie: 'Galaxy', Schatten: 'Shadow', Neon: 'Neon',
+    Smaragd: 'Emerald', 'Rosé-Gold': 'Rose gold', Lava: 'Lava', Opal: 'Opal', Regenbogen: 'Rainbow'
+  };
+  const COLOUR = {
+    Rotfuchs: 'Red fox', Silberfuchs: 'Silver fox', Polarfuchs: 'Arctic fox', 'Grau getigert': 'Grey tabby',
+    'Rot getigert': 'Ginger tabby', Schwarz: 'Black', Braun: 'Brown', Hellbraun: 'Light brown', Schneeweiss: 'Snow white',
+    Schoko: 'Chocolate', Natur: 'Natural', Hell: 'Light', Nacht: 'Night', Grau: 'Grey', Rötlich: 'Reddish', Silber: 'Silver',
+    Klassisch: 'Classic', 'Roter Panda': 'Red panda', Dunkel: 'Dark', Rot: 'Red', Regenbogen: 'Rainbow', Pastell: 'Pastel',
+    Grün: 'Green', Blau: 'Blue', Rosa: 'Pink', Gelb: 'Yellow', Türkis: 'Turquoise', Waldkauz: 'Tawny owl', Schneeeule: 'Snowy owl',
+    Kaiser: 'Emperor', Zwergpinguin: 'Little penguin', Felsen: 'Rockhopper', 'Blau-gelb': 'Blue and yellow', 'Weisses Reh': 'White deer',
+    Schimmel: 'White horse', Rappe: 'Black horse', Moos: 'Moss', Lila: 'Purple', 'Weisser Tiger': 'White tiger', Weiss: 'White',
+    Rosé: 'Rose', Feuer: 'Fire', Eis: 'Ice', Schnee: 'Snow', Eisblau: 'Ice blue'
+  };
+  const LOOK = {
+    Goldschein: 'Golden glow', Eisschein: 'Icy glow', Rosaschein: 'Pink glow', Regenbogenschein: 'Rainbow glow',
+    Funkenwirbel: 'Swirling sparks', 'Herzchen-Wolke': 'Cloud of hearts', Sternenkranz: 'Ring of stars', Flammenkranz: 'Ring of flames',
+    'Glut-Mähne': 'Ember mane', 'Blätter-Mähne': 'Leafy mane', 'Eis-Kragen': 'Ice collar', 'Wasser-Flossen': 'Water fins',
+    'Mond-Schein': 'Moonglow', 'Sonnen-Kranz': 'Sun crown', 'Zucker-Horn': 'Sugar horn', 'Pilz-Hut': 'Mushroom hat',
+    'Riesen-Blüte': 'Giant flower', 'Sternschnuppen-Schweif': 'Shooting star tail', 'Wolken-Schweif': 'Cloud tail',
+    Engelsflügel: 'Angel wings', Drachenflügel: 'Dragon wings', Schmetterlingsflügel: 'Butterfly wings', Feuerflügel: 'Fire wings',
+    Pfauenfächer: 'Peacock fan', Kristallzacken: 'Crystal spikes', 'Extra-langer Schwanz': 'Extra long tail',
+    'Drei Schwänze': 'Three tails', Flammenschwanz: 'Flame tail', 'Mega-Mähne': 'Mega mane', Stachelfrisur: 'Spiky hair',
+    Lockenpracht: 'Lots of curls', Federhaube: 'Feather crest', 'Tukan-Schnabel': 'Toucan beak', Adlerschnabel: 'Eagle beak',
+    Säbelzähne: 'Sabre teeth', Widderhörner: 'Ram horns', Kristallhorn: 'Crystal horn', Riesengeweih: 'Giant antlers',
+    Elfenohren: 'Elf ears', 'Fleck ums Auge': 'Eye patch', 'zweifarbiges Gesicht': 'Two-coloured face',
+    'Blitz auf der Backe': 'Lightning on the cheek', 'Herz auf der Backe': 'Heart on the cheek',
+    'Mond auf der Stirn': 'Moon on the forehead', Flügelchen: 'Little wings', Löwenmähne: 'Lion mane', Feenflügel: 'Fairy wings',
+    'Fell-Tolle': 'Fluffy quiff', Locke: 'Curl', 'Wuschel-Kamm': 'Shaggy crest', Flauschbacken: 'Fluffy cheeks',
+    'Stern auf der Stirn': 'Star on the forehead', Sommersprossen: 'Freckles', Flecken: 'Spots', Streifen: 'Stripes',
+    'weisse Söckchen': 'White socks', Glitzerfell: 'Glitter fur', Hörnchen: 'Little horns', Geweih: 'Antlers'
+  };
+  const ABIL = {
+    'Blümchen-Spur': 'Flower trail', 'Pilze ploppen': 'Popping mushrooms', 'Kristalle wachsen': 'Growing crystals',
+    'Feuer-Fussspuren': 'Fiery footprints', 'Glitzer-Pfoten': 'Glitter paws', Blätterwirbel: 'Swirling leaves',
+    Funkenspur: 'Trail of sparks', 'Herzchen-Spur': 'Trail of hearts', 'Musik-Spur': 'Trail of music', Seifenblasen: 'Bubbles',
+    Schneegestöber: 'Snow flurry', 'Regenbogen-Spur': 'Rainbow trail', 'Blitz vom Himmel': 'Lightning from the sky',
+    Sternschnuppen: 'Shooting stars', 'Schmetterlinge folgen': 'Butterflies follow', 'eigene Regenwolke': 'Its own rain cloud'
+  };
+  const SPECIAL = {
+    Regenbogenflug: 'Rainbow flight', Feuerkreis: 'Ring of fire', Sturzflug: 'Nosedive', Fuchsfeuer: 'Foxfire',
+    Schneestampfer: 'Snow stomp', Riesenwelle: 'Giant wave', 'Hasensprung-Flug': 'Hop and fly', Mäuselsprung: 'Mouse pounce',
+    Vorwärtssalto: 'Front flip', 'Stöckchen holen': 'Fetch', Riesensprung: 'Giant leap', 'Kugel-Roller': 'Ball roll',
+    'Futter waschen': 'Washing food', Purzelbaum: 'Somersault', 'Wache stehen': 'On guard', 'Nuss vergraben': 'Burying a nut',
+    'Backen stopfen': 'Stuffing its cheeks', 'Flitz-Zickzack': 'Zigzag dash', Regenbogensprung: 'Rainbow jump',
+    'Auf dem Rücken treiben': 'Floating on its back', Zungenschlag: 'Tongue flick', 'Blubber-Lachen': 'Bubbly laugh',
+    Liegestütze: 'Push-ups', Farbwechsel: 'Colour change', 'Feuer spucken': 'Breathing fire', 'Kopf drehen': 'Head turn',
+    Bauchrutscher: 'Belly slide', 'Quak-Flatter': 'Quack and flap', Plappern: 'Chatter', Schwänzeltanz: 'Waggle dance',
+    Glückskäfer: 'Lucky ladybird', Flügelglanz: 'Shining wings', Bocksprünge: 'Leaps', 'Galopp-Runde': 'Gallop',
+    'Kuschel-Nickerchen': 'Cuddly nap', 'Zeitlupen-Winken': 'Slow wave', Klatschen: 'Clapping', 'Holz knabbern': 'Gnawing wood',
+    'Flamingo-Ballett': 'Flamingo ballet', Ultraschall: 'Ultrasound', 'Schwirr-Stopp': 'Hover stop', Brüllen: 'Roar'
+  };
+  const FOOD = {
+    Apfel: 'Apple', Beeren: 'Berries', Fisch: 'Fish', Knochen: 'Bone', Karotte: 'Carrot', Bambus: 'Bamboo', Nuss: 'Nut', Körner: 'Seeds',
+    Käse: 'Cheese', Grille: 'Cricket', Wurm: 'Worm', Chili: 'Chilli', Nektar: 'Nectar', Blatt: 'Leaf', Zweig: 'Twig', Garnele: 'Shrimp',
+    Fleisch: 'Meat'
+  };
+  const PLACE = {
+    Wiese: 'Meadow', Blumen: 'Flowers', Pfosten: 'Post', Ast: 'Branch', Flug: 'Air', Dach: 'Roof', Baum: 'Tree', Stein: 'Sun stone',
+    Napf: 'Food bowl', Teichrand: 'Pond edge', Teich: 'Pond', Huegel: 'Sand hill'
+  };
+  const TREE = {
+    Ei: 'Egg', Jung: 'Young', Gross: 'Grown', gross: 'grown', Endform: 'Final form', Spezialfarbe: 'Special colour', Schein: 'Glow',
+    'neue Form': 'new form', Legende: 'Legend', 'ab 30': 'from 30', 'ab 150': 'from 150', 'ab 450': 'from 450', 'ab 800': 'from 800',
+    'ab 1750': 'from 1750', 'ab 30 Wachstum': 'from 30 growth', 'ab 150 Wachstum – Farbe wählen': 'from 150 growth – choose a colour',
+    'ab 450 Wachstum': 'from 450 growth', 'ab 450 Wachstum – wird gross': 'from 450 growth – grows up',
+    'ab 450 Wachstum + 1 Entwicklungs-Pille': 'from 450 growth + 1 evolution pill', 'ab 1150 Wachstum': 'from 1150 growth',
+    'ab 800 Wachstum – neue Form': 'from 800 growth – new form',
+    'ab 1750 Wachstum + 1 Entwicklungs-Pille': 'from 1750 growth + 1 evolution pill', '??? – noch geheim': '??? – still secret',
+    'Mit dem': 'With the', 'Weitblick-Kristall': 'far-sight crystal',
+    'siehst du 1 Stunde lang den ganzen Baum.': 'you can see the whole tree for 1 hour.', 'So bekommt man es:': 'How to get it:',
+    '⚡ Fähigkeit:': '⚡ Ability:', 'Feuer-Linie': 'Fire line', 'Wasser-Linie': 'Water line', 'Nacht-Linie': 'Night line',
+    'Wald-Linie': 'Forest line', 'Zauber-Linie': 'Magic line', 'Himmels-Linie': 'Sky line', 'Frost-Linie': 'Frost line'
+  };
+  const CARE = {
+    Hunger: 'Food', Durst: 'Drink', Energie: 'Energy', Laune: 'Mood', '+ Satt 🍎': '+ Full 🍎', '+ Durst gelöscht 💧': '+ Not thirsty 💧',
+    'ENERGIE VOLL! ⚡': 'FULL OF ENERGY! ⚡', 'Wieder fröhlich!': 'Happy again!', 'Eine ganze Stufe!': 'A whole step!',
+    'Neue Farbe gewählt!': 'New colour chosen!', 'Wunsch-Ei!': 'Wish egg!',
+    'Ganzer Baum sichtbar – 1 Stunde!': 'Whole tree visible – 1 hour!', 'Verwandelt!': 'Transformed!',
+    'Pille bereit – jetzt ⭐ Entwickeln!': 'Pill ready – now ⭐ evolve!', 'Spezialfarbe!': 'Special colour!',
+    'Ist jetzt ein Jungtier!': 'Is a young one now!', 'Ist jetzt gross!': 'Is grown up now!', 'Geschlüpft!': 'Hatched!',
+    '+ Laune 😄': '+ Mood 😄', 'Glänzt! ✨': 'Shiny! ✨', 'Sauber! 🫧': 'Clean! 🫧', 'Ausgeschlafen ⚡': 'Well rested ⚡',
+    'Entwickelt!': 'Evolved!'
+  };
+  const ALL = Object.assign(Object.create(null), COLOUR, LOOK, ABIL, SPECIAL, FOOD, PLACE, KIND, TREE, CARE);
+  const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  // stored names are cut after 24 characters: the last word may only be the start of a longer one
+  const whole = (tab, w) => tab[w] || (w.length > 4 && tab[Object.keys(tab).find((k) => k.startsWith(w))]) || '';
+  // names of the tree: "Glut-Fuchs", "Leucht-Mond-Fuchs", "Goldfell-Katze", "Rotfuchs · Flauschbacken"
+  const form = (s) => {
+    if (s.includes(' · ')) { const [a, b] = s.split(' · '); return `${ALL[a] || a} · ${low(whole(LOOK, b) || b)}`; }
+    const w = s.split('-'); if (w.length < 2) return '';
+    const kind = whole(KIND, w[w.length - 1]); if (!kind) return '';
+    const skin = w.slice(0, -1).join('-').match(/^(.+?)(fell|feder|haut)$/);
+    const pre = skin && SKIN[skin[1]] ? [SKIN[skin[1]]] : w.slice(0, -1).map((x) => (x === 'Leucht' ? 'Glowing' : PRE[x]));
+    return pre.every(Boolean) ? [pre[0], ...pre.slice(1).map(low), low(kind)].join(' ') : '';
+  };
+  let on = false;
+  window.FPPETS_EN = {
+    use(lang) { on = lang === 'en'; },
+    tr(s) {
+      const x = String(s == null ? '' : s); if (!on || !x) return x;
+      if (ALL[x]) return ALL[x];
+      if (x.startsWith('Spezialfarbe ')) { const c = x.slice(13); return `Special colour ${low(SKIN[c] || c)}`; }
+      return form(x) || x;
+    },
+  };
+})();
+
 // Ämtli-Tierchen v4: one shared pattern for all animals (front view like the avatars, big head, slim body).
 // window.P4 = { LIST, BY, svg(kind, stage, mood, opt), egg(kind), CSS }   opt: { body: 'sit'|'stand', shiny, view }
 // viewBox 0 0 100 100, ground at y = 95. Everything is drawn at "gross" size and scaled per stage.
@@ -2350,6 +2480,8 @@
 /* Family Planer – development tree per pet (design draft, round 9).
    Egg -> Baby -> Young (the child picks a colour) -> Adult (the child picks a look). 3 x 3 = 9 different adults per animal. */
 (() => {
+  // shown text in the language of the planer (pets_en.js); without that file it stays German
+  const en = (s) => (window.FPPETS_EN ? window.FPPETS_EN.tr(s) : s);
   // colour of the young animal: name + palette override (first one is always the natural colour)
   const COL = {
     fuchs: [['Rotfuchs', {}], ['Silberfuchs', { c: '#8E96A3', tipC: '#fff' }], ['Polarfuchs', { c: '#F2F4F6', b: '#fff', earIn: '#9AA3AD', legC: '#C9D1DA', armC: '#C9D1DA' }]],
@@ -2472,7 +2604,7 @@
     return ei(cols.map(([cn, p], i) => { const th = uthI(i, themeOf(k, cn, i)); const th2 = i < 2 ? uth(themeOf(k, 'x', i + 3)) : th; const t1 = pick(TRAITS), t2 = pick(TRAITS);
       return n('baby', 'baby', { pal: p, theme: th }, cn, [n('jung', 'jung', { pal: p, deco: [t1] }, `${cn} · ${P4.TRAIT_TXT[t1]}`, line(th, { pal: p, deco: [t1] }, 3, false)), ...(i < 2 ? [n('jung', 'jung', { pal: p, deco: [t2] }, `${cn} · ${P4.TRAIT_TXT[t2]}`, line(th2, { pal: p, deco: [t2] }, 3, false))] : [])]); }));
   };
-  const feat = (nd) => { const P4 = window.P4; const f = [nd.skin && 'Spezialfarbe ' + P4.SKIN[nd.skin][0], nd.aura && P4.AURA_TXT[nd.aura], ...(nd.morph || []).map((m) => P4.MORPH_TXT[m]), ...(nd.under || []).map((u) => P4.UNDER_TXT[u]), ...(nd.back || []).map((b) => P4.BACK_TXT[b]), ...(nd.deco || []).map((d) => P4.TRAIT_TXT[d] || ({ hoernchen: 'Hörnchen', geweih: 'Geweih', einhornhorn: 'Horn' })[d])].filter(Boolean); if (nd.ability && window.FPMOTION && window.FPMOTION.ABIL[nd.ability]) f.unshift('⚡ Fähigkeit: ' + window.FPMOTION.ABIL[nd.ability].n); const fu = [...new Set(f)]; return fu.length ? `<span class="chips2">${fu.map((x) => `<i>${x}</i>`).join('')}</span>` : ''; };
+  const feat = (nd) => { const P4 = window.P4; const f = [nd.skin && 'Spezialfarbe ' + P4.SKIN[nd.skin][0], nd.aura && P4.AURA_TXT[nd.aura], ...(nd.morph || []).map((m) => P4.MORPH_TXT[m]), ...(nd.under || []).map((u) => P4.UNDER_TXT[u]), ...(nd.back || []).map((b) => P4.BACK_TXT[b]), ...(nd.deco || []).map((d) => P4.TRAIT_TXT[d] || ({ hoernchen: 'Hörnchen', geweih: 'Geweih', einhornhorn: 'Horn' })[d])].filter(Boolean).map(en); if (nd.ability && window.FPMOTION && window.FPMOTION.ABIL[nd.ability]) f.unshift(`${en('⚡ Fähigkeit:')} ${en(window.FPMOTION.ABIL[nd.ability].n)}`); const fu = [...new Set(f)]; return fu.length ? `<span class="chips2">${fu.map((x) => `<i>${x}</i>`).join('')}</span>` : ''; };
   const look = (nd) => ({ pal: nd.pal, deco: nd.deco, under: nd.under, back: nd.back, skin: nd.skin, aura: nd.aura, morph: nd.morph, ability: nd.ability });
   const endForms = (k) => { const out = []; const walk = (nd) => { if (!nd.kids.length) out.push(nd); nd.kids.forEach(walk); }; walk(tree(k)); return out; };
   const leaves = (t) => t.kids.length ? t.kids.reduce((a, c) => a + leaves(c), 0) : 1;
@@ -2506,10 +2638,10 @@
     const draw = () => {
       let leaf = t; sel.forEach((i) => { leaf = leaf.kids[i]; });
       const W = maxCol * CW + NS; const ecol = { form: '#B58CFF', legende: '#FFD34D', schein: '#7FE3FF', farbe: '#F5C542' };
-      host.innerHTML = `<div class="tx"><div class="tg" style="width:${W}px;height:${H + head}px">${o.small ? '' : COLS.slice(0, maxCol + 1).map((c, i) => `<div class="th" style="left:${x(i) - CW / 2}px;width:${CW}px"><b>${c}</b><small>${COLREQ[i]}</small></div>`).join('')}
+      host.innerHTML = `<div class="tx"><div class="tg" style="width:${W}px;height:${H + head}px">${o.small ? '' : COLS.slice(0, maxCol + 1).map((c, i) => `<div class="th" style="left:${x(i) - CW / 2}px;width:${CW}px"><b>${en(c)}</b><small>${en(COLREQ[i])}</small></div>`).join('')}
         <svg width="${W}" height="${H}" class="tl" style="top:${head}px">${edges.map(([c0, y0, c1, y1, p, kd]) => `<path d="M${x(c0) + NS / 2 - 2} ${y0} C${x(c0) + CW / 2 + 6} ${y0} ${x(c1) - CW / 2 - 6} ${y1} ${x(c1) - NS / 2 + 2} ${y1}" fill="none" stroke="${onPath(p) ? '#69C350' : ecol[kd] ? ecol[kd] + '55' : '#39414f'}" stroke-width="${onPath(p) ? 2.6 : 1.6}" ${kd === 'form' || kd === 'legende' ? 'stroke-dasharray="4 3"' : ''}/>`).join('')}</svg>
-        ${nodes.map(({ nd, col, y, path }) => `<button class="tn k-${hid(col) ? 'fog' : nd.kind} ${onPath(path) ? 'on' : ''}" data-p="${path.join('.')}" style="left:${x(col) - NS / 2}px;top:${y - NS / 2 + head}px;width:${NS}px;height:${NS}px" title="${hid(col) ? '??? – noch geheim' : nd.name + ' – ' + (REQ[nd.kind] || '')}">${nd.st === 'ei' ? P4.egg(k) : `<span ${hid(col) ? SIL : 'style="display:block;width:100%;height:100%"'}>${P4.svg(k, nd.st, 'froh', { noShadow: 1, ...(hid(col) ? {} : look(nd)), aura: !hid(col) && (nd.kind === 'schein' || nd.kind === 'legende') ? nd.aura : undefined })}</span>`}${BADGE[nd.kind] && !o.small && !hid(col) ? `<span class="bdg">${BADGE[nd.kind][0]}</span>` : ''}</button>`).join('')}</div>
-        ${!o.small && o.fog != null && sel.length > o.fog ? `<div class="tf"><span ${SIL}>${P4.svg(k, 'gross', 'froh', { noShadow: 1 })}</span><small><b>??? – noch geheim</b><span class="rq">Mit dem <b>Weitblick-Kristall</b> siehst du 1 Stunde lang den ganzen Baum.</span></small></div>` : o.small ? `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}</div>` : `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}<small><b>${leaf.name}</b>${BADGE[leaf.kind] ? `<span class="kb k-${leaf.kind}">${BADGE[leaf.kind][0]} ${BADGE[leaf.kind][1]}</span>` : ''}${feat(leaf)}<span class="rq">So bekommt man es: <b>${REQ[leaf.kind] || ''}</b></span></small></div>`}</div>`;
+        ${nodes.map(({ nd, col, y, path }) => `<button class="tn k-${hid(col) ? 'fog' : nd.kind} ${onPath(path) ? 'on' : ''}" data-p="${path.join('.')}" style="left:${x(col) - NS / 2}px;top:${y - NS / 2 + head}px;width:${NS}px;height:${NS}px" title="${hid(col) ? en('??? – noch geheim') : en(nd.name) + ' – ' + en(REQ[nd.kind] || '')}">${nd.st === 'ei' ? P4.egg(k) : `<span ${hid(col) ? SIL : 'style="display:block;width:100%;height:100%"'}>${P4.svg(k, nd.st, 'froh', { noShadow: 1, ...(hid(col) ? {} : look(nd)), aura: !hid(col) && (nd.kind === 'schein' || nd.kind === 'legende') ? nd.aura : undefined })}</span>`}${BADGE[nd.kind] && !o.small && !hid(col) ? `<span class="bdg">${BADGE[nd.kind][0]}</span>` : ''}</button>`).join('')}</div>
+        ${!o.small && o.fog != null && sel.length > o.fog ? `<div class="tf"><span ${SIL}>${P4.svg(k, 'gross', 'froh', { noShadow: 1 })}</span><small><b>${en('??? – noch geheim')}</b><span class="rq">${en('Mit dem')} <b>${en('Weitblick-Kristall')}</b> ${en('siehst du 1 Stunde lang den ganzen Baum.')}</span></small></div>` : o.small ? `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}</div>` : `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}<small><b>${en(leaf.name)}</b>${BADGE[leaf.kind] ? `<span class="kb k-${leaf.kind}">${BADGE[leaf.kind][0]} ${en(BADGE[leaf.kind][1])}</span>` : ''}${feat(leaf)}<span class="rq">${en('So bekommt man es:')} <b>${en(REQ[leaf.kind] || '')}</b></span></small></div>`}</div>`;
       host.querySelectorAll('.tn').forEach((b) => b.addEventListener('click', () => { const p = b.dataset.p ? b.dataset.p.split('.').map(Number) : []; let c = t; p.forEach((i) => { c = c.kids[i]; }); while (c.kids.length) { p.push(0); c = c.kids[0]; } sel = p; draw(); }));
     };
     draw();
@@ -2591,6 +2723,8 @@
 /* Family Planer – care animations in the front view (design draft, round 15): feeding, drinking, treats, energy drink,
    pills, growing up, hatching, playing, brushing, bathing. Used by the animation page and by the GUI popups. */
 (() => {
+  // shown text in the language of the planer (pets_en.js); without that file it stays German
+  const en = (s) => (window.FPPETS_EN ? window.FPPETS_EN.tr(s) : s);
   const P4 = window.P4; const IC = window.FPICO; const rnd = (a, b) => a + Math.random() * (b - a);
   const CSS = `.care{position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 115%,#4f9a3f 0 30%,#2b4a2a 31%,#16241a 70%);aspect-ratio:4/3;width:100%}
   .care .pet{position:absolute;left:50%;bottom:6%;width:62%;transform:translateX(-50%);transform-origin:50% 100%}.care .pet svg{width:100%;height:auto;display:block;overflow:visible}
@@ -2605,20 +2739,20 @@
   class Care {
     constructor(host, k, stage, o) {
       this.o = o || {}; this.k = k; this.st = stage || 'gross'; this.mood = this.o.mood || 'froh'; this.look = this.o.look || {}; this.v = { hunger: 45, durst: 50, energie: 60, laune: 55, ...(this.o.v || {}) };
-      host.classList.add('care'); host.innerHTML = `<div class="bars">${BARS.map(([b, i, c, n]) => `<div class="bar">${i}<small class="bn">${n}</small><i><b data-b="${b}" style="background:${c}"></b></i></div>`).join('')}</div><div class="pet"></div><div class="flash"></div><div class="msg"></div>`;
+      host.classList.add('care'); host.innerHTML = `<div class="bars">${BARS.map(([b, i, c, n]) => `<div class="bar">${i}<small class="bn">${en(n)}</small><i><b data-b="${b}" style="background:${c}"></b></i></div>`).join('')}</div><div class="pet"></div><div class="flash"></div><div class="msg"></div>`;
       if (this.o.noBars) host.querySelector('.bars').style.display = 'none';
       this.h = host; this.pet = host.querySelector('.pet'); this.draw(); this.bars(); this.busy = false;
     }
     draw(mood) { if (mood) this.mood = mood; this.pet.innerHTML = this.st === 'ei' ? P4.egg(this.k) : P4.svg(this.k, this.st, this.mood, { noShadow: 1, noBowl: 1, ...this.look }); }
     bars() { this.h.querySelectorAll('[data-b]').forEach((b) => { b.style.width = Math.max(4, Math.min(100, this.v[b.dataset.b])) + '%'; }); }
     add(b, n) { this.v[b] = Math.min(100, this.v[b] + n); this.bars(); }
-    fx(txt, x, y, o) { const p = o || {}; const e = document.createElement('div'); e.className = 'fx'; e.textContent = txt; e.style.left = x + '%'; e.style.top = y + '%'; e.style.fontSize = (p.size || 15) + 'px'; this.h.appendChild(e);
+    fx(txt, x, y, o) { const p = o || {}; const e = document.createElement('div'); e.className = 'fx'; e.textContent = en(txt); e.style.left = x + '%'; e.style.top = y + '%'; e.style.fontSize = (p.size || 15) + 'px'; this.h.appendChild(e);
       e.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-10px) scale(1.1)', opacity: 1, offset: .2 }, { transform: `translate(calc(-50% + ${p.dx || 0}px),${p.dy || -60}px) scale(1)`, opacity: 0 }], { duration: p.dur || 1400, easing: 'ease-out' }).onfinish = () => e.remove(); }
     item(key, to) { const e = document.createElement('div'); e.className = 'it'; e.innerHTML = IC.icoB(key, 60); this.h.appendChild(e); const t = to || [50, 52];
       const a = e.animate([{ left: '8%', bottom: '8%', transform: 'scale(.6) rotate(0)' }, { left: ((8 + t[0]) / 2) + '%', bottom: '62%', transform: 'scale(1) rotate(-20deg)', offset: .5 }, { left: (t[0] - 7) + '%', bottom: (100 - t[1] - 8) + '%', transform: 'scale(.5) rotate(20deg)', opacity: 1, offset: .92 }, { left: (t[0] - 7) + '%', bottom: (100 - t[1] - 8) + '%', transform: 'scale(.1)', opacity: 0 }], { duration: 1000, easing: 'cubic-bezier(.3,.7,.4,1)' }); return new Promise((r) => { a.onfinish = () => { e.remove(); r(); }; }); }
     pa(frames, ms) { return new Promise((r) => { this.pet.animate(frames, { duration: ms, easing: 'ease-in-out' }).onfinish = r; }); }
     chew(n) { const f = []; for (let i = 0; i < n; i++) f.push({ transform: 'translateX(-50%) scale(1,1)' }, { transform: 'translateX(-50%) scale(1.04,.95)' }); f.push({ transform: 'translateX(-50%)' }); return this.pa(f, n * 260); }
-    msg(t) { const m = this.h.querySelector('.msg'); m.textContent = t; m.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 2200 }); }
+    msg(t) { const m = this.h.querySelector('.msg'); m.textContent = en(t); m.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 2200 }); }
     flash(ms) { this.h.querySelector('.flash').animate([{ opacity: 0 }, { opacity: .95, offset: .4 }, { opacity: 0 }], { duration: ms || 700 }); }
     sparkle(n, ch) { for (let i = 0; i < n; i++) setTimeout(() => this.fx(ch || '✨', rnd(25, 75), rnd(25, 70), { dy: -rnd(30, 70), dx: rnd(-30, 30), size: rnd(12, 20) }), i * 70); }
     async run(kind) {
@@ -3480,4 +3614,4 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
   };
 })();
 
-window.FPPETS = { P4: window.P4, M: window.FPMOTION, HEADER: window.FPHEADER, WORLD: window.FPWORLD, TREE: window.FPTREE, ICO: window.FPICO, CARE: window.FPCARE, WHEEL: window.FPWHEEL, CSS: window.FPLIBCSS, PLANTS: window.FPPLANTS, CARD: window.FPCARD, GARDEN: window.FPGARDEN };
+window.FPPETS = { P4: window.P4, M: window.FPMOTION, HEADER: window.FPHEADER, WORLD: window.FPWORLD, TREE: window.FPTREE, ICO: window.FPICO, CARE: window.FPCARE, WHEEL: window.FPWHEEL, CSS: window.FPLIBCSS, PLANTS: window.FPPLANTS, CARD: window.FPCARD, GARDEN: window.FPGARDEN, EN: window.FPPETS_EN };
