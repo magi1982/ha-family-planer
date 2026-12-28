@@ -600,7 +600,7 @@
       const el = this.shadowRoot && this.shadowRoot.querySelector('.clk'); if (!el) return;
       const T = NAV_T[this._lang()]; const n = new Date(); const p2 = (x) => String(x).padStart(2, '0');
       el.querySelector('b').textContent = `${p2(n.getHours())}:${p2(n.getMinutes())}`;
-      el.querySelector('.dt').textContent = `${T.wd[n.getDay()]}, ${n.getDate()}. ${T.mon[n.getMonth()]}`;
+      el.querySelector('.dt').textContent = `${T.wd[n.getDay()]}, ${n.getDate()}${this._lang() === 'en' ? '' : '.'} ${T.mon[n.getMonth()]}`;
     }
     // a render caused by data, weather or the clock waits until a playing tap story is over (taps render at once)
     _soft() {
@@ -720,7 +720,7 @@
         @media (min-width:701px) and (max-width:1100px) and (orientation:portrait){.sug{position:relative;width:40px;max-width:40px;padding:0;justify-content:center;overflow:visible}.sug>span{display:none}
           .sug:focus>span{display:block;position:absolute;top:46px;right:0;width:240px;padding:9px 11px;border-radius:12px;background:var(--fp-pop,var(--fp-bg1));border:1px solid var(--fp-line);box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:6;white-space:normal}.sug:focus>span span{white-space:normal;overflow:visible}}
         button.slab{font:inherit;font-size:12px;cursor:pointer;color:inherit;border:1px solid transparent}.hint.fi{max-width:340px;line-height:1.45}.slab.fun{border-color:var(--fp-acc,#69C350)}.slab.fun ha-icon{--mdc-icon-size:15px;opacity:.8}.slab.fun.on{background:var(--fp-bg3)}@media (max-width:700px){.sug,.wxn span,.slab{display:none}.slab.fun{display:inline-flex}}
-      </style><div class="bar${sc.key ? ' sc' : ''}" data-fp-head><span class="t">${this._cfg.menu ? '<button class="menu" data-menu><ha-icon icon="mdi:menu"></ha-icon></button>' : ''}<span class="lft"><span class="clk">${showTitle ? `<i class="ttl">${escN(title)}</i>` : ''}<span class="tl"><b>${p2(n.getHours())}:${p2(n.getMinutes())}</b><span class="dt">${T.wd[n.getDay()]}, ${n.getDate()}. ${T.mon[n.getMonth()]}</span>${this._seasonLabel(s, lang)}</span></span>
+      </style><div class="bar${sc.key ? ' sc' : ''}" data-fp-head><span class="t">${this._cfg.menu ? '<button class="menu" data-menu><ha-icon icon="mdi:menu"></ha-icon></button>' : ''}<span class="lft"><span class="clk">${showTitle ? `<i class="ttl">${escN(title)}</i>` : ''}<span class="tl"><b>${p2(n.getHours())}:${p2(n.getMinutes())}</b><span class="dt">${T.wd[n.getDay()]}, ${n.getDate()}${lang === 'en' ? '' : '.'} ${T.mon[n.getMonth()]}</span>${this._seasonLabel(s, lang)}</span></span>
         <div class="mid">${btns.filter((k) => k !== 'einstellungen').map((k) => `<button class="${(this._inline ? this._inline === k : this._paths[k] === cur) ? 'on' : ''}${this._editing() && this._views && !this._views.has(this._paths[k]) ? ' miss' : ''}" data-go="${escN(this._paths[k])}" aria-label="${escN(NAV[lang][k])}" title="${escN(this._views && !this._views.has(this._paths[k]) ? T.miss.replace('{p}', this._paths[k]) : NAV[lang][k])}"><ha-icon icon="${NAV_ICON[k]}"></ha-icon><span class="l">${escN(NAV[lang][k])}</span></button>`).join('')}</div></span></span>
         ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>${s && mods.week !== false ? this._neuHtml(lang) : ''}`;
       const bar = this.shadowRoot.querySelector('.bar');
@@ -755,7 +755,7 @@
     }
     _seasonLabel(s, lang) {
       const se = s && s.season; if (!se || se.enabled === false || !se.label || !window.FPSEASON) return '';
-      const ic = (window.FPSEASON.LABEL[se.vis] || [''])[0]; const sub = { advent1: '1. Advent', advent2: '2. Advent', advent3: '3. Advent', advent4: '4. Advent' }[se.sub] || '';
+      const ic = (window.FPSEASON.LABEL[se.vis] || [''])[0]; const nth = Number((/^advent([1-4])$/.exec(se.sub || '') || [])[1]); const sub = !nth ? '' : lang === 'en' ? `${['1st', '2nd', '3rd', '4th'][nth - 1]} Advent` : `${nth}. Advent`;
       // special days, and customs with an explanation (Mother's / Father's Day …), get a chip with an info button
       const f = se.fun || (se.info && se.label ? { icon: ic, label: se.label, info: se.info, scene: true } : null); const L = (x) => escN(lang === 'en' ? x.en : x.de);
       // special days: their own chip with an info button that explains the day
@@ -780,11 +780,11 @@
       const T = NAV_T[lang]; const cur = themeName(s.theme); const sty = 'standard'; const L = lang === 'en' ? 'en' : 'de';
       const nm = (k) => THEME_NAMES[k][L]; const curA = accentName(s.accent); const curM = ['full', 'calm', 'off'].includes(s.motion) ? s.motion : 'full';
       const aSw = (k) => `<span class="asw" style="background:${k === 'normal' ? ACCENTS[k][0] : `linear-gradient(90deg,${ACCENTS[k].join(',')})`}"></span>`;
-      const fmtD = (d) => { const x = new Date(d + 'T00:00'); return `${x.getDate()}.${x.getMonth() + 1}.`; };
+      const fmtD = (d) => { const x = new Date(d + 'T00:00'); return L === 'en' ? `${x.getDate()}/${x.getMonth() + 1}` : `${x.getDate()}.${x.getMonth() + 1}.`; };
       const allRev = (s.vacation_review || []); const vacOn = ((s.vacation || {}).enabled !== false) && s.modules && s.modules.week;
       const vac = vacOn || allRev.length ? `<button class="ic sq vac${this._open === 'vac' ? ' on' : ''}${pending ? '' : ' quiet'}" data-vac title="${escN(T.vac)}"><ha-icon icon="mdi:beach"></ha-icon>${pending ? `<b class="dot">${pending}</b>` : ''}</button>` : '';
       const awayList = Object.entries(s.away_badge || {}).map(([pid, b]) => { const p = (s.persons || []).find((x) => x.id === pid); if (!p) return '';
-        const ic = b.kind === 'holiday' ? '🌴' : '✈️'; const d = (x) => { const dd = new Date(String(x).slice(0, 10) + 'T12:00'); return `${T.wds[dd.getDay()]} ${dd.getDate()}.${dd.getMonth() + 1}.`; };
+        const ic = b.kind === 'holiday' ? '🌴' : '✈️'; const d = (x) => { const dd = new Date(String(x).slice(0, 10) + 'T12:00'); return `${T.wds[dd.getDay()]} ${L === 'en' ? `${dd.getDate()}/${dd.getMonth() + 1}` : `${dd.getDate()}.${dd.getMonth() + 1}.`}`; };
         const txt = b.state === 'now' ? T.awUntil.replace('{d}', b.allday ? d(b.until) : `${d(b.until)} ${String(b.until).slice(11, 16)}`) : b.state === 'today' ? T.awAt.replace('{t}', b.at) : (b.at ? T.awTomAt.replace('{t}', b.at) : T.awTom);
         return `<div class="aw"><b>${escN(p.name)}</b><span>${ic} ${escN(txt)}</span></div>`; }).join('');
       const se0 = s.season || {}; const fn = se0.fun || (se0.info && se0.label ? { icon: ((window.FPSEASON && window.FPSEASON.LABEL[se0.vis]) || [''])[0], label: se0.label, info: se0.info } : null);
@@ -847,6 +847,6 @@
 
   window.customCards = window.customCards || [];
   window.customCards.push(
-    { type: 'family-planer-card', name: 'Family Planer', description: 'view: week (Wochenplan), plan (Ämtliplan), rewards (Belohnungen), stats (Statistik) oder settings (Einstellungen); theme optional', preview: false },
-    { type: 'family-planer-nav-card', name: 'Family Planer Navigation', description: 'Planer · Listen · Ämtliplan', preview: false });
+    { type: 'family-planer-card', name: 'Family Planer', description: 'view: week, plan, rewards, stats, pets or settings; theme optional', preview: false },
+    { type: 'family-planer-nav-card', name: 'Family Planer Navigation', description: 'Header with the navigation buttons', preview: false });
 })();

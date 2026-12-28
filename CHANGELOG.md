@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.28.0 – 2026-12-28
+The whole planner in English, and seasons that fit where you live.
+### Added
+- Setting **Where do you live?** (*Settings → Seasons & weather*): *Automatic* (default) reads the location of Home Assistant; *Northern* or *Southern hemisphere* sets it by hand. In the southern hemisphere it is summer in December and winter in July: header, garden, plants, shop, season souvenirs, postcards and the season of extras follow. Holidays keep their date, so Christmas is in summer (without snow). The location stays in Home Assistant. (#30)
+### Changed
+- **Pets in English:** animals, colours, skins, pet names, family tree, care texts and postcards. Stored names do not change, so a switch of the language is safe at any time.
+- The to-do lists for administrators (extras, chore plan, to-dos) show their text in English when the planner is English. German and English text is still understood in both languages.
+- The keypad for the parent PIN, dates and small texts (*1 day*, *28 December*, *1st Advent*, decimal point) are English in an English planner.
+### Fixed
+- The text of the pet ability *far sight* said 1 hour. It lasts forever.
+
 ## 0.27.0 – 2026-12-21
 Pets update in 3 parts: faster care; trips, souvenirs and plants; garden homes, wish tree and shop.
 ### Added

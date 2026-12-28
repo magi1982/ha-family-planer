@@ -100,8 +100,8 @@ FAV_GROW = 15
 STEP_JUNG, STEP_GROSS = 2, 3
 
 
-def season(d: date) -> str:
-    m = d.month
+def season(d: date, south: bool = False) -> str:
+    m = (d.month + 5) % 12 + 1 if south else d.month
     return "fruehling" if 3 <= m <= 5 else "sommer" if 6 <= m <= 8 else "herbst" if 9 <= m <= 11 else "winter"
 
 
@@ -194,14 +194,15 @@ def _roll_rarity(rng: random.Random, fernglas: bool) -> int:
     return rng.choices((1, 2, 3), weights=w)[0]
 
 
-def _souvenir(place: str, rar: int, rng: random.Random, today: date) -> str:
+def _souvenir(place: str, rar: int, rng: random.Random, today: date, south: bool = False) -> str:
     if rng.random() < SEASON_SHARE:
-        return rng.choice(SEASON_SOUVENIRS[season(today)])
+        return rng.choice(SEASON_SOUVENIRS[season(today, south)])
     pool = [s for s, (p, r) in SOUVENIRS.items() if p == place and r == rar]
     return rng.choice(pool)
 
 
-def make_finds(st: dict[str, Any], trip: dict[str, Any], rng: random.Random, today: date) -> list[dict[str, Any]]:
+def make_finds(st: dict[str, Any], trip: dict[str, Any], rng: random.Random, today: date,
+               south: bool = False) -> list[dict[str, Any]]:
     """What the pet brings home – decided once on the server (balance: tests/test_trips.py)."""
     place, days = trip["place"], trip["days"]
     pet = st["pets"].get(trip["pet"]) or {}
@@ -215,7 +216,7 @@ def make_finds(st: dict[str, Any], trip: dict[str, Any], rng: random.Random, tod
     for _ in range(max(0, n)):
         x = rng.random()
         if x < SHARE_SOUV:
-            out.append({"t": "souv", "id": _souvenir(place, _roll_rarity(rng, trip.get("fernglas", False)), rng, today), "n": 1})
+            out.append({"t": "souv", "id": _souvenir(place, _roll_rarity(rng, trip.get("fernglas", False)), rng, today, south), "n": 1})
         elif x < SHARE_SOUV + SHARE_MAT:
             out.append({"t": "mat", "id": rng.choice(MATERIAL_OF[place]), "n": 1})
         else:
@@ -234,14 +235,15 @@ def make_finds(st: dict[str, Any], trip: dict[str, Any], rng: random.Random, tod
     return out
 
 
-def sync(st: dict[str, Any], today: date, rng: random.Random, speed: str = "normal") -> list[str]:
+def sync(st: dict[str, Any], today: date, rng: random.Random, speed: str = "normal",
+         south: bool = False) -> list[str]:
     """Trips that are back get their finds (once); old collected postcards go. Returns ids of trips that came back."""
     _st(st)
     back = []
     if st["on"]:
         for t in st["trips"]:
             if t.get("finds") is None and t["back"] <= today.isoformat():
-                t["finds"] = make_finds(st, t, rng, today)
+                t["finds"] = make_finds(st, t, rng, today, south)
                 pet = st["pets"].get(t["pet"])
                 need = _p.next_need(pet, speed) if pet else None
                 t["grow"] = max(0, min(GROWTH[t["days"]], need - pet["g"])) if pet and need is not None else 0

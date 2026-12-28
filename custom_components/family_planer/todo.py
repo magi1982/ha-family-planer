@@ -122,7 +122,7 @@ class SonderAdminTodo(AdminTodo):
     @property
     def todo_items(self) -> list[TodoItem]:
         defs = sorted(self.planner.data["sonder"].items(), key=lambda x: (not x[1].get("on", True), x[1].get("title", "").lower()))
-        return [TodoItem(summary=df.get("title", ""), uid=sid, description=admin_lists.format_sonder(df, self._persons),
+        return [TodoItem(summary=df.get("title", ""), uid=sid, description=admin_lists.format_sonder(df, self._persons, self.planner.lang),
                          status=TodoItemStatus.NEEDS_ACTION if df.get("on", True) else TodoItemStatus.COMPLETED)
                 for sid, df in defs]
 
@@ -163,7 +163,7 @@ class PlanAdminTodo(AdminTodo):
     @property
     def todo_items(self) -> list[TodoItem]:
         chores = sorted(self.planner.data["chores"].items(), key=lambda x: x[1].get("title", "").lower())
-        return [TodoItem(summary=c.get("title", ""), uid=cid, description=admin_lists.format_chore(c, self._persons),
+        return [TodoItem(summary=c.get("title", ""), uid=cid, description=admin_lists.format_chore(c, self._persons, self.planner.lang),
                          status=TodoItemStatus.NEEDS_ACTION) for cid, c in chores]
 
     def _parse(self, item: TodoItem, title: str) -> dict[str, Any]:
@@ -182,7 +182,7 @@ class PlanAdminTodo(AdminTodo):
         cur = self.planner.data["chores"].get(item.uid or "")
         if cur is None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_item")
-        if item.description is None or item.description == admin_lists.format_chore(cur, self._persons):
+        if item.description is None or item.description == admin_lists.format_chore(cur, self._persons, self.planner.lang):
             # only the title (or the tick) changed: keep the plan exactly as it is
             spec = {**cur, "title": item.summary or cur.get("title", "")}
         else:
@@ -203,7 +203,7 @@ class TodosAdminTodo(AdminTodo):
     @property
     def todo_items(self) -> list[TodoItem]:
         todos = sorted(self.planner.data["todos"].items(), key=lambda x: (bool(x[1].get("done")), x[1].get("created") or ""))
-        return [TodoItem(summary=t.get("title", ""), uid=tid, description=admin_lists.format_todo(t, self._persons),
+        return [TodoItem(summary=t.get("title", ""), uid=tid, description=admin_lists.format_todo(t, self._persons, self.planner.lang),
                          status=TodoItemStatus.COMPLETED if t.get("done") else TodoItemStatus.NEEDS_ACTION)
                 for tid, t in todos if t.get("person_id") in self._persons]
 

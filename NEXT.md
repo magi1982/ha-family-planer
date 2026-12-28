@@ -1046,6 +1046,11 @@ Hausform (Giebel/Flachdach/Chalet/Bungalow/Stadthaus), Wand- und Dachfarbe, Anba
 - **Optional:** kleines Skript `tools/download_stats.py` (Downloads pro Release, nur lesend, ohne Token) oder Anzeige im Diagnose-Download.
 - **Einstellung nötig?** Nein – betrifft nur die Auslieferung, nicht die Nutzer.
 
+## #81 Planer ganz auf Englisch + Jahreszeiten nach Standort (Issue 30; „mach“ 28.12.; ✅ 0.28.0)
+- Selbst gebaut, nichts aus PR 31 übernommen.
+- Einstellung „Wo wohnt ihr?“ (Automatisch / Nord / Süd), Automatisch = Breitengrad aus Home Assistant. Feiertage bleiben am Datum, kein Weihnachtsschnee im Süden.
+- Tiernamen bleiben intern deutsch (sie sind die Identität der Tierchen), übersetzt wird nur die Anzeige: `frontend_src/pets/names_en.js`. Neue deutsche Tier-Wörter brauchen dort ein englisches Wort (Test `tests/test_pets_english.py`).
+
 ### 66. Tierchen-Update: Vorrat, alle füttern, Ausflüge, Garten, Laden (15.12., aufgeräumt 19.12.)
 Status: **entschieden** (Vorschlagsseiten 15.–20.12., Runden 1–20), alles entschieden inkl. Garten, Bäume, Lieblingsplätze und Mechanik-Prüfung (Simulation 1 Jahr, Runde 19). Diese Liste gilt; alte Werte sind gestrichen. Bauen erst nach „mach es“, in 3 Teilen. Nach dem Bau: Test-Agent klickt alle Menüpunkte im Browser durch (auch als Nicht-Admin) und schreibt einen Bericht.
 

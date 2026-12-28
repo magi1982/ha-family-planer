@@ -173,7 +173,7 @@
 
   // ------------------------------------------------------------------------------ the scene
   // o: { season, wx (weather()), hour, lang, intensity ('calm'|'normal'|'lots'), storm (km/h), still (bool) }
-  api.sceneKey = (o) => { const s = o.season || {}; const w = o.wx || {}; return [o.hour < 8 || o.hour >= 22, o.top || 0, o.dusk, s.vis, s.jz, s.sub, s.advent, s.snow, s.key, w.kind, Math.round((w.wind || 0) / 10), o.hour >= 21 ? (o.hour >= 22 ? 2 : 1) : 0, o.night, o.intensity, o.still, o.lang, (s.anniversary || {}).years, s.beach, w.temp != null && w.temp < -5, o.narrow, !!o.frost, o.hour >= 23 || o.hour < 6, (s.fun || {}).key, w.temp != null && w.temp > 30, w.temp != null && w.temp >= 20, o.houseCfg ? JSON.stringify(o.houseCfg) : ''].join('|'); };
+  api.sceneKey = (o) => { const s = o.season || {}; const w = o.wx || {}; return [o.hour < 8 || o.hour >= 22, o.top || 0, o.dusk, s.vis, s.jz, s.south, s.sub, s.advent, s.snow, s.key, w.kind, Math.round((w.wind || 0) / 10), o.hour >= 21 ? (o.hour >= 22 ? 2 : 1) : 0, o.night, o.intensity, o.still, o.lang, (s.anniversary || {}).years, s.beach, w.temp != null && w.temp < -5, o.narrow, !!o.frost, o.hour >= 23 || o.hour < 6, (s.fun || {}).key, w.temp != null && w.temp > 30, w.temp != null && w.temp >= 20, o.houseCfg ? JSON.stringify(o.houseCfg) : ''].join('|'); };
   api.scene = (o) => {
     o = { ...o, house: 'pool' }; // there is only the house with pool (the tap stories are drawn for it)
     const s = o.season || { vis: 'alltag', jz: 'sommer' }; const fun = s.fun || null; let vis = fun && fun.scene ? fun.key : (s.vis || 'alltag');
@@ -282,11 +282,11 @@
     }
     // everyday house and trees (a little different every season)
     const lit = vis === 'weihnachten' || night;
-    const smokeOn = ['herbst', 'winter'].includes(jz) || vis === 'weihnachten';
+    const smokeOn = ['herbst', 'winter'].includes(jz) || (vis === 'weihnachten' && !s.south);
     const own = !noHouse;
     if (own) {
       svg += poolHouse({ night, snow: snowGround, smoke: smokeOn, wind, jz, vis, temp: w.temp, hour }, o.houseCfg);
-      const gz = vis === 'ostern' || vis === 'fruehling' ? 'fruehling' : vis === 'herbst' ? 'herbst' : ['weihnachten', 'sport', 'silvester', 'dreikoenig'].includes(vis) ? 'winter' : jz;
+      const gz = s.south && vis !== 'sport' ? jz : vis === 'ostern' || vis === 'fruehling' ? 'fruehling' : vis === 'herbst' ? 'herbst' : ['weihnachten', 'sport', 'silvester', 'dreikoenig'].includes(vis) ? 'winter' : jz;
       svg += redMaple(1112, 103, 0.95, gz, snowGround) + (vis === 'sport' ? '' : appleTree(1042, 104, 1.25, gz, snowGround, r)) + flowerBed(978, 106, gz, snowGround, r);
       // the garden pond of the house builder (header coordinates, so it is moved back by the landscape shift)
       const pond = window.FPHOUSE.drawPond({ night, snow: snowGround, jz }, o.houseCfg); if (pond) svg += `<g transform="translate(${dx} 0)">${pond}</g>`;
@@ -311,7 +311,7 @@
     if (vis === 'weihnachten' || vis === 'winter' || vis === 'sport') {
       (own ? [[150, 102, 1], [250, 104, 0.8], [720, 104, 0.85]] : [[150, 102, 1], [250, 104, 0.8], [1060, 102, 0.95], [1150, 104, 0.75]]).forEach(([x, y, sc]) => { svg += fir(x, y, sc, snowGround, false, r); });
     } else if (vis !== 'sommer' && !wild) {
-      (own ? [[150, 100, 1], [260, 102, 0.8], [720, 102, 0.85]] : [[150, 100, 1], [260, 102, 0.8], [1060, 100, 0.95], [1150, 102, 0.8]]).forEach(([x, y, sc]) => { svg += leafTree(x, y, sc, vis === 'fruehling' || vis === 'ostern' ? 'fruehling' : vis === 'herbst' ? 'herbst' : jz, r, true); });
+      (own ? [[150, 100, 1], [260, 102, 0.8], [720, 102, 0.85]] : [[150, 100, 1], [260, 102, 0.8], [1060, 100, 0.95], [1150, 102, 0.8]]).forEach(([x, y, sc]) => { svg += leafTree(x, y, sc, s.south ? jz : vis === 'fruehling' || vis === 'ostern' ? 'fruehling' : vis === 'herbst' ? 'herbst' : jz, r, true); });
     }
     if (frost) {
       // everything frozen: hoarfrost on the ground, frozen puddles and glittering ice crystals
@@ -809,7 +809,7 @@
     const cfg = (snap && snap.season_cfg) || {}; if (cfg.sug_enabled === false || !wx) return null;
     now = now || new Date(); const hh = now.getHours() + now.getMinutes() / 60; const [fh, fm] = String(cfg.sug_from || '12:00').split(':').map(Number);
     if (hh < fh + (fm || 0) / 60) return null;
-    const se = snap.season || {}; const vis = se.vis || 'alltag'; const m = now.getMonth() + 1; const wd = now.getDay(); const weekend = wd === 0 || wd === 6 || wd === 5;
+    const se = snap.season || {}; const vis = se.vis || 'alltag'; const m = ((now.getMonth() + (se.south ? 6 : 0)) % 12) + 1; const wd = now.getDay(); const weekend = wd === 0 || wd === 6 || wd === 5;
     const t = wx.temp; const k = wx.kind; const sunny = ['sunny', 'partlycloudy'].includes(k); const wet = ['rainy', 'pouring', 'lightning'].includes(k);
     const dryEve = !rainBetween(fc, Math.max(17, now.getHours()), 22) && !wet; const dryDay = !rainBetween(fc, now.getHours(), 20) && !wet;
     const persons = snap.persons || []; const adults = persons.filter((p) => p.role === 'adult').map((p) => p.id);

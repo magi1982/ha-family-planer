@@ -276,7 +276,7 @@
     cls(list, T, F) { const c = 'mv ' + (list || ''); if (this.el.className !== c) this.el.className = c; if (T) this.el.style.setProperty('--T', (T / this.sc.speed).toFixed(3) + 's'); if (F) this.el.style.setProperty('--F', (F / this.sc.speed).toFixed(3) + 's'); }
     say(t) { this.label = t; }
     zzz(on, x, y) { if (this._z) { this._z.remove(); this._z = null; } if (!on) return; const e = document.createElement('i'); e.className = 'zzz'; e.innerHTML = '<b>z</b><b>z</b><b>Z</b>'; if (x != null) { e.style.cssText = `left:${x}px;top:${y}px;z-index:4400;font-size:${Math.max(9, 18 * (this.sc.geo.fxk || 1))}px`; e.classList.add('abs'); this.sc.sc.appendChild(e); } else this.el.appendChild(e); this._z = e; }
-    bubble(txt, secs) { const b = document.createElement('i'); b.className = 'mvb'; b.textContent = txt; this.el.appendChild(b); setTimeout(() => b.remove(), (secs || 1.6) * 1000 / this.sc.speed); }
+    bubble(txt, secs) { const b = document.createElement('i'); b.className = 'mvb'; b.textContent = window.FPEN ? window.FPEN.tr(txt) : txt; this.el.appendChild(b); setTimeout(() => b.remove(), (secs || 1.6) * 1000 / this.sc.speed); }
     tick(dt) {
       if (!this.cur) { if (!this.q.length) this.plan(); this.cur = this.q.shift(); this.pivot = ''; if (this.cur && this.cur.start) this.cur.start(this); if (this.cur && this.cur.label) this.say(this.cur.label); }
       const AB2 = this.var && this.var.ability && ABIL[this.var.ability];

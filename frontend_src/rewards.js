@@ -48,7 +48,8 @@
       fc: 'Forecast', fcFam: 'Family average ({p} points/day): about {n} days', fcNow: 'now', awards: 'Awards', noAw: 'None yet – see above what there is to win.',
       cups: 'My trophies', cupYear: 'School year {y}', cupLvl: 'Level {n}', cupNow: 'still running', cupHint: 'The best level of every school year counts.' },
   };
-  const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
+  // {n} = 1 in English: "1 day", not "1 days"
+  const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k])).replace(/\b1 (day|thing|chore|coin)s\b/g, '1 $1');
   const COLOR = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#69C350');
   const RSIZES = ['s', 'm', 'l', 'xl', 'xxl'];
   const UNIT = { crown: 'pct', climber: 'pct', perfect: 'pct', weekend: 'pct', trophy: 'pct', bee: 'days', ontime: 'pct', volunteer: 'chores', rescue: 'days', diamond: 'days', milestone: 'days' };

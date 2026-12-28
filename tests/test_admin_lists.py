@@ -283,3 +283,44 @@ def test_todo_text_forms():
     with pytest.raises(AL.ParseError) as e:
         AL.parse_todo("", "Wer: Lea", PERSONS, match)
     assert e.value.key == "title"
+
+
+# ------------------------------------------------------------------ English planner: English text, same data
+
+GERMAN = ("Wann", "Grösse", "Wer", "Dauer", "Von:", "Bis", "Saison", "Tage", "Alle", "Punkte", "ja", "täglich", "Mo,")
+
+
+@pytest.mark.parametrize("text", [
+    "When: Mon, Thu\nSize: small\nWho: all", "When: daily\nSize: 15\nWho: each child", "When: every 3 weeks from 2026-12-12\nWho: surprise",
+    "When: every 5 days from 2026-12-12\nWho: Lea, Mia", "When: once 2026-12-24\nSize: large\nOpen: 3 days", "When: yearly 12-24\nSeason: spring",
+    "When: weather snow\nFrom: 08:00\nUntil: 18:00", "When: from 20°C\nAdult: yes\nSecret: yes\nIcon: ⭐\nSeason: autumn"])
+def test_english_special_chore_reads_back_the_same(text):
+    df = SO.clean_def(AL.parse_sonder("T", text, PERSONS, TODAY), PERSONS)
+    out = AL.format_sonder(df, PERSONS, "en")
+    assert set(text.split("\n")) <= set(out.split("\n"))
+    assert not any(g in out for g in GERMAN)
+    assert SO.clean_def(AL.parse_sonder("T", out, PERSONS, TODAY), PERSONS) == df
+    assert SO.clean_def(AL.parse_sonder("T", AL.format_sonder(df, PERSONS), PERSONS, TODAY), PERSONS) == df
+
+
+def test_every_english_word_is_understood():
+    for words in (AL.SIZE_EN, AL.SEASON_EN, AL.WEATHER_EN):
+        table = {id(AL.SIZE_EN): AL._SIZES, id(AL.SEASON_EN): AL._SEASONS, id(AL.WEATHER_EN): AL._WEATHER}[id(words)]
+        assert all(table[w] == k for k, w in words.items())
+    assert AL.days(", ".join(AL.DAYS_EN)) == [1, 2, 3, 4, 5, 6, 7]
+
+
+@pytest.mark.parametrize("text", [
+    "Who: Lea, Mia\nDays: Mon, Thu\nEvery: 2 weeks\nOpen: 2 days\nPoints: 5", "Lea: Mon (every 2 weeks)\nMia: Tue",
+    "When: every 3 days from 2026-12-10\nWho: Lea, Mia\nRotate: yes", "When: every 2 months from 2026-12-10\nWho: Mia",
+    "When: monthly 15\nWho: Sarah", "When: once 2026-12-24\nWho: Mia\nOpen: 3 days", "When: yearly 12-24\nWho: Mia"])
+def test_english_plan_chore_reads_back_the_same(text):
+    c = AL.parse_chore("T", text, PERSONS, TODAY, 100)
+    assert AL.format_chore(c, PERSONS, "en") == text
+    assert AL.parse_chore("T", AL.format_chore(c, PERSONS), PERSONS, TODAY, 100) == c
+
+
+def test_english_todo():
+    assert AL.format_todo({"person_id": "a", "size": "m"}, PERSONS, "en") == "Who: Lea\nSize: medium"
+    assert AL.format_todo({"person_id": "a", "size": "none"}, PERSONS, "en") == "Who: Lea\nSize: none"
+    assert AL.parse_todo("T", "Who: Lea\nSize: none", PERSONS, PT.match) == (["a"], "T", "none")

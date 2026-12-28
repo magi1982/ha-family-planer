@@ -203,8 +203,9 @@
   let LAND=[['PFOTANIEN','3 Pfötli','🐾','#ffcc80'],['MANGO-MANGO','5 Mangos','🥭','#fff59d'],['WOLKENHAIN','2 Wolken','☁️','#b3e5fc'],['BRRR-LAND','1 Eiszapfen','❄️','#e1f5fe'],['SANDKORNIEN','7 Körner','🐫','#ffe0b2'],['KOKOSIEN','4 Nüsse','🥥','#c8e6c9'],['VULKANIEN','9 Funken','🌋','#ffccbc'],['DRACHENTAL','1 Schuppe','🐉','#d1c4e9'],['INSEL TIKI','6 Muscheln','🗿','#b2dfdb'],['PAPAGEIEN','8 Federn','🦜','#f8bbd0']];
   const STAMP={ort:'Ort-Marke mit dem Tierchen',exotisch:'Marke aus einem Fantasie-Land',dreieck:'Dreieck-Marke',rund:'Runde Marke',doppel:'Zwei Marken',gold:'Goldmarke (selten)',fehldruck:'Fehldruck, Tier steht Kopf (sehr selten)'};
   const PMK={rund:'Rundstempel',kasten:'Luftpost-Kasten',express:'EXPRESS',pfote:'Pfoten-Stempel'};
+  let SOUTH=false;
   function cardStyle(c){if(c.style)return c.style;const rare=R();const st={paper:wpick([['creme',30],['kraft',14],['kariert',14],['rosa',12],['nacht',12],['alt',18]]),border:wpick([['luftpost',34],['zacken',16],['tape',16],['sterne',12],['punkte',12],['winter',10]]),stamp:wpick([['ort',30],['exotisch',30],['dreieck',14],['rund',12],['doppel',10],['gold',3],['fehldruck',1.5]]),pm:wpick([['rund',45],['kasten',20],['express',15],['pfote',20]]),sticker:R()<.45&&(c.frame==='klassisch'||c.frame==='zack'),trace:R()<.7,land:pick(LAND)};
-   if(st.border==='winter'&&![11,0,1].includes(new Date().getMonth()))st.border='luftpost';if(rare<.04){st.border='glitzer';st.rare=1}if(st.stamp==='gold'||st.stamp==='fehldruck')st.rare=1;c.style=st;return st}
+   if(st.border==='winter'&&!(SOUTH?[5,6,7]:[11,0,1]).includes(new Date().getMonth()))st.border='luftpost';if(rare<.04){st.border='glitzer';st.rare=1}if(st.stamp==='gold'||st.stamp==='fehldruck')st.rare=1;c.style=st;return st}
   const holes=(w,h,bg)=>[...Array(Math.round(w/7.75))].map((_,i)=>`<circle cx="${4+i*7.75}" cy="0" r="2.2" fill="${bg}"/><circle cx="${4+i*7.75}" cy="${h}" r="2.2" fill="${bg}"/>`).join('')+[...Array(Math.round(h/7.8))].map((_,i)=>`<circle cx="0" cy="${3+i*7.8}" r="2.2" fill="${bg}"/><circle cx="${w}" cy="${3+i*7.8}" r="2.2" fill="${bg}"/>`).join('');
   function stampSvg(c,x,y,st){const P=PAPER[st.paper];const bg=P.bg[0];const col=['#ffe082','#b3e5fc','#c8e6c9','#f8bbd0','#d1c4e9'][Object.keys(ORT).indexOf(c.ort)];const [land,val,emo,lc]=st.land;
    const petImg=(x0,y0,w,flip)=>flip?`<g transform="rotate(180 ${x0+w/2} ${y0+w/2})">${nest(P4.svg(c.kind,'jung','freut',{noShadow:1}),x0,y0,w)}</g>`:nest(P4.svg(c.kind,'jung','freut',{noShadow:1}),x0,y0,w);
@@ -270,7 +271,7 @@
     STAGE, fonts, ORTE: Object.keys(ORT),
     // o = { seed, ort, kind, step, name, kid, fund: [[emoji, name, 'souv'|'ruck'|'mat'], ...], portrait }
     svg(o) {
-      setLang(o.lang);
+      setLang(o.lang); SOUTH = !!o.south;
       seed = (Math.abs(o.seed | 0) % 2147483646) + 1;
       NAME[o.kind] = o.name || NAME[o.kind] || o.kind;
       const c = make({ ort: o.ort, kind: o.kind, stg: STAGE(o.step || 2), fund: o.fund && o.fund.length ? o.fund : null });

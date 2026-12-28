@@ -6,7 +6,8 @@
 (() => {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COLOR = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#69C350');
-  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
+  // {n} = 1 in English: "1 day", not "1 days"
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k])).replace(/\b1 (day|thing|chore|coin)s\b/g, '1 $1');
   const MC = ['#69C350', '#C6D94B', '#F2A541', '#E0584F'];  // day dots: all done, 1, 2, 3+ forgotten
   const TYPE_C = { chore: '#69C350', sonder: '#F2A541', todo: '#A88BFA' };
   const SRC_C = { chore: '#69C350', sonder: '#F2A541', todo: '#A88BFA', bonus: '#F5C542', streak: '#FF8A5B', award: '#4FA3E0', level: '#3FBF9B', adjust: '#E88BC4', reward: '#F08A80' };
@@ -178,7 +179,7 @@
         return `<div class="srow"><i style="background:${SRC_C[k] || '#888'}"></i><div><b>${esc(a[0])}</b><small>${esc(extra)}</small></div><b>+${n}</b></div>`; }).join('');
       const jar = x.sources.map(([k, n]) => `<i style="height:${Math.max(6, Math.round(n / earned * 190))}px;background:${SRC_C[k] || '#888'}"></i>`).join('');
       const dayTxt = (day) => { const t0 = new Date(); const iso = (dd) => `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`; const y = new Date(t0); y.setDate(t0.getDate() - 1);
-        if (day === iso(t0)) return T.today; if (day === iso(y)) return T.yday; const dd = new Date(day + 'T12:00'); return `${T.wd[dd.getDay()]} ${dd.getDate()}.${dd.getMonth() + 1}.`; };
+        if (day === iso(t0)) return T.today; if (day === iso(y)) return T.yday; const dd = new Date(day + 'T12:00'); return `${T.wd[dd.getDay()]} ${T === TXT.en ? `${dd.getDate()}/${dd.getMonth() + 1}` : `${dd.getDate()}.${dd.getMonth() + 1}.`}`; };
       const feedTxt = (f) => (f.kind === 'award' ? ((aw[f.text] || {}).title || f.text) : f.kind === 'bonus' ? (T.src.bonus[0]) : f.kind === 'streak' ? T.src.streak[0] : f.kind === 'level' ? T.src.level[0] : String(f.text || '').replace(/^⭐ /, ''));
       const pts = `<section class="sec w12 ptsec"><div class="hd"><h2>${esc(T.pts)}</h2><small>${esc(fmt(T.ptsHead, { e: x.earned, s: x.spent }))}</small></div><div class="pgrid">
         <div class="jarw"><span class="lid"></span><div class="jar" role="img" aria-label="${esc(x.sources.map(([k, n]) => `${(T.src[k] || [k])[0]} ${n}`).join(', '))}">${jar}</div><b>${coin(22)}${x.earned}</b><small>${esc(T.earned)}</small></div>

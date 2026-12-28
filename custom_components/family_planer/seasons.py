@@ -107,16 +107,33 @@ FERIEN_WORDS = [
     ("ferien_weihnachten", ("weihnachtsferien", "christmas holidays", "winter break")),
 ]
 JZ = ("fruehling", "sommer", "herbst", "winter")
+# where the family lives: the four seasons are half a year apart; dated holidays (Christmas, Easter …) stay
+HEMISPHERES = ("auto", "north", "south")
+OPPOSITE = {"fruehling": "herbst", "sommer": "winter", "herbst": "fruehling", "winter": "sommer"}
+FIRST_DAY = {"fruehling": "fruehlingsanfang", "sommer": "sommeranfang", "herbst": "herbstanfang", "winter": "winteranfang"}
+# south of the equator these days fall into another season and need another picture
+SOUTH_VISUALS = {"winteranfang": "winter", "sommeranfang": "weihnachten", "bettag": "fruehling", "erntedank": "fruehling"}
 
 
-def _ranges(year: int) -> dict[str, tuple[date, date]]:
+def hemisphere(choice: Any, latitude: Any) -> str:
+    """'north' or 'south': the choice from the settings; automatic = the latitude of Home Assistant."""
+    if choice in ("north", "south"):
+        return str(choice)
+    return "south" if isinstance(latitude, (int, float)) and latitude < 0 else "north"
+
+
+def visual(key: str, south: bool = False) -> str:
+    return (SOUTH_VISUALS.get(key) if south else None) or EVENTS[key][1]
+
+
+def _ranges(year: int, south: bool = False) -> dict[str, tuple[date, date]]:
     """(first, last) day of every date-based event of one year (Fasnacht and long seasons span several days)."""
     e = easter(year)
     a1 = advent(year, 1)
     def one(d: date) -> tuple[date, date]:
         return (d, d)
 
-    return {
+    out = {
         "neujahr": one(date(year, 1, 1)), "berchtoldstag": one(date(year, 1, 2)), "dreikoenig": one(date(year, 1, 6)),
         "valentin": one(date(year, 2, 14)), "fasnacht": (e - timedelta(days=52), e - timedelta(days=47)),
         "fruehlingsanfang": one(date(year, 3, 20)), "karfreitag": one(e - timedelta(days=2)), "ostersonntag": one(e),
@@ -135,10 +152,16 @@ def _ranges(year: int) -> dict[str, tuple[date, date]]:
         "sommer": (date(year, 6, 21), date(year, 9, 22)),
         "herbst": (date(year, 9, 23), a1 - timedelta(days=1)),
     }
+    if south:
+        swap = OPPOSITE | {FIRST_DAY[k]: FIRST_DAY[OPPOSITE[k]] for k in JZ}
+        out = {swap.get(k, k): v for k, v in out.items()}
+    return out
 
 
-def jahreszeit(d: date) -> str:
+def jahreszeit(d: date, south: bool = False) -> str:
     """Season of the year for the everyday house scene."""
+    if south:
+        return OPPOSITE[jahreszeit(d)]
     md = (d.month, d.day)
     if (3, 20) <= md < (6, 21):
         return "fruehling"
@@ -179,6 +202,8 @@ def ferien_ranges(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         if e < s or (e - s).days > 62:
             continue
+        if key == "ferien_weihnachten" and 5 <= s.month <= 9:  # "winter break" in July: south of the equator
+            key = "ferien_sport"
         cur = out.get((key, s.isoformat()))
         if cur is None or e.isoformat() > cur["end"]:
             out[(key, s.isoformat())] = {"key": key, "start": s.isoformat(), "end": e.isoformat()}
@@ -220,7 +245,7 @@ def _on_year(mo: int, d: int, year: int) -> date:
 
 # ---------------------------------------------------------------------------------------------- settings
 DEFAULTS = {
-    "enabled": True, "lead_day": 3, "lead_school": 3, "christmas_start": "advent", "xmas_snow": True,
+    "enabled": True, "lead_day": 3, "lead_school": 3, "christmas_start": "advent", "xmas_snow": True, "hemisphere": "auto",
     "weather": None, "storm_kmh": 50, "intensity": "normal", "priority": list(PRIORITY),
     "events": {}, "wedding": "", "couple": "", "anim_bday": True, "night_mode": True, "fun_days": True, "uk_days": True, "uk_for": "", "frost_mode": True, "frost_below": -1,
     "tap_anims": True, "surprises": "rare", "tap_hint": "activity", "tap_hint_min": 2,
@@ -264,6 +289,7 @@ def clean_settings(raw: Any) -> dict[str, Any]:
         "lead_school": validate.integer(raw.get("lead_school"), 0, 30, 3),
         "christmas_start": raw.get("christmas_start") if raw.get("christmas_start") in ("advent", "dec1") else "advent",
         "xmas_snow": bool(raw.get("xmas_snow", True)),
+        "hemisphere": raw.get("hemisphere") if raw.get("hemisphere") in HEMISPHERES else "auto",
         "weather": validate.entity(raw.get("weather"), ("weather",)),
         "storm_kmh": validate.integer(raw.get("storm_kmh"), 20, 150, 50),
         "intensity": raw.get("intensity") if raw.get("intensity") in INTENSITY else "normal",
@@ -314,7 +340,7 @@ def occurrences(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] |
     """Every event that is shown today (lead included): [{"key", "kind", "start", "end", "show", "pid"?}]."""
     out: list[dict[str, Any]] = []
     for year in (today.year - 1, today.year, today.year + 1):
-        for key, (s, e) in _ranges(year).items():
+        for key, (s, e) in _ranges(year, cfg.get("hemisphere") == "south").items():
             if key in ("weihnachten", "advent") and cfg.get("christmas_start") == "dec1":
                 s = max(s, date(year, 12, 1))
             out.append({"key": key, "start": s, "end": e})
@@ -354,13 +380,16 @@ def occurrences(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] |
 
 
 def resolve(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | None = None, persons: dict[str, Any] | None = None) -> dict[str, Any]:
-    """The season the planner shows today and everything the frontend needs to draw it."""
+    """The season the planner shows today and everything the frontend needs to draw it.
+
+    cfg["hemisphere"] must be resolved (see hemisphere()); "auto" without a location counts as north."""
     cfg = clean_settings(cfg)
-    jz = jahreszeit(today)
+    south = cfg["hemisphere"] == "south"
+    jz = jahreszeit(today, south)
     base = {"enabled": cfg["enabled"], "key": None, "vis": "alltag", "kind": None, "jz": jz, "sub": None, "advent": 0,
             "wild": 1, "snow": False, "beach": False, "birthdays": [], "ages": {}, "anniversary": None, "label": None,
             "intensity": cfg["intensity"], "weather": cfg["weather"], "storm_kmh": cfg["storm_kmh"],
-            "anim_bday": cfg["anim_bday"]}
+            "anim_bday": cfg["anim_bday"], "south": south}
     if not cfg["enabled"]:
         return base
     occ = occurrences(cfg, today, ferien, persons)
@@ -378,16 +407,17 @@ def resolve(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | Non
         today_on = o["start"] <= today <= o["end"]
         return (rank.get(o["kind"], 9), not today_on, abs((o["start"] - today).days))
     cands.sort(key=order)
-    xmas_days = {"weihnachten", "advent", "samichlaus", "winteranfang", "heiligabend", "weihnachtstag", "stephanstag",
+    xmas_days = {"weihnachten", "advent", "samichlaus", "sommeranfang" if south else "winteranfang", "heiligabend", "weihnachtstag", "stephanstag",
                  "ferien_weihnachten"}
     if cands:
         top = cands[0]
-        kind, vis, de, en, wild = EVENTS[top["key"]]
+        kind, _vis, de, en, wild = EVENTS[top["key"]]
+        vis = visual(top["key"], south)
         # the season label stays the main event; during Christmas the details (Advent, St. Nicholas) are the sub-season
         base.update(key=top["key"], vis=vis, kind=kind, wild=wild, label={"de": de, "en": en},
                     start=top["start"].isoformat(), end=top["end"].isoformat())
     keys = {o["key"] for o in occ}
-    if base["vis"] == "weihnachten" or (keys & xmas_days and base["vis"] in ("alltag", "winter", "herbst")):
+    if base["vis"] == "weihnachten" or (keys & xmas_days and base["vis"] in ("alltag", "winter", "herbst", *(("sommer", "fruehling") if south else ()))):
         base["vis"] = "weihnachten"
         a1 = advent(today.year, 1)
         base["advent"] = sum(1 for n in (1, 2, 3, 4) if advent(today.year, n) <= today) if a1 <= today <= date(today.year, 12, 26) else 0
@@ -397,8 +427,8 @@ def resolve(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | Non
             base["sub"] = "heiligabend"
         elif base["advent"]:
             base["sub"] = f"advent{base['advent']}"
-        base["snow"] = cfg["xmas_snow"]
-        if base["key"] in (None, "winter", "herbst"):
+        base["snow"] = cfg["xmas_snow"] and not south   # midsummer there
+        if base["key"] in (None, "winter", "herbst", *(("sommer", "fruehling") if south else ())):
             base.update(key="weihnachten", kind="season", wild=EVENTS["weihnachten"][4],
                         label={"de": EVENTS["weihnachten"][2], "en": EVENTS["weihnachten"][3]})
     if base["vis"] == "sommer":
@@ -438,7 +468,7 @@ def upcoming(cfg: dict[str, Any], today: date, ferien: list[dict[str, Any]] | No
     cfg = clean_settings(cfg)
     out: list[dict[str, Any]] = []
     for year in (today.year, today.year + 1):
-        for key, (s, e) in _ranges(year).items():
+        for key, (s, e) in _ranges(year, cfg.get("hemisphere") == "south").items():
             if key in ("weihnachten", "advent") and cfg.get("christmas_start") == "dec1":
                 s = max(s, date(year, 12, 1))
             if today <= e and s <= today + timedelta(days=days):
@@ -459,7 +489,7 @@ def event_dates(today: date, ferien: list[dict[str, Any]] | None = None, cfg: di
     cfg = clean_settings(cfg or {})
     out: dict[str, list[date]] = {}
     for year in (today.year - 1, today.year, today.year + 1):
-        for key, (s, _e) in _ranges(year).items():
+        for key, (s, _e) in _ranges(year, cfg.get("hemisphere") == "south").items():
             out.setdefault(key, []).append(s)
     for r in ferien or []:
         out.setdefault(r["key"], []).append(date.fromisoformat(r["start"]))

@@ -258,11 +258,13 @@
       it: { blumenbeet: 'Flower bed', gartenzwerg: 'Garden gnome', windrad: 'Pinwheel', sonnenschirm: 'Sunshade', lichterkette: 'Fairy lights', pilzhaus: 'Mushroom house', springbrunnen: 'Fountain', tulpen: 'Tulips', vogeltraenke: 'Bird bath', osterhase: 'Easter bunny', schmetterlingshaus: 'Butterfly house', bluetenbogen: 'Blossom arch', blumentor: 'Flower gate', liegestuhl: 'Deck chair', sandburg: 'Sandcastle', planschbecken: 'Paddling pool', palmenbar: 'Palm bar', leuchtturm: 'Lighthouse', glacewagen: 'Ice cream cart', laubhaufen: 'Leaf pile', drachen: 'Kite', kuerbisturm: 'Pumpkin tower', apfelkiste: 'Apple crate', vogelscheuche: 'Scarecrow', laternenbaum: 'Lantern tree', schneemann: 'Snowman', schlitten: 'Sledge', sternlaterne: 'Star lantern', eistor: 'Ice gate', iglu: 'Igloo', rentier: 'Reindeer', vogelhaus: 'Bird house', haengematte: 'Hammock', frisbee: 'Frisbee', trampolin: 'Trampoline', rutschbahn: 'Slide', lf_apfel: 'Apple', lf_bambus: 'Bamboo', lf_beeren: 'Berries', lf_blatt: 'Leaves', lf_chili: 'Chili', lf_fisch: 'Fish', lf_garnele: 'Shrimps', lf_grille: 'Crickets', lf_kaese: 'Cheese', lf_karotte: 'Carrot', lf_keule: 'Drumstick', lf_knochen: 'Bone', lf_koerner: 'Grains', lf_nektar: 'Nectar', lf_nuss: 'Nuts', lf_wurm: 'Worms', lf_zweig: 'Twigs', holz: 'Wood', steine: 'Stones', moos: 'Moss', sand: 'Sand', s_walderdbeere: 'Wild strawberry seeds', s_seerose: 'Water lily seeds', s_edelweiss: 'Edelweiss seeds', s_sonnenblume: 'Sunflower seeds', s_kuerbis: 'Pumpkin seeds', s_ananas: 'Pineapple seeds', s_kristall: 'Crystal sprout', kleeblatt: 'Lucky clover', bergkristall: 'Rock crystal', drachenschuppe: 'Dragon scale', schatzkarte: 'Treasure map', flaschenpost: 'Message in a bottle', osterei: 'Easter egg', kitzelfeder: 'Tickle feather', honigwabe: 'Honeycomb', gluehglas: 'Firefly jar', kompass: 'Compass', fernglas: 'Binoculars', kuerbislaterne: 'Pumpkin lantern', futter: 'Food', wasser: 'Water', keks: 'Treat', energy: 'Energy drink', seife: 'Soap', happy: 'Lucky candy', ball: 'Ball', wolle: 'Wool ball', blasen: 'Bubbles', buerste: 'Brush', wachs_s: 'Pill S', wachs_m: 'Pill M', wachs_l: 'Pill L',
         glitzerpille: 'Evolution pill', kissen: 'Star pillow', laterne: 'Lantern', sternenstein: 'Star stone', weitblick: 'Far-sight crystal', zauberspiegel: 'Magic mirror', traumkristall: 'Dream crystal', regenbogenfeder: 'Rainbow feather' } },
   };
-  const T = (snap) => TXT[(snap && snap.lang) === 'en' ? 'en' : 'de'];
-  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : ''));
+  const T = (snap) => { const l = (snap && snap.lang) === 'en' ? 'en' : 'de'; window.__fpLang = l; return TXT[l]; };
+  // names and words from the graphics file are German inside; EN gives the shown word (pets/names_en.js)
+  const EN = (s) => (L() && L().EN ? L().EN.tr(s) : s);
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : '')).replace(/\b1 days\b/g, '1 day');
   const ST = ['ei', 'baby', 'jung', 'gross', 'gross', 'gross', 'gross'];
   const NEED = { hunger: ['🍎', '#7CD06A'], durst: ['💧', '#5ec3ec'], energie: ['⚡', '#FFD34D'], laune: ['😊', '#FF8FC8'] };
-  const EFF = { futter: [['hunger', '+35']], wasser: [['durst', '+48']], keks: [['laune', '+20']], energy: [['energie', 'voll']], seife: [['laune', '+10']], happy: [['laune', 'voll']],
+  const EFF = { futter: [['hunger', '+35']], wasser: [['durst', '+48']], keks: [['laune', '+20']], energy: [['energie', 'max']], seife: [['laune', '+10']], happy: [['laune', 'max']],
     ball: [['laune', '+20'], ['energie', '−10']], wolle: [['laune', '+20'], ['energie', '−10']], blasen: [['laune', '+20'], ['energie', '−10']], buerste: [['laune', '+15']],
     frisbee: [['laune', '+25'], ['energie', '−12']], trampolin: [['laune', '+30'], ['energie', '−15']], rutschbahn: [['laune', '+30'], ['energie', '−10']], kitzelfeder: [['laune', '+30']] };
   const ANIM = { futter: 'futter', wasser: 'trinken', keks: 'leckerli', energy: 'energy', seife: 'baden', happy: 'happy', ball: 'ball', wolle: 'ball', blasen: 'ball', buerste: 'buerste', frisbee: 'ball', trampolin: 'ball', rutschbahn: 'ball', kitzelfeder: 'happy', kissen: 'schlafen', laterne: 'laterne', glitzerpille: 'entwpille', wachs_s: 'wachs_s', wachs_m: 'wachs_m', wachs_l: 'wachs_l', sternenstein: 'sternenstein', regenbogenfeder: 'regenbogenfeder', zauberspiegel: 'zauberspiegel', weitblick: 'weitblick', traumkristall: 'traumkristall' };
@@ -291,8 +293,10 @@
   const hash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const starters = () => L().P4.LIST.map((x) => x[0]).filter((k) => !L().TREE.FABEL.includes(k));
   const eggKind = (id, p) => (p.fabel ? L().TREE.FABEL[hash(id) % L().TREE.FABEL.length] : starters()[hash(id) % starters().length]);
-  const kindName = (k) => (L().P4.LIST.find((x) => x[0] === k) || [])[1] || k || '';
-  const kindOf = (p) => (p.step >= 4 && p.name ? p.name : kindName(p.kind));
+  const kindName = (k) => EN((L().P4.LIST.find((x) => x[0] === k) || [])[1] || k || '');
+  const kindOf = (p) => (p.step >= 4 && p.name ? formName(p) : kindName(p.kind));
+  // the server keeps 24 characters of a name; the tree knows the whole one
+  const formName = (p) => { if (window.__fpLang !== 'en') return p.name; const nd = nodeOf(p); return EN(nd ? nd.name : p.name); };
   const titleOf = (p, t) => (p.step === 0 ? t.egg : p.nick || kindOf(p));
   // what is drawn: the look from the tree plus the artefact effects that are switched on (they survive every evolution)
   // garden effects from harvested plants (trips.py fx with an end day): crown, party hat, glitter
@@ -391,7 +395,7 @@
   const endsHtml = (t, p, o, sight) => {
     const TR = L().TREE; const ls = (o.kids || []).length ? leafList(o) : []; if (!ls.length) return '';
     const d = depth(o);
-    return `<div class="eends${sight ? ' seen' : ''}"><span class="el">${esc(d === 1 ? t.stepLeft : fmt(t.stepsLeft, { n: d }))}</span><div class="ef">${ls.slice(0, 6).map((l) => `<span class="e1" title="${sight ? esc(l.name || '') : '?'}">${L().P4.svg(p.kind, l.st, 'froh', { noShadow: 1, ...TR.look(l) })}${sight ? `<i>${esc(l.name || '')}</i>` : ''}</span>`).join('')}${ls.length > 6 ? `<span class="more">+${ls.length - 6}</span>` : ''}</div></div>`;
+    return `<div class="eends${sight ? ' seen' : ''}"><span class="el">${esc(d === 1 ? t.stepLeft : fmt(t.stepsLeft, { n: d }))}</span><div class="ef">${ls.slice(0, 6).map((l) => `<span class="e1" title="${sight ? esc(EN(l.name || '')) : '?'}">${L().P4.svg(p.kind, l.st, 'froh', { noShadow: 1, ...TR.look(l) })}${sight ? `<i>${esc(EN(l.name || ''))}</i>` : ''}</span>`).join('')}${ls.length > 6 ? `<span class="more">+${ls.length - 6}</span>` : ''}</div></div>`;
   };
   const afterTxt = (t, o) => {
     const k = (o.kids || []).length; if (!k) return t.afterEnd; const e = leaves(o);
@@ -400,14 +404,14 @@
   const openEvolve = async (store, pid, id, after) => {
     await load(); const t = T(store.snap); const p = store.snap.pets[pid].pets[id]; const opts = evolveOpts(p); const TR = L().TREE; const sight = !!(p.art && p.art.sight);
     if (!opts.length) { modal(t.grown, `<p class="hint">${esc(t.endHint)}</p>`); after && after(); return; }
-    modal(t.chooseWay, `<p class="hint">${opts.length > 1 ? fmt(t.ways, { n: opts.length }) : t.oneWay}</p><div class="eopts">${opts.map((o, i) => `<button class="eo" data-i="${i}" style="--tc:${THC[o.theme] || '#FFE27A'}">${L().P4.svg(p.kind, o.st, 'froh', { noShadow: 1, ...TR.look(o) })}<b>${esc(o.name)}</b>${o.theme ? `<small>${esc(TR.THEME_TXT[o.theme] || '')}</small>` : ''}<span class="eaft">${esc(afterTxt(t, o))}</span>${endsHtml(t, p, o, sight)}</button>`).join('')}</div>${sight ? '' : `<p class="hint efog">${esc(t.endsFog)}</p>`}<div class="econf"></div>`, (root, close) => {
+    modal(t.chooseWay, `<p class="hint">${opts.length > 1 ? fmt(t.ways, { n: opts.length }) : t.oneWay}</p><div class="eopts">${opts.map((o, i) => `<button class="eo" data-i="${i}" style="--tc:${THC[o.theme] || '#FFE27A'}">${L().P4.svg(p.kind, o.st, 'froh', { noShadow: 1, ...TR.look(o) })}<b>${esc(EN(o.name))}</b>${o.theme ? `<small>${esc(EN(TR.THEME_TXT[o.theme] || ''))}</small>` : ''}<span class="eaft">${esc(afterTxt(t, o))}</span>${endsHtml(t, p, o, sight)}</button>`).join('')}</div>${sight ? '' : `<p class="hint efog">${esc(t.endsFog)}</p>`}<div class="econf"></div>`, (root, close) => {
       root.querySelectorAll('.eo').forEach((b) => b.addEventListener('click', () => {
         const o = opts[+b.dataset.i]; root.querySelectorAll('.eo').forEach((x) => x.classList.toggle('on', x === b));
-        const cf = root.querySelector('.econf'); cf.innerHTML = `<button class="okb go">${esc(fmt(t.pick, { n: o.name }))}</button><div class="cbox3 spot2" style="--tc:${THC[o.theme] || '#FFE27A'}"></div>`;
+        const cf = root.querySelector('.econf'); cf.innerHTML = `<button class="okb go">${esc(fmt(t.pick, { n: EN(o.name) }))}</button><div class="cbox3 spot2" style="--tc:${THC[o.theme] || '#FFE27A'}"></div>`;
         cf.querySelector('.okb').addEventListener('click', async () => {
           const look = TR.look(o); cf.querySelector('.okb').remove();
           try { await call(store, pid, 'evolve', { pet: id, look, name: String(o.name || '').slice(0, 24), end: !(o.kids || []).length }); } catch (e) { cf.insertAdjacentText('afterbegin', errMsg(t, e)); return; }
-          const cr = new (L().CARE.Care)(cf.querySelector('.cbox3'), p.kind, ST[p.step], { look: p.look || {}, noBars: 1 }); cr.evolve(o.st, look, `${o.name}!`);
+          const cr = new (L().CARE.Care)(cf.querySelector('.cbox3'), p.kind, ST[p.step], { look: p.look || {}, noBars: 1 }); cr.evolve(o.st, look, `${EN(o.name)}!`);
           setTimeout(() => { close(); if (after) after(); }, 3400);
         });
       }));
@@ -509,6 +513,7 @@
   const banner = (bar, snap, owner) => {
     if (!bar || !owner || window.__fpHatching) return; if (!enabled(snap)) { const old = bannerState.get(owner); if (old) { old.host.remove(); bannerState.delete(owner); } return; }
     if (!L()) { load().then(() => banner(bar, snap, owner)).catch(() => {}); return; }
+    T(snap);  // sets the language of the speech bubbles
     const svg = bar.querySelector('.scn svg'); if (!svg || !svg.getScreenCTM()) return; const sr = svg.getBoundingClientRect(); if (!sr.width) return;
     const root = bar.getRootNode(); if (!bannerSheet) { bannerSheet = new CSSStyleSheet(); bannerSheet.replaceSync(L().P4.CSS + L().M.CSS + SCN_CSS); }
     if (root.adoptedStyleSheets && !root.adoptedStyleSheets.includes(bannerSheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, bannerSheet];
@@ -671,7 +676,7 @@
       const btns = any ? `<div class="allrow"><button class="okb green" data-feedall ${this._busy ? 'disabled' : ''}>${this._busy === 'feed' ? '…' : esc(t.all.feed)}</button><button class="okb" data-playall ${this._busy ? 'disabled' : ''}>${this._busy === 'play' ? '…' : esc(t.all.play)}</button></div><p class="fb" aria-live="polite">${esc(this._fb || '')}</p>` : '';
       return `<div class="tile" style="--pc:${pcol(pr)}">${btns}${this._wishLine ? this._wishLine(st) : ''}${this._placeBar ? this._placeBar() : ''}<div class="gw"></div><p class="hint">${any ? t.garden : t.gardenEmpty}</p>${this._beds ? this._beds(st) : ''}</div>${this._gardenMore ? this._gardenMore(s, st) : ''}`;
     }
-    _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v}</span>`; }
+    _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v === 'max' ? (window.__fpLang === 'en' ? 'full' : 'voll') : v}</span>`; }
     _thing(t, st, id, wish) { return `<button class="thing${wish && WISH_OF(id) === wish ? ' wishme' : ''}" data-use="${id}">${MORE_EMO[id] ? `<span style="font-size:26px;line-height:34px;height:34px">${MORE_EMO[id]}</span>` : L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
     _petView(s, t, pr, st, id) {
       const p = fin(st.pets[id]); const steps = (s.pets_cfg || {}).steps || []; const act = id === st.active; const egg = p.step === 0; const cares = act && !egg;
@@ -710,7 +715,7 @@
         if (k === 'weitblick') return !a.sight; if (k === 'sternenstein') return p.need != null || !a.aura;
         if (k === 'regenbogenfeder') return !(a.skins || []).includes('regenbogen'); if (k === 'zauberspiegel') return !(a.skins || []).includes('kristall'); return true; };
       // food: every animal has its own favourite – show it for the child's pets
-      const favs = k === 'futter' ? pets.filter(([, p]) => p.step > 0).map(([id, p]) => { const f = L().ICO.FOOD[p.kind] || 'apfel'; return `<span class="fav">${L().ICO.icoB(f, 20)} ${esc(p.nick || kindOf(p))}: ${esc((L().ICO.FNAME || {})[f] || f)}</span>`; }).join('') : '';
+      const favs = k === 'futter' ? pets.filter(([, p]) => p.step > 0).map(([id, p]) => { const f = L().ICO.FOOD[p.kind] || 'apfel'; return `<span class="fav">${L().ICO.icoB(f, 20)} ${esc(p.nick || kindOf(p))}: ${esc(EN((L().ICO.FNAME || {})[f] || f))}</span>`; }).join('') : '';
       const extra = (favs ? `<p class="favs">${esc(I.favs)}</p><div class="favl">${favs}</div>` : '') + (TOYS.includes(k) ? `<p class="favs">${esc(I.tired)}</p>` : '') + (CARE_ITEMS.includes(k) ? `<p class="favs">${esc(I.onlyNeed)}</p>` : '');
       const html = `<div class="info2" style="--ic:${col}"><div class="il">
           <div class="ib"><div class="ic">${ico(48)}</div><div><b>${esc(t.it[k] || k)}</b><small>${esc(I.have)} ${have}×${CAPS[k] ? ` ${esc(I.of)} ${CAPS[k]}` : ''}</small></div></div>
@@ -764,7 +769,7 @@
             // the whole window becomes the picker: all animals big, fable creatures apart, the ones you have marked
             root.querySelector('.info2').classList.add('picking');
             const own = new Set(Object.values(st.pets).map((q) => q.kind).filter(Boolean)); const FAB = L().TREE.FABEL;
-            const btn = ([a, nm]) => `<button data-wish="${a}">${own.has(a) ? '<i class="own">✓</i>' : ''}${L().P4.svg(a, 'baby', 'froh', { noShadow: 1 })}<span>${esc(nm)}</span></button>`;
+            const btn = ([a, nm]) => `<button data-wish="${a}">${own.has(a) ? '<i class="own">✓</i>' : ''}${L().P4.svg(a, 'baby', 'froh', { noShadow: 1 })}<span>${esc(EN(nm))}</span></button>`;
             pick.innerHTML = `<h4>${esc(I.pick)} <small>${esc(I.ownHint)}</small></h4><div class="wish">${L().P4.LIST.filter(([a]) => !FAB.includes(a)).map(btn).join('')}</div>
               <h4>✨ ${esc(I.fable)}</h4><div class="wish fab">${L().P4.LIST.filter(([a]) => FAB.includes(a)).map(btn).join('')}</div>`;
             pick.querySelectorAll('[data-wish]').forEach((b) => b.addEventListener('click', () => {
@@ -806,13 +811,13 @@
     _coll(s, t, st) {
       const steps = (s.pets_cfg || {}).steps || []; const own = Object.entries(st.pets).filter(([, p]) => p.step > 0); const eggs = Object.entries(st.pets).filter(([, p]) => p.step === 0);
       const have = new Set(own.map(([, p]) => p.kind)); const all = L().P4.LIST.map((x) => x[0]); const FAB = L().TREE.FABEL;
-      const favs = (k) => Object.keys(((L().M.AB || {})[k] || {}).fav || {}).slice(0, 2).map((f) => f.charAt(0).toUpperCase() + f.slice(1)).join(', ');
+      const favs = (k) => Object.keys(((L().M.AB || {})[k] || {}).fav || {}).slice(0, 2).map((f) => EN(f === 'huegel' ? 'Hügel' : f.charAt(0).toUpperCase() + f.slice(1))).join(', ');
       const row = (ic, l, v) => `<div><span>${ic} ${l}</span><b title="${esc(v)}">${esc(v)}</b></div>`;
       const inG = new Set(st.home || []); const hmax = st.home_max || 8;
       const homeBtn = (id, p) => (p.step === 0 ? '' : id === st.active ? `<p class="hint hb">${esc(t.home.stays)}</p>` : `<button class="okb hb" data-home="${esc(id)}" data-in="${inG.has(id) ? 0 : 1}">${esc(inG.has(id) ? t.home.out : t.home.in)}</button>`);
       const card = ([id, p0]) => { const p = fin(p0); const col = colOf(p, '#FFE27A'); return `<div class="gcard"><button class="tile go" style="--pc:${col}" data-card="${esc(id)}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${id === st.active ? `<em class="act">${t.active}</em>` : ''}${p.step > 0 ? `<em class="hm${inG.has(id) ? ' in' : ''}">${esc(inG.has(id) ? t.home.badge : t.home.wait)}</em>` : ''}</div>
         <div class="spot" style="--tc:${col}">${svgOf(id, p)}</div><b class="n">${esc(titleOf(p, t))}</b><small class="k">${p.step && p.nick ? esc(kindOf(p)) : '&nbsp;'}</small>
-        ${p.step ? `<div class="rows">${row('🔥', t.line, (L().TREE.THEME_TXT[themeOf(p)] || '').replace('-Linie', ''))}${row('✦', t.special, ((L().M.SPECIAL || {})[p.kind] || {}).n || '–')}${row('🍎', t.eats, ((L().ICO.FNAME || {})[L().ICO.FOOD[p.kind]]) || '')}${row('📍', t.likes, favs(p.kind))}${row('📅', t.together, fmt(t.days, { n: Math.max(1, Math.round((Date.now() - new Date(p.since).getTime()) / 864e5)) }))}</div>` : ''}
+        ${p.step ? `<div class="rows">${row('🔥', t.line, EN(L().TREE.THEME_TXT[themeOf(p)] || '').replace(/(-Linie| line)$/, ''))}${row('✦', t.special, EN(((L().M.SPECIAL || {})[p.kind] || {}).n) || '–')}${row('🍎', t.eats, EN((L().ICO.FNAME || {})[L().ICO.FOOD[p.kind]]) || '')}${row('📍', t.likes, favs(p.kind))}${row('📅', t.together, fmt(t.days, { n: Math.max(1, Math.round((Date.now() - new Date(p.since).getTime()) / 864e5)) }))}</div>` : ''}
         <div class="gb${p.ready ? ' ready' : ''}"><i style="width:${pctOf(p, steps)}%"></i></div></button>${homeBtn(id, p)}</div>`; };
       const unk = all.filter((k) => !have.has(k));
       return `<div class="sfil hcount${this._hfull ? ' warn' : ''}">${esc(this._hfull ? fmt(t.home.full, { b: hmax }) : fmt(t.home.count, { a: inG.size, b: hmax }))}</div><div class="sfil">${esc(fmt(t.collected, { a: have.size, b: all.length, c: own.filter(([, p]) => p.step >= 4).length, d: own.filter(([, p]) => FAB.includes(p.kind)).length, e: FAB.length }))}</div>
@@ -862,7 +867,7 @@
       Object.entries(gd.residents || {}).forEach(([pl, ids]) => { res[pl] = ids.filter((k) => st.pets[k] && st.pets[k].step > 0 && !(st.away || []).includes(k)).map((k) => { resIds.add(k); const p = st.pets[k]; return { kind: p.kind, st: ST[p.step], look: lookOf(p) }; }); });
       const mine = (st.home || []).filter((k) => !(st.away || []).includes(k) && !resIds.has(k)).map((k) => st.pets[k]).filter((p) => p && p.step > 0);
       const bar = (() => { const out = []; const walk = (n) => { if (!n || out.length) return; if (n.matches && n.matches('.bar .scn svg')) { out.push(n); return; } if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.children || []) walk(c); }; walk(document.body); return out[0]; })();
-      const W0 = L().WORLD; const Pt = W0.parts; const m = new Date().getMonth(); const base = m >= 2 && m <= 4 ? 'fruehling' : m >= 5 && m <= 7 ? 'sommer' : m >= 8 && m <= 10 ? 'herbst' : 'winter'; const pal = { ...W0.PAL[base], base };
+      const W0 = L().WORLD; const Pt = W0.parts; const base = gd.sea || 'sommer'; const pal = { ...W0.PAL[base], base };
       const GD = { ...L().M.GARDEN, pond: { cx: 500, cy: 213, rx: 128, ry: 13 }, roof: { x: 500, y: 236, z: 150 }, y0: 238, y1: 505, slots: { ...L().M.GARDEN.slots, seerose: [[450, 213], [545, 214], [500, 216]] } };
       let ban = '';
       if (bar) { const c = bar.cloneNode(true); c.querySelectorAll('.fpgt').forEach((n) => n.remove()); c.setAttribute('viewBox', '390 0 500 120'); c.setAttribute('preserveAspectRatio', 'none'); c.removeAttribute('class'); c.setAttribute('style', 'position:absolute;left:0;top:0;width:1000px;height:240px;z-index:0;pointer-events:none'); ban = c.outerHTML; }

@@ -31,7 +31,7 @@
       save: 'Save', cancel: 'Cancel', del: 'Delete?', next: 'Next', err: 'Please enter a title, at least one person and a date/interval.',
       sum: { interval: (s, u) => `every ${s.every} ${u} from ${s.start}`, monthly_day: (s) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on day ${s.day === -1 ? 'last' : s.day}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on the ${n} ${w}`, yearly: (d) => `yearly on ${d}`, once: (d) => `once on ${d}` },
-      rot: 'taking turns', win: (n) => `${n} days to do it` , cfrom: 'Counts from', cal: 'Calendar', done: 'Done', cfromH: 'Done: the next time comes one period after the day it was done. If it is left undone, it comes back the next day.', flex: 'from done' },
+      rot: 'taking turns', win: (n) => `${n} ${n === 1 ? 'day' : 'days'} to do it` , cfrom: 'Counts from', cal: 'Calendar', done: 'Done', cfromH: 'Done: the next time comes one period after the day it was done. If it is left undone, it comes back the next day.', flex: 'from done' },
   };
 
   class FpSpecialInner extends HTMLElement {
@@ -56,7 +56,7 @@
     _fmtMd(md) { const [m, d] = md.split('-'); return this._cfg.lang === 'en' ? `${d}/${m}` : `${d}.${m}.`; }
     _summary(c) {
       const T = this.T; const s = c.schedule;
-      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]) + (s.from === 'done' ? ` · ${T.flex}` : '');
+      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? this._fmtDate(s.start) : s.start }, T.units[s.unit]) + (s.from === 'done' ? ` · ${T.flex}` : '');
       if (s.type === 'monthly') return s.mode === 'weekday' ? T.sum.monthly_wd(s, T.nths[String(s.nth)], T.wdl[s.weekday - 1]) : T.sum.monthly_day(s);
       if (s.type === 'yearly') return T.sum.yearly(s.dates.map((d) => this._fmtMd(d)).join(', '));
       return T.sum.once(s.dates.map((d) => this._fmtDate(d)).join(', '));
