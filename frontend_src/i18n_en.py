@@ -4,6 +4,7 @@ Every phrase must occur in the source (build.py checks this), so the list stays 
 """
 
 WEEK = [
+    ("${dd.getDate()}. ${MON[dd.getMonth()]}", "${dd.getDate()} ${MON[dd.getMonth()]}"),
     ("const FPL = 'de';", "const FPL = 'en';"),
     ("'Nochmals tippen zum Erledigen'", "'Tap again to finish'"),
     ('<em class="tag">⭐<span class="tl"> Spezial</span></em>', '<em class="tag">⭐<span class="tl"> Special</span></em>'),
@@ -116,6 +117,7 @@ WEEK = [
 ]
 
 PLAN = [
+    (".toString().replace('.', ',')", ".toString()"),
     ('<ha-icon icon="mdi:plus"></ha-icon>Ämtli mit Datum</button>', '<ha-icon icon="mdi:plus"></ha-icon>Chore by date</button>'),
     ('title="Münzen bzw. Gewicht für dieses Ämtli (im fairen Modus: Anteil am Tageswert)"', 'title="Coins or weight for this chore (in fair mode: share of the day value)"'),
     ("<span>Pkt.</span>", "<span>pts</span>"),

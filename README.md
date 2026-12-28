@@ -362,6 +362,8 @@ The planner uses the shared design of all our Home Assistant apps. Buttons and c
 
 ## Seasons & weather
 
+**Where you live.** The planner reads the location of Home Assistant and knows if you live north or south of the equator. In the southern hemisphere it is summer in December and winter in July – header, garden, plants, shop, postcards and extras follow. Holidays keep their date, so Christmas is in summer. You can also set it by hand: *Settings → Seasons & weather → Where do you live?* The location stays in Home Assistant.
+
 **Weather scene.** Choose a weather entity under *Settings → Seasons & weather* and the navigation turns into a small animated landscape: a house, trees, clouds, sun or moon behind the clock and the buttons. Day and night follow the real sun (`sun.sun`; without it the clock decides), with a glowing sky around sunset and sunrise and a darker ground at night. *Night mode* (on by default) dims the dashboard slightly after sunset and makes the clock bigger; stars flare up now and then and a shooting star crosses the sky. Ten weather states (sun, partly cloudy with a rainbow, clouds, rain, pouring rain, thunderstorm, snow, fog, wind, clear night) and the season of the year change the picture – blossoms in spring, green in summer, orange trees and falling leaves in autumn, bare trees in winter. Wind moves trees, clouds and chimney smoke; above the *storm threshold* (default 50 km/h) they really bend. The current weather is shown small at the top right. *House in the scene*: the simple standard house or a tall gabled house with pergola, attached garage with a frosted-glass railing and a pool in the garden (covered in winter, icicles below −5°), plus a garden with a big apple tree, a small red maple and a flower bed that blooms white and violet in summer. The house (or the beach / carnival scene) always sits in the middle of the header. *Effect strength* (calm / normal / lots); *Reduce motion* on the device turns all particles off.
 
 **Frost mode** (on by default, *Settings → Seasons & weather*): when the temperature of the selected weather entity drops to *Frozen from* (default −1 °C, adjustable −25 … 0 °C), the whole scene freezes – hoarfrost on the ground, the house and the trees, frozen puddles and glittering ice crystals in the air. No extra sensor is needed.
@@ -571,6 +573,12 @@ description. The chores themselves are edited directly in the **Chore plan** vie
 | Statistics: compare people | on | family tables *Who did what?* and *Which chores – who how often?* |
 | Statistics: "Still practising" | on | chores forgotten most often on the own page |
 
+**Seasons & weather** (*Settings → Seasons & weather*; the other settings are explained [above](#seasons--weather))
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Where do you live? | Automatic | *Automatic*: the location of Home Assistant · *Northern hemisphere* or *Southern hemisphere*: fixed. Sets spring, summer, autumn and winter |
+
 **Pets** (*Settings → Pets*)
 
 | Setting | Default | Meaning |
@@ -681,35 +689,35 @@ Three extra to-do lists on the device *Family Planer* let **administrators** man
 
 **They are switched off by default.** Switch them on under *Settings → Devices & services → Family Planer → entities*. Only **administrators** can add, change or delete entries; everybody else (e.g. a children's tablet) can only read them. Because an administrator can already change everything in Home Assistant, the parent PIN is not asked here. Actions from automations and scripts count as set up by an administrator.
 
-Each entry is a **title** plus a few `key: value` lines in the **description**. Keys and values work in German and English; lines the planner shows in brackets, e.g. `Wann: (bday)`, are kept as they are.
+Each entry is a **title** plus a few `key: value` lines in the **description**. The text appears in the planner language. Keys and values work in German and English; lines the planner shows in brackets, e.g. `When: (bday)`, are kept as they are.
 
 *Extras* – defaults: Saturday, medium, first come first served.
 
 ```
-Eierkarton-Überraschung
-Wann: Mi                     # Mo, Do · Mo-Fr · täglich · alle 2 Wochen Sa · alle 10 Tage ab 2026-12-01
-                             # einmalig 2026-12-24 · jährlich 08-01 · Wetter Regen · ab 25°C
-Grösse: klein                # klein · mittel · gross · or own coins, e.g. 15
-Wer: alle                    # alle (first come) · jedes Kind · Überraschung · names: Lea, Mia
-Dauer: 2 Tage                # days it stays open (default 1)
-Von: 14:00 / Bis: 19:00      # one key per line
-Saison: Sommer               # Frühling · Sommer · Herbst · Winter
-Erwachsener: ja              # needs a grown-up
-Geheim: nein
-Symbol: 🐀
+Egg box surprise
+When: Wed                    # Mon, Thu · Mon-Fri · daily · every 2 weeks Sat · every 10 days from 2026-12-01
+                             # once 2026-12-24 · yearly 08-01 · weather rain · from 25°C
+Size: small                  # small · medium · large · or own coins, e.g. 15
+Who: all                     # all (first come) · each child · surprise · names: Lea, Mia
+Open: 2 days                 # days it stays open (default 1)
+From: 14:00 / Until: 19:00   # one key per line
+Season: summer               # spring · summer · autumn · winter
+Adult: yes                   # needs a grown-up
+Secret: no
+Icon: 🐀
 ```
 
 *Chore plan*
 
 ```
-Ratten füttern
-Wer: Lea, Mia
-Tage: Mo, Mi, Fr
-Alle: 2 Wochen               # optional, repeat every N weeks
-Dauer: 2 Tage                # optional, days to complete
-Punkte: 5                    # optional
+Feed the rats
+Who: Lea, Mia
+Days: Mon, Wed, Fri
+Every: 2 weeks               # optional, repeat every N weeks
+Open: 2 days                 # optional, days to complete
+Points: 5                    # optional
 ```
-or one line per person (`Lea: Mo, Di` · `Mia: Mi (alle 2 Wochen)`), or a date rhythm with `Wann: alle 3 Tage` / `monatlich 15` / `einmalig 2026-12-24` / `jährlich 08-01` plus `Wer:` and `Abwechselnd: ja`.
+or one line per person (`Lea: Mon, Tue` · `Mia: Wed (every 2 weeks)`), or a date rhythm with `When: every 3 days` / `monthly 15` / `once 2026-12-24` / `yearly 08-01` plus `Who:` and `Rotate: yes`.
 
 *To-dos* – a name at the start of the title assigns it (`Lea Zimmer aufräumen gross`), or use `Wer: Lea, Mia` and `Grösse: klein|mittel|gross|keine`.
 

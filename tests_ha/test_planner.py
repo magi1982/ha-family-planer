@@ -204,3 +204,21 @@ async def test_timers_and_shutdown(hass: HomeAssistant, loaded: MockConfigEntry)
     assert planner is not None
     assert await hass.config_entries.async_unload(loaded.entry_id)
     assert get_planner(hass, loaded.entry_id) is None
+
+
+async def test_seasons_follow_the_location(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    """Automatic takes the latitude of Home Assistant; a fixed choice wins."""
+    planner = _planner(hass, loaded)
+    hass.config.latitude = 47.0
+    assert planner.season_settings()["hemisphere"] == "auto"
+    assert planner.south is False
+    hass.config.latitude = -33.9
+    assert planner.south is True
+    await planner.async_save_section("seasons", {"hemisphere": "north"})
+    assert planner.south is False
+    await planner.async_save_section("seasons", {"hemisphere": "south"})
+    hass.config.latitude = 47.0
+    assert planner.south is True
+    assert planner._season_cfg()["hemisphere"] == "south"
+    await planner.async_save_section("seasons", {"hemisphere": "moon"})
+    assert planner.season_settings()["hemisphere"] == "auto"

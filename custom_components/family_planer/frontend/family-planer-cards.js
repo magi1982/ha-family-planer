@@ -1,5 +1,5 @@
 // Family Planer cards – built by frontend_src/build.py, do not edit
-window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.27.0'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
+window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.28.0'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
 // ---------------------------------------------------------------------------------------------------------
 // The house in the header, built from parts (house builder). The settings choose the parts; today's house is the
 // default and is drawn exactly as before (a test compares the markup for hundreds of situations).
@@ -580,7 +580,7 @@ const kopfTree=(x,y,s,jz,seed,kind)=>{const win=jz==='winter';
 
   // ------------------------------------------------------------------------------ the scene
   // o: { season, wx (weather()), hour, lang, intensity ('calm'|'normal'|'lots'), storm (km/h), still (bool) }
-  api.sceneKey = (o) => { const s = o.season || {}; const w = o.wx || {}; return [o.hour < 8 || o.hour >= 22, o.top || 0, o.dusk, s.vis, s.jz, s.sub, s.advent, s.snow, s.key, w.kind, Math.round((w.wind || 0) / 10), o.hour >= 21 ? (o.hour >= 22 ? 2 : 1) : 0, o.night, o.intensity, o.still, o.lang, (s.anniversary || {}).years, s.beach, w.temp != null && w.temp < -5, o.narrow, !!o.frost, o.hour >= 23 || o.hour < 6, (s.fun || {}).key, w.temp != null && w.temp > 30, w.temp != null && w.temp >= 20, o.houseCfg ? JSON.stringify(o.houseCfg) : ''].join('|'); };
+  api.sceneKey = (o) => { const s = o.season || {}; const w = o.wx || {}; return [o.hour < 8 || o.hour >= 22, o.top || 0, o.dusk, s.vis, s.jz, s.south, s.sub, s.advent, s.snow, s.key, w.kind, Math.round((w.wind || 0) / 10), o.hour >= 21 ? (o.hour >= 22 ? 2 : 1) : 0, o.night, o.intensity, o.still, o.lang, (s.anniversary || {}).years, s.beach, w.temp != null && w.temp < -5, o.narrow, !!o.frost, o.hour >= 23 || o.hour < 6, (s.fun || {}).key, w.temp != null && w.temp > 30, w.temp != null && w.temp >= 20, o.houseCfg ? JSON.stringify(o.houseCfg) : ''].join('|'); };
   api.scene = (o) => {
     o = { ...o, house: 'pool' }; // there is only the house with pool (the tap stories are drawn for it)
     const s = o.season || { vis: 'alltag', jz: 'sommer' }; const fun = s.fun || null; let vis = fun && fun.scene ? fun.key : (s.vis || 'alltag');
@@ -689,11 +689,11 @@ const kopfTree=(x,y,s,jz,seed,kind)=>{const win=jz==='winter';
     }
     // everyday house and trees (a little different every season)
     const lit = vis === 'weihnachten' || night;
-    const smokeOn = ['herbst', 'winter'].includes(jz) || vis === 'weihnachten';
+    const smokeOn = ['herbst', 'winter'].includes(jz) || (vis === 'weihnachten' && !s.south);
     const own = !noHouse;
     if (own) {
       svg += poolHouse({ night, snow: snowGround, smoke: smokeOn, wind, jz, vis, temp: w.temp, hour }, o.houseCfg);
-      const gz = vis === 'ostern' || vis === 'fruehling' ? 'fruehling' : vis === 'herbst' ? 'herbst' : ['weihnachten', 'sport', 'silvester', 'dreikoenig'].includes(vis) ? 'winter' : jz;
+      const gz = s.south && vis !== 'sport' ? jz : vis === 'ostern' || vis === 'fruehling' ? 'fruehling' : vis === 'herbst' ? 'herbst' : ['weihnachten', 'sport', 'silvester', 'dreikoenig'].includes(vis) ? 'winter' : jz;
       svg += redMaple(1112, 103, 0.95, gz, snowGround) + (vis === 'sport' ? '' : appleTree(1042, 104, 1.25, gz, snowGround, r)) + flowerBed(978, 106, gz, snowGround, r);
       // the garden pond of the house builder (header coordinates, so it is moved back by the landscape shift)
       const pond = window.FPHOUSE.drawPond({ night, snow: snowGround, jz }, o.houseCfg); if (pond) svg += `<g transform="translate(${dx} 0)">${pond}</g>`;
@@ -718,7 +718,7 @@ const kopfTree=(x,y,s,jz,seed,kind)=>{const win=jz==='winter';
     if (vis === 'weihnachten' || vis === 'winter' || vis === 'sport') {
       (own ? [[150, 102, 1], [250, 104, 0.8], [720, 104, 0.85]] : [[150, 102, 1], [250, 104, 0.8], [1060, 102, 0.95], [1150, 104, 0.75]]).forEach(([x, y, sc]) => { svg += fir(x, y, sc, snowGround, false, r); });
     } else if (vis !== 'sommer' && !wild) {
-      (own ? [[150, 100, 1], [260, 102, 0.8], [720, 102, 0.85]] : [[150, 100, 1], [260, 102, 0.8], [1060, 100, 0.95], [1150, 102, 0.8]]).forEach(([x, y, sc]) => { svg += leafTree(x, y, sc, vis === 'fruehling' || vis === 'ostern' ? 'fruehling' : vis === 'herbst' ? 'herbst' : jz, r, true); });
+      (own ? [[150, 100, 1], [260, 102, 0.8], [720, 102, 0.85]] : [[150, 100, 1], [260, 102, 0.8], [1060, 100, 0.95], [1150, 102, 0.8]]).forEach(([x, y, sc]) => { svg += leafTree(x, y, sc, s.south ? jz : vis === 'fruehling' || vis === 'ostern' ? 'fruehling' : vis === 'herbst' ? 'herbst' : jz, r, true); });
     }
     if (frost) {
       // everything frozen: hoarfrost on the ground, frozen puddles and glittering ice crystals
@@ -1216,7 +1216,7 @@ const kopfTree=(x,y,s,jz,seed,kind)=>{const win=jz==='winter';
     const cfg = (snap && snap.season_cfg) || {}; if (cfg.sug_enabled === false || !wx) return null;
     now = now || new Date(); const hh = now.getHours() + now.getMinutes() / 60; const [fh, fm] = String(cfg.sug_from || '12:00').split(':').map(Number);
     if (hh < fh + (fm || 0) / 60) return null;
-    const se = snap.season || {}; const vis = se.vis || 'alltag'; const m = now.getMonth() + 1; const wd = now.getDay(); const weekend = wd === 0 || wd === 6 || wd === 5;
+    const se = snap.season || {}; const vis = se.vis || 'alltag'; const m = ((now.getMonth() + (se.south ? 6 : 0)) % 12) + 1; const wd = now.getDay(); const weekend = wd === 0 || wd === 6 || wd === 5;
     const t = wx.temp; const k = wx.kind; const sunny = ['sunny', 'partlycloudy'].includes(k); const wet = ['rainy', 'pouring', 'lightning'].includes(k);
     const dryEve = !rainBetween(fc, Math.max(17, now.getHours()), 22) && !wet; const dryDay = !rainBetween(fc, now.getHours(), 20) && !wet;
     const persons = snap.persons || []; const adults = persons.filter((p) => p.role === 'adult').map((p) => p.id);
@@ -5857,7 +5857,7 @@ class LoxWochenplanerCard extends FpBase {
           ${(phone || viewNow === 'today' ? (this._dayOff || 0) !== 0 : this._week !== 0) ? `<button class="nb g" data-nav="0">Today</button>` : ''}
           ${cals.length && !phone ? `<button class="nb${this._syncing ? ' spin2' : ''}" data-sync title="Sync calendars"><ha-icon icon="mdi:calendar-sync-outline"></ha-icon></button>` : ''}
           <button class="nb" data-nav="-1"><ha-icon icon="mdi:chevron-left"></ha-icon></button>
-          ${phone || viewNow === 'today' ? (() => { const dd = addDays(today, this._dayOff || 0); return `<div class="dd"><b>${ymd(dd) === tStr ? 'Today' : WDL[isoWd(dd) - 1]}</b>${dd.getDate()}. ${MON[dd.getMonth()]}</div>`; })()
+          ${phone || viewNow === 'today' ? (() => { const dd = addDays(today, this._dayOff || 0); return `<div class="dd"><b>${ymd(dd) === tStr ? 'Today' : WDL[isoWd(dd) - 1]}</b>${dd.getDate()} ${MON[dd.getMonth()]}</div>`; })()
             : `<div class="wk"><b>Week ${isoWeek(ws)}</b>${ws.getDate()} ${ws.getMonth() !== we.getMonth() ? MON[ws.getMonth()].slice(0, 3) + ' ' : ''}– ${we.getDate()} ${MON[we.getMonth()]}</div>`}
           <button class="nb" data-nav="1"><ha-icon icon="mdi:chevron-right"></ha-icon></button>
         </div>
@@ -6091,7 +6091,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       // Wochenübersicht: durchschnittliche Anzahl Ämtli pro Person und Tag (Rhythmus anteilig)
       const cnt = {}; kids.forEach((k) => { cnt[k.name] = [0, 0, 0, 0, 0, 0, 0]; });
       rows.forEach((r) => Object.entries(r.z).forEach(([n, t]) => { if (!cnt[n]) cnt[n] = [0, 0, 0, 0, 0, 0, 0]; (t || []).forEach((d) => { const x = r.r[`${n}|${d}`]; cnt[n][d - 1] += x && x[0] > 1 ? 1 / x[0] : 1; }); }));
-      const fmt = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
+      const fmt = (v) => (Math.round(v * 10) / 10).toString();
       const max = Math.max(1, ...Object.values(cnt).flat());
       const overview = `<div class="ov"><div></div>${WD.map((w) => `<div class="ovh">${w}</div>`).join('')}<div class="ovh">Ø week</div>` +
         kids.map((k) => `<div class="ovp">${avatarHtml(k, 24)}<span>${esc(k.name)}</span></div>` +
@@ -6253,7 +6253,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       fc: 'Forecast', fcFam: 'Family average ({p} points/day): about {n} days', fcNow: 'now', awards: 'Awards', noAw: 'None yet – see above what there is to win.',
       cups: 'My trophies', cupYear: 'School year {y}', cupLvl: 'Level {n}', cupNow: 'still running', cupHint: 'The best level of every school year counts.' },
   };
-  const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
+  // {n} = 1 in English: "1 day", not "1 days"
+  const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k])).replace(/\b1 (day|thing|chore|coin)s\b/g, '1 $1');
   const COLOR = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#69C350');
   const RSIZES = ['s', 'm', 'l', 'xl', 'xxl'];
   const UNIT = { crown: 'pct', climber: 'pct', perfect: 'pct', weekend: 'pct', trophy: 'pct', bee: 'days', ontime: 'pct', volunteer: 'chores', rescue: 'days', diamond: 'days', milestone: 'days' };
@@ -6527,7 +6528,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
 (() => {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COLOR = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#69C350');
-  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
+  // {n} = 1 in English: "1 day", not "1 days"
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k])).replace(/\b1 (day|thing|chore|coin)s\b/g, '1 $1');
   const MC = ['#69C350', '#C6D94B', '#F2A541', '#E0584F'];  // day dots: all done, 1, 2, 3+ forgotten
   const TYPE_C = { chore: '#69C350', sonder: '#F2A541', todo: '#A88BFA' };
   const SRC_C = { chore: '#69C350', sonder: '#F2A541', todo: '#A88BFA', bonus: '#F5C542', streak: '#FF8A5B', award: '#4FA3E0', level: '#3FBF9B', adjust: '#E88BC4', reward: '#F08A80' };
@@ -6699,7 +6701,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         return `<div class="srow"><i style="background:${SRC_C[k] || '#888'}"></i><div><b>${esc(a[0])}</b><small>${esc(extra)}</small></div><b>+${n}</b></div>`; }).join('');
       const jar = x.sources.map(([k, n]) => `<i style="height:${Math.max(6, Math.round(n / earned * 190))}px;background:${SRC_C[k] || '#888'}"></i>`).join('');
       const dayTxt = (day) => { const t0 = new Date(); const iso = (dd) => `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`; const y = new Date(t0); y.setDate(t0.getDate() - 1);
-        if (day === iso(t0)) return T.today; if (day === iso(y)) return T.yday; const dd = new Date(day + 'T12:00'); return `${T.wd[dd.getDay()]} ${dd.getDate()}.${dd.getMonth() + 1}.`; };
+        if (day === iso(t0)) return T.today; if (day === iso(y)) return T.yday; const dd = new Date(day + 'T12:00'); return `${T.wd[dd.getDay()]} ${T === TXT.en ? `${dd.getDate()}/${dd.getMonth() + 1}` : `${dd.getDate()}.${dd.getMonth() + 1}.`}`; };
       const feedTxt = (f) => (f.kind === 'award' ? ((aw[f.text] || {}).title || f.text) : f.kind === 'bonus' ? (T.src.bonus[0]) : f.kind === 'streak' ? T.src.streak[0] : f.kind === 'level' ? T.src.level[0] : String(f.text || '').replace(/^⭐ /, ''));
       const pts = `<section class="sec w12 ptsec"><div class="hd"><h2>${esc(T.pts)}</h2><small>${esc(fmt(T.ptsHead, { e: x.earned, s: x.spent }))}</small></div><div class="pgrid">
         <div class="jarw"><span class="lid"></span><div class="jar" role="img" aria-label="${esc(x.sources.map(([k, n]) => `${(T.src[k] || [k])[0]} ${n}`).join(', '))}">${jar}</div><b>${coin(22)}${x.earned}</b><small>${esc(T.earned)}</small></div>
@@ -6820,7 +6822,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       save: 'Save', cancel: 'Cancel', del: 'Delete?', next: 'Next', err: 'Please enter a title, at least one person and a date/interval.',
       sum: { interval: (s, u) => `every ${s.every} ${u} from ${s.start}`, monthly_day: (s) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on day ${s.day === -1 ? 'last' : s.day}`,
         monthly_wd: (s, n, w) => `${s.every > 1 ? `every ${s.every} months` : 'monthly'} on the ${n} ${w}`, yearly: (d) => `yearly on ${d}`, once: (d) => `once on ${d}` },
-      rot: 'taking turns', win: (n) => `${n} days to do it` , cfrom: 'Counts from', cal: 'Calendar', done: 'Done', cfromH: 'Done: the next time comes one period after the day it was done. If it is left undone, it comes back the next day.', flex: 'from done' },
+      rot: 'taking turns', win: (n) => `${n} ${n === 1 ? 'day' : 'days'} to do it` , cfrom: 'Counts from', cal: 'Calendar', done: 'Done', cfromH: 'Done: the next time comes one period after the day it was done. If it is left undone, it comes back the next day.', flex: 'from done' },
   };
 
   class FpSpecialInner extends HTMLElement {
@@ -6845,7 +6847,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _fmtMd(md) { const [m, d] = md.split('-'); return this._cfg.lang === 'en' ? `${d}/${m}` : `${d}.${m}.`; }
     _summary(c) {
       const T = this.T; const s = c.schedule;
-      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? s.start : s.start }, T.units[s.unit]) + (s.from === 'done' ? ` · ${T.flex}` : '');
+      if (s.type === 'interval') return T.sum.interval({ ...s, start: this._cfg.lang === 'en' ? this._fmtDate(s.start) : s.start }, T.units[s.unit]) + (s.from === 'done' ? ` · ${T.flex}` : '');
       if (s.type === 'monthly') return s.mode === 'weekday' ? T.sum.monthly_wd(s, T.nths[String(s.nth)], T.wdl[s.weekday - 1]) : T.sum.monthly_day(s);
       if (s.type === 'yearly') return T.sum.yearly(s.dates.map((d) => this._fmtMd(d)).join(', '));
       return T.sum.once(s.dates.map((d) => this._fmtDate(d)).join(', '));
@@ -7235,6 +7237,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     ] },
     { id: 'seasons', icon: 'mdi:weather-partly-snowy', label: { de: 'Saisons & Wetter', en: 'Seasons & weather' }, fields: [
       F('enabled', 'bool', 'Saison-Designs', 'Season designs', 'Weihnachten, Ostern, 1. August, Ferien, Geburtstage … legen sich automatisch über das gewählte Design: Kopfbild, Hintergrund, Farbband, Avatar-Extras.', 'Christmas, Easter, Swiss National Day, holidays, birthdays … are laid over the chosen design automatically: header scene, background, band, avatar extras.'),
+      F('hemisphere', 'select', 'Wo wohnt ihr?', 'Where do you live?', 'Danach richten sich Frühling, Sommer, Herbst und Winter. Automatisch = der Standort aus Home Assistant. Auf der Südhalbkugel ist an Weihnachten Sommer. Feiertage bleiben am gleichen Datum. Der Standort verlässt Home Assistant nicht.', 'Sets spring, summer, autumn and winter. Automatic = the location from Home Assistant. In the southern hemisphere Christmas is in summer. Holidays keep their dates. The location never leaves Home Assistant.',
+        { opts: [['auto', { de: 'Automatisch (Home Assistant)', en: 'Automatic (Home Assistant)' }], ['north', { de: 'Nordhalbkugel (z. B. Europa)', en: 'Northern hemisphere (e.g. Europe)' }], ['south', { de: 'Südhalbkugel (z. B. Australien)', en: 'Southern hemisphere (e.g. Australia)' }]] }),
       F('weather', 'entity', 'Wetter-Entität', 'Weather entity', 'Für die animierte Szene oben und die Vorschläge. Leer = nur Saison ohne Wetter.', 'For the animated scene at the top and the suggestions. Empty = season only, no weather.', { domain: 'weather' }),
       F('tap_anims', 'bool', 'Tipp-Animationen', 'Tap animations', 'Ein Tipp auf das Bild oben spielt eine Animation, die zum Tag passt: zu besonderen Tagen, Feiertagen, Wetter, Jahreszeit und Tageszeit (tagsüber, abends und nachts je eine andere). Das Tipp-Schild (unten) zeigt, wann eine bereitsteht. Doppeltippen im Bild schaltet das Vollbild nie um.', 'A tap on the picture at the top plays an animation that fits the day: special days, holidays, weather, season and time of day (a different one by day, in the evening and at night). The tap sign (below) shows when one is ready. A double tap on the picture never toggles fullscreen.'),
       F('tap_hint', 'select', 'Tipp-Schild', 'Tap sign', 'Ein leuchtendes Schild „TIPP!“ hängt kurz vom Himmel und zeigt, dass im Bild oben eine Animation bereitsteht. Nach Aktivität: sobald jemand den Planer antippt oder ein Bewegungsmelder der Ansagen etwas meldet, erscheint es alle 10 Sekunden – danach ist Ruhe. Die Farbe passt zur Jahreszeit.', 'A glowing "TAP!" sign briefly hangs down from the sky to show that an animation is ready in the picture at the top. After activity: as soon as someone taps the planner or a motion sensor of the announcements reports movement, it shows every 10 seconds – then it rests. The colour matches the season.',
@@ -7480,11 +7484,12 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const when = (d) => { const a = d.anchor || {}; const off = d.off || 0; const lead = off < 0 ? lbl(` · ${-off} T. vorher`, ` · ${-off} d before`) : '';
         const span = d.end_md ? lbl(` · bis ${d.end_md.slice(3)}.${d.end_md.slice(0, 2)}.`, ` · until ${d.end_md.slice(3)}/${d.end_md.slice(0, 2)}`) : lbl(` · ${d.span} T. Zeit`, ` · ${d.span} d`);
         const base = { once: () => a.d, daily: () => lbl('täglich', 'daily'), weekly: () => '↻ ' + (a.days || []).map((x) => WDS[x - 1]).join(', '), every: () => lbl(`alle ${a.n} Tage`, `every ${a.n} days`),
-          yearly: () => `${(a.md || '').slice(3)}.${(a.md || '').slice(0, 2)}.`, event: () => (SEV[a.k] || [a.k, a.k])[lang === 'en' ? 1 : 0], bday: () => lbl('Geburtstag', 'Birthday'), wedding: () => lbl('Hochzeitstag', 'Wedding anniversary'),
+          yearly: () => lbl(`${(a.md || '').slice(3)}.${(a.md || '').slice(0, 2)}.`, `${(a.md || '').slice(3)}/${(a.md || '').slice(0, 2)}`), event: () => (SEV[a.k] || [a.k, a.k])[lang === 'en' ? 1 : 0], bday: () => lbl('Geburtstag', 'Birthday'), wedding: () => lbl('Hochzeitstag', 'Wedding anniversary'),
           advent_week: () => lbl('jede Adventswoche', 'every Advent week'), advent_sunday: () => lbl('Advents-Sonntage', 'Advent Sundays'), weather: () => lbl('Wetter: ', 'Weather: ') + a.c, temp: () => lbl(`ab ${a.min}°`, `from ${a.min}°`) }[a.t];
-        const pn = (id) => (id === 'any' ? lbl('jemand', 'someone') : ((this._data.persons || []).find((p) => p.id === id) || {}).name || '?');
+        const seasonWord = (x) => { const k = x.slice(x.indexOf(':') + 1); return x.startsWith('jz:') ? ({ fruehling: lbl('Frühling', 'Spring'), sommer: lbl('Sommer', 'Summer'), herbst: lbl('Herbst', 'Autumn'), winter: 'Winter' }[k] || k) : (((window.FPAVS && window.FPAVS.NAMES) || {})[k] || [k, k])[lang === 'en' ? 1 : 0]; };
+      const pn = (id) => (id === 'any' ? lbl('jemand', 'someone') : ((this._data.persons || []).find((p) => p.id === id) || {}).name || '?');
         const awayTxt = (d.away || []).length ? lbl(` · nur wenn ${d.away.map(pn).join(' & ')} weg`, ` · only while ${d.away.map(pn).join(' & ')} away`) : '';
-        return (base ? base() : '') + lead + span + awayTxt + (d.season ? ` · ${d.season.replace('jz:', '').replace('vis:', '')}` : '') + (d.from ? lbl(` · ab ${d.from}`, ` · from ${d.from}`) : '') + (d.until ? lbl(` · bis ${d.until}`, ` · until ${d.until}`) : ''); };
+        return (base ? base() : '') + lead + span + awayTxt + (d.season ? ` · ${seasonWord(d.season)}` : '') + (d.from ? lbl(` · ab ${d.from}`, ` · from ${d.from}`) : '') + (d.until ? lbl(` · bis ${d.until}`, ` · until ${d.until}`) : ''); };
       const title = (d) => (lang === 'en' && d.title_en ? d.title_en : d.title);
       if (!this._sOrd) this._sOrd = S.defs.slice().sort((x, y) => (y.on - x.on) || title(x).localeCompare(title(y))).map((d) => d.id);
       const pos = (d) => { const i = this._sOrd.indexOf(d.id); return i < 0 ? -1 : i; };
@@ -7530,7 +7535,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         ${row(lbl('Für', 'For'), `<span class="ents">${persons}</span>`, lbl('Leer = alle Kinder.', 'Empty = all children.'))}
         ${row(lbl('Wann', 'When'), anchorCtl + ' ' + extra)}
         ${row(lbl('Vorlauf', 'Lead time'), `<span class="nw"><input class="in n" type="number" min="0" max="60" data-sf="lead" value="${esc(Math.max(0, -(d.off || 0)))}"><span class="u">${lbl('Tage vorher', 'days before')}</span></span>`, lbl('So früh erscheint es, z. B. Geburtstagskarte 3 Tage vorher.', 'This early it appears, e.g. a birthday card 3 days before.'))}
-        ${row(lbl('Frist', 'Time to do it'), `<span class="nw"><input class="in n" type="number" min="1" max="60" data-sf="span" value="${esc(d.span || 1)}"><span class="u">${lbl('Tage', 'days')}</span></span>${d.end_md ? `<small> ${lbl('(bis', '(until')} ${esc(d.end_md.slice(3))}.${esc(d.end_md.slice(0, 2))}.)</small>` : ''}`, lbl('Am besten inklusive Samstag, z. B. Laub rechen ab Dienstag 5 Tage.', 'Ideally including Saturday, e.g. raking leaves from Tuesday for 5 days.'))}
+        ${row(lbl('Frist', 'Time to do it'), `<span class="nw"><input class="in n" type="number" min="1" max="60" data-sf="span" value="${esc(d.span || 1)}"><span class="u">${lbl('Tage', 'days')}</span></span>${d.end_md ? `<small> ${lbl(`(bis ${esc(d.end_md.slice(3))}.${esc(d.end_md.slice(0, 2))}.)`, `(until ${esc(d.end_md.slice(3))}/${esc(d.end_md.slice(0, 2))})`)}</small>` : ''}`, lbl('Am besten inklusive Samstag, z. B. Laub rechen ab Dienstag 5 Tage.', 'Ideally including Saturday, e.g. raking leaves from Tuesday for 5 days.'))}
         ${row(lbl('Ab / bis Uhrzeit', 'From / until time'), `<input class="in t" type="time" data-sf="from" value="${esc(d.from || '')}"> – <input class="in t" type="time" data-sf="until" value="${esc(d.until || '')}">`, lbl('Erster Tag ab, letzter Tag bis (leer = ganzer Tag).', 'First day from, last day until (empty = all day).'))}
         ${row(lbl('Sichtbar', 'Visible'), sel('season', seasons, d.season || ''))}
         ${row(lbl('Nur wenn weg ist', 'Only while away'), `<span class="ents">${awayChips}</span>`, lbl('Z. B. „Mama einen gemütlichen Abend machen“, solange Papa weg ist. Weg = Ferien oder Abwesenheit im Kalender bzw. im Ferien-Check bestätigt. Wer weg ist, bekommt das Ämtli nie.', 'E.g. "make Mum a cosy evening" while Dad is away. Away = holiday or absence in the calendar, or confirmed in the holiday check. Whoever is away never gets it.'))}
@@ -7906,7 +7911,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     }
     _statusTab() {
       const lang = this._lang; const lbl = (de, en) => (lang === 'en' ? en : de); const s = this._snap(); const st = s.status || {};
-      const t = (x) => { if (!x) return ''; const dt = new Date(x); return isNaN(dt) ? String(x) : `${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}. ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`; };
+      const t = (x) => { if (!x) return ''; const dt = new Date(x); return isNaN(dt) ? String(x) : `${String(dt.getDate()).padStart(2, '0')}${lbl('.', '/')}${String(dt.getMonth() + 1).padStart(2, '0')}${lbl('.', '')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`; };
       const name = (k) => { const [kind, id] = k.split(/:(.*)/s);
         if (kind === 'calendar') { const e = ((this._hass && this._hass.states[id]) || { attributes: {} }).attributes.friendly_name; return lbl('Kalender ', 'Calendar ') + (e || id); }
         if (kind === 'rollover') return lbl('Tageswechsel', 'Day change');
@@ -7997,7 +8002,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const cached = (store) => { const c = tokens.get(store); return c && c.exp > Date.now() ? c.t : null; };
   const remember = (store, res) => { tokens.set(store, { t: res.token, exp: Date.now() + Math.max(60, (res.ttl || 600) - 60) * 1000 }); return res.token; };
 
-  async function change(store, ctx, msg) {
+  // callers without a language get the planner's own one
+  const withLang = (store, ctx) => ({ ...(ctx || {}), lang: (store.snap || {}).lang || (ctx || {}).lang });
+
+  async function change(store, ctx0, msg) {
+    const ctx = withLang(store, ctx0);
     let note = msg || T(ctx).start;
     for (;;) {
       const [old, neu, again] = await keypad(ctx, [{ title: T(ctx).old }, { title: T(ctx).neu }, { title: T(ctx).again }], note);
@@ -8009,7 +8018,8 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     }
   }
 
-  async function ensure(store, ctx) {
+  async function ensure(store, ctx0) {
+    const ctx = withLang(store, ctx0);
     const t = cached(store); if (t) return t;
     if (store.snap && store.snap.pin_default) return change(store, ctx);
     let note = '';
@@ -8545,7 +8555,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         const portrait = window.innerWidth / Math.max(1, window.innerHeight) < 0.85;
         try { await L().CARD.fonts(); } catch (e) { /* fonts are optional */ }
         let svg = '';
-        try { svg = L().CARD.svg({ seed: trip.seed, ort: trip.place, kind: pet.kind || 'fuchs', step: pet.step || 2, name: pet.nick || titleOf(pet, t), kid: pr.name || '', fund, portrait, lang: en ? 'en' : 'de' }); } catch (e) { svg = ''; }
+        try { svg = L().CARD.svg({ seed: trip.seed, ort: trip.place, kind: pet.kind || 'fuchs', step: pet.step || 2, name: pet.nick || titleOf(pet, t), kid: pr.name || '', fund, portrait, lang: en ? 'en' : 'de', south: !!(s.season || {}).south }); } catch (e) { svg = ''; }
         const chips = () => `${fs.map((f) => { const nw = trip.done ? false : f.dest === 'souv' && !(st.souv || {})[f.k]; return `<span class="${nw ? 'new' : ''}">${f.e} ${esc(f.n)}<small>${f.dest === 'souv' ? (nw ? esc(tt.newFind) : esc(tt.toAlbum)) : f.dest === 'pts' || f.dest === 'egg' ? '' : esc(tt.toRuck)}</small></span>`; }).join('')}${trip.grow ? `<span>📏 ${esc(fmt(tt.grew, { n: trip.grow }))}</span>` : ''}`;
         const reward = trip.done ? 0 : fs.filter((f, i) => f.dest === 'souv' && !(st.souv || {})[f.k] && fs.findIndex((g) => g.k === f.k) === i).reduce((a, f) => a + ({ 1: 10, 2: 30, 3: 80 }[(SOUV[f.k] || [0, 0, 2])[2]] || 0), 0);
         const html = `<style>${POP_CSS}</style><div class="pcw"><div class="cv ${portrait ? 'pt' : ''}">${svg}</div><div class="sec">${esc(tt.brought)}</div><div class="hc">${chips()}</div>${reward ? `<p class="hint">⭐ ${esc(fmt(tt.finder, { n: reward }))}</p>` : ''}${trip.done ? `<p class="hdone">${esc(tt.collected)}</p>` : `<button class="pcol" data-col>${esc(tt.collect)}</button><p class="hdone" hidden>${esc(tt.collected)}</p>`}</div>`;
@@ -8752,7 +8762,6 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     const { esc, call, fmt, L, titleOf, modal, errMsg } = H;
     const T = (lang) => TX[lang === 'en' ? 'en' : 'de'];
     const gerr = (g, t, e) => g.err[String((e && e.code) || '').replace(/^pet_/, '')] || errMsg(t, e);
-    const seaOf = (iso) => { const m = Number(String(iso || '').slice(5, 7)) || new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'fruehling' : m <= 8 && m >= 6 ? 'sommer' : m >= 9 && m <= 11 ? 'herbst' : 'winter'; };
     const pic = (k, n) => {
       const G = L() && L().GARDEN; if (G && G.has(k)) return `<span class="gpic" style="width:${n}px;height:${n}px">${G.thing(k, n)}</span>`;
       const I = L() && L().ICO; if (I && I.ICO[k]) return I.icoB(k, n);
@@ -8824,7 +8833,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         return `<div class="gx">${this._treeTile(s, st)}${this._placesTile(st)}</div>${this._decoTile(st)}`;
       },
       _treeTile(s, st) {
-        const tr = st.tree; if (!st.tree_on || !tr) return ''; const g = this._gt(); const t = this._t(); const sea = seaOf(st.today);
+        const tr = st.tree; if (!st.tree_on || !tr) return ''; const g = this._gt(); const t = this._t(); const sea = (st.garden || {}).sea || 'sommer';
         const key = `${tr.stage}|${sea}`; const G = L() && L().GARDEN;
         if (G && !TREE_SVG.has(key)) TREE_SVG.set(key, treeFit(G.tree(tr.stage, sea, 260), tr.stage));
         const full = tr.next == null; const frac = full ? 1 : (tr.drops - tr.prev) / Math.max(1, tr.next - tr.prev);
@@ -9214,11 +9223,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       it: { blumenbeet: 'Flower bed', gartenzwerg: 'Garden gnome', windrad: 'Pinwheel', sonnenschirm: 'Sunshade', lichterkette: 'Fairy lights', pilzhaus: 'Mushroom house', springbrunnen: 'Fountain', tulpen: 'Tulips', vogeltraenke: 'Bird bath', osterhase: 'Easter bunny', schmetterlingshaus: 'Butterfly house', bluetenbogen: 'Blossom arch', blumentor: 'Flower gate', liegestuhl: 'Deck chair', sandburg: 'Sandcastle', planschbecken: 'Paddling pool', palmenbar: 'Palm bar', leuchtturm: 'Lighthouse', glacewagen: 'Ice cream cart', laubhaufen: 'Leaf pile', drachen: 'Kite', kuerbisturm: 'Pumpkin tower', apfelkiste: 'Apple crate', vogelscheuche: 'Scarecrow', laternenbaum: 'Lantern tree', schneemann: 'Snowman', schlitten: 'Sledge', sternlaterne: 'Star lantern', eistor: 'Ice gate', iglu: 'Igloo', rentier: 'Reindeer', vogelhaus: 'Bird house', haengematte: 'Hammock', frisbee: 'Frisbee', trampolin: 'Trampoline', rutschbahn: 'Slide', lf_apfel: 'Apple', lf_bambus: 'Bamboo', lf_beeren: 'Berries', lf_blatt: 'Leaves', lf_chili: 'Chili', lf_fisch: 'Fish', lf_garnele: 'Shrimps', lf_grille: 'Crickets', lf_kaese: 'Cheese', lf_karotte: 'Carrot', lf_keule: 'Drumstick', lf_knochen: 'Bone', lf_koerner: 'Grains', lf_nektar: 'Nectar', lf_nuss: 'Nuts', lf_wurm: 'Worms', lf_zweig: 'Twigs', holz: 'Wood', steine: 'Stones', moos: 'Moss', sand: 'Sand', s_walderdbeere: 'Wild strawberry seeds', s_seerose: 'Water lily seeds', s_edelweiss: 'Edelweiss seeds', s_sonnenblume: 'Sunflower seeds', s_kuerbis: 'Pumpkin seeds', s_ananas: 'Pineapple seeds', s_kristall: 'Crystal sprout', kleeblatt: 'Lucky clover', bergkristall: 'Rock crystal', drachenschuppe: 'Dragon scale', schatzkarte: 'Treasure map', flaschenpost: 'Message in a bottle', osterei: 'Easter egg', kitzelfeder: 'Tickle feather', honigwabe: 'Honeycomb', gluehglas: 'Firefly jar', kompass: 'Compass', fernglas: 'Binoculars', kuerbislaterne: 'Pumpkin lantern', futter: 'Food', wasser: 'Water', keks: 'Treat', energy: 'Energy drink', seife: 'Soap', happy: 'Lucky candy', ball: 'Ball', wolle: 'Wool ball', blasen: 'Bubbles', buerste: 'Brush', wachs_s: 'Pill S', wachs_m: 'Pill M', wachs_l: 'Pill L',
         glitzerpille: 'Evolution pill', kissen: 'Star pillow', laterne: 'Lantern', sternenstein: 'Star stone', weitblick: 'Far-sight crystal', zauberspiegel: 'Magic mirror', traumkristall: 'Dream crystal', regenbogenfeder: 'Rainbow feather' } },
   };
-  const T = (snap) => TXT[(snap && snap.lang) === 'en' ? 'en' : 'de'];
-  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : ''));
+  const T = (snap) => { const l = (snap && snap.lang) === 'en' ? 'en' : 'de'; window.__fpLang = l; return TXT[l]; };
+  // names and words from the graphics file are German inside; EN gives the shown word (pets/names_en.js)
+  const EN = (s) => (L() && L().EN ? L().EN.tr(s) : s);
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : '')).replace(/\b1 days\b/g, '1 day');
   const ST = ['ei', 'baby', 'jung', 'gross', 'gross', 'gross', 'gross'];
   const NEED = { hunger: ['🍎', '#7CD06A'], durst: ['💧', '#5ec3ec'], energie: ['⚡', '#FFD34D'], laune: ['😊', '#FF8FC8'] };
-  const EFF = { futter: [['hunger', '+35']], wasser: [['durst', '+48']], keks: [['laune', '+20']], energy: [['energie', 'voll']], seife: [['laune', '+10']], happy: [['laune', 'voll']],
+  const EFF = { futter: [['hunger', '+35']], wasser: [['durst', '+48']], keks: [['laune', '+20']], energy: [['energie', 'max']], seife: [['laune', '+10']], happy: [['laune', 'max']],
     ball: [['laune', '+20'], ['energie', '−10']], wolle: [['laune', '+20'], ['energie', '−10']], blasen: [['laune', '+20'], ['energie', '−10']], buerste: [['laune', '+15']],
     frisbee: [['laune', '+25'], ['energie', '−12']], trampolin: [['laune', '+30'], ['energie', '−15']], rutschbahn: [['laune', '+30'], ['energie', '−10']], kitzelfeder: [['laune', '+30']] };
   const ANIM = { futter: 'futter', wasser: 'trinken', keks: 'leckerli', energy: 'energy', seife: 'baden', happy: 'happy', ball: 'ball', wolle: 'ball', blasen: 'ball', buerste: 'buerste', frisbee: 'ball', trampolin: 'ball', rutschbahn: 'ball', kitzelfeder: 'happy', kissen: 'schlafen', laterne: 'laterne', glitzerpille: 'entwpille', wachs_s: 'wachs_s', wachs_m: 'wachs_m', wachs_l: 'wachs_l', sternenstein: 'sternenstein', regenbogenfeder: 'regenbogenfeder', zauberspiegel: 'zauberspiegel', weitblick: 'weitblick', traumkristall: 'traumkristall' };
@@ -9247,8 +9258,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const hash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const starters = () => L().P4.LIST.map((x) => x[0]).filter((k) => !L().TREE.FABEL.includes(k));
   const eggKind = (id, p) => (p.fabel ? L().TREE.FABEL[hash(id) % L().TREE.FABEL.length] : starters()[hash(id) % starters().length]);
-  const kindName = (k) => (L().P4.LIST.find((x) => x[0] === k) || [])[1] || k || '';
-  const kindOf = (p) => (p.step >= 4 && p.name ? p.name : kindName(p.kind));
+  const kindName = (k) => EN((L().P4.LIST.find((x) => x[0] === k) || [])[1] || k || '');
+  const kindOf = (p) => (p.step >= 4 && p.name ? formName(p) : kindName(p.kind));
+  // the server keeps 24 characters of a name; the tree knows the whole one
+  const formName = (p) => { if (window.__fpLang !== 'en') return p.name; const nd = nodeOf(p); return EN(nd ? nd.name : p.name); };
   const titleOf = (p, t) => (p.step === 0 ? t.egg : p.nick || kindOf(p));
   // what is drawn: the look from the tree plus the artefact effects that are switched on (they survive every evolution)
   // garden effects from harvested plants (trips.py fx with an end day): crown, party hat, glitter
@@ -9347,7 +9360,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const endsHtml = (t, p, o, sight) => {
     const TR = L().TREE; const ls = (o.kids || []).length ? leafList(o) : []; if (!ls.length) return '';
     const d = depth(o);
-    return `<div class="eends${sight ? ' seen' : ''}"><span class="el">${esc(d === 1 ? t.stepLeft : fmt(t.stepsLeft, { n: d }))}</span><div class="ef">${ls.slice(0, 6).map((l) => `<span class="e1" title="${sight ? esc(l.name || '') : '?'}">${L().P4.svg(p.kind, l.st, 'froh', { noShadow: 1, ...TR.look(l) })}${sight ? `<i>${esc(l.name || '')}</i>` : ''}</span>`).join('')}${ls.length > 6 ? `<span class="more">+${ls.length - 6}</span>` : ''}</div></div>`;
+    return `<div class="eends${sight ? ' seen' : ''}"><span class="el">${esc(d === 1 ? t.stepLeft : fmt(t.stepsLeft, { n: d }))}</span><div class="ef">${ls.slice(0, 6).map((l) => `<span class="e1" title="${sight ? esc(EN(l.name || '')) : '?'}">${L().P4.svg(p.kind, l.st, 'froh', { noShadow: 1, ...TR.look(l) })}${sight ? `<i>${esc(EN(l.name || ''))}</i>` : ''}</span>`).join('')}${ls.length > 6 ? `<span class="more">+${ls.length - 6}</span>` : ''}</div></div>`;
   };
   const afterTxt = (t, o) => {
     const k = (o.kids || []).length; if (!k) return t.afterEnd; const e = leaves(o);
@@ -9356,14 +9369,14 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const openEvolve = async (store, pid, id, after) => {
     await load(); const t = T(store.snap); const p = store.snap.pets[pid].pets[id]; const opts = evolveOpts(p); const TR = L().TREE; const sight = !!(p.art && p.art.sight);
     if (!opts.length) { modal(t.grown, `<p class="hint">${esc(t.endHint)}</p>`); after && after(); return; }
-    modal(t.chooseWay, `<p class="hint">${opts.length > 1 ? fmt(t.ways, { n: opts.length }) : t.oneWay}</p><div class="eopts">${opts.map((o, i) => `<button class="eo" data-i="${i}" style="--tc:${THC[o.theme] || '#FFE27A'}">${L().P4.svg(p.kind, o.st, 'froh', { noShadow: 1, ...TR.look(o) })}<b>${esc(o.name)}</b>${o.theme ? `<small>${esc(TR.THEME_TXT[o.theme] || '')}</small>` : ''}<span class="eaft">${esc(afterTxt(t, o))}</span>${endsHtml(t, p, o, sight)}</button>`).join('')}</div>${sight ? '' : `<p class="hint efog">${esc(t.endsFog)}</p>`}<div class="econf"></div>`, (root, close) => {
+    modal(t.chooseWay, `<p class="hint">${opts.length > 1 ? fmt(t.ways, { n: opts.length }) : t.oneWay}</p><div class="eopts">${opts.map((o, i) => `<button class="eo" data-i="${i}" style="--tc:${THC[o.theme] || '#FFE27A'}">${L().P4.svg(p.kind, o.st, 'froh', { noShadow: 1, ...TR.look(o) })}<b>${esc(EN(o.name))}</b>${o.theme ? `<small>${esc(EN(TR.THEME_TXT[o.theme] || ''))}</small>` : ''}<span class="eaft">${esc(afterTxt(t, o))}</span>${endsHtml(t, p, o, sight)}</button>`).join('')}</div>${sight ? '' : `<p class="hint efog">${esc(t.endsFog)}</p>`}<div class="econf"></div>`, (root, close) => {
       root.querySelectorAll('.eo').forEach((b) => b.addEventListener('click', () => {
         const o = opts[+b.dataset.i]; root.querySelectorAll('.eo').forEach((x) => x.classList.toggle('on', x === b));
-        const cf = root.querySelector('.econf'); cf.innerHTML = `<button class="okb go">${esc(fmt(t.pick, { n: o.name }))}</button><div class="cbox3 spot2" style="--tc:${THC[o.theme] || '#FFE27A'}"></div>`;
+        const cf = root.querySelector('.econf'); cf.innerHTML = `<button class="okb go">${esc(fmt(t.pick, { n: EN(o.name) }))}</button><div class="cbox3 spot2" style="--tc:${THC[o.theme] || '#FFE27A'}"></div>`;
         cf.querySelector('.okb').addEventListener('click', async () => {
           const look = TR.look(o); cf.querySelector('.okb').remove();
           try { await call(store, pid, 'evolve', { pet: id, look, name: String(o.name || '').slice(0, 24), end: !(o.kids || []).length }); } catch (e) { cf.insertAdjacentText('afterbegin', errMsg(t, e)); return; }
-          const cr = new (L().CARE.Care)(cf.querySelector('.cbox3'), p.kind, ST[p.step], { look: p.look || {}, noBars: 1 }); cr.evolve(o.st, look, `${o.name}!`);
+          const cr = new (L().CARE.Care)(cf.querySelector('.cbox3'), p.kind, ST[p.step], { look: p.look || {}, noBars: 1 }); cr.evolve(o.st, look, `${EN(o.name)}!`);
           setTimeout(() => { close(); if (after) after(); }, 3400);
         });
       }));
@@ -9465,6 +9478,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   const banner = (bar, snap, owner) => {
     if (!bar || !owner || window.__fpHatching) return; if (!enabled(snap)) { const old = bannerState.get(owner); if (old) { old.host.remove(); bannerState.delete(owner); } return; }
     if (!L()) { load().then(() => banner(bar, snap, owner)).catch(() => {}); return; }
+    T(snap);  // sets the language of the speech bubbles
     const svg = bar.querySelector('.scn svg'); if (!svg || !svg.getScreenCTM()) return; const sr = svg.getBoundingClientRect(); if (!sr.width) return;
     const root = bar.getRootNode(); if (!bannerSheet) { bannerSheet = new CSSStyleSheet(); bannerSheet.replaceSync(L().P4.CSS + L().M.CSS + SCN_CSS); }
     if (root.adoptedStyleSheets && !root.adoptedStyleSheets.includes(bannerSheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, bannerSheet];
@@ -9627,7 +9641,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const btns = any ? `<div class="allrow"><button class="okb green" data-feedall ${this._busy ? 'disabled' : ''}>${this._busy === 'feed' ? '…' : esc(t.all.feed)}</button><button class="okb" data-playall ${this._busy ? 'disabled' : ''}>${this._busy === 'play' ? '…' : esc(t.all.play)}</button></div><p class="fb" aria-live="polite">${esc(this._fb || '')}</p>` : '';
       return `<div class="tile" style="--pc:${pcol(pr)}">${btns}${this._wishLine ? this._wishLine(st) : ''}${this._placeBar ? this._placeBar() : ''}<div class="gw"></div><p class="hint">${any ? t.garden : t.gardenEmpty}</p>${this._beds ? this._beds(st) : ''}</div>${this._gardenMore ? this._gardenMore(s, st) : ''}`;
     }
-    _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v}</span>`; }
+    _tag(n, v) { return `<span class="tag" style="--nc:${NEED[n][1]}">${NEED[n][0]} ${v === 'max' ? (window.__fpLang === 'en' ? 'full' : 'voll') : v}</span>`; }
     _thing(t, st, id, wish) { return `<button class="thing${wish && WISH_OF(id) === wish ? ' wishme' : ''}" data-use="${id}">${MORE_EMO[id] ? `<span style="font-size:26px;line-height:34px;height:34px">${MORE_EMO[id]}</span>` : L().ICO.icoB(id === 'futter' ? (L().ICO.FOOD[(st.pets[st.active] || {}).kind] || 'apfel') : id, 34)}<b>${esc(t.it[id] || id)}</b><span class="tg">${(EFF[id] || []).map(([n, v]) => this._tag(n, v)).join('')}</span><i>${st.inv[id] || 0}×</i></button>`; }
     _petView(s, t, pr, st, id) {
       const p = fin(st.pets[id]); const steps = (s.pets_cfg || {}).steps || []; const act = id === st.active; const egg = p.step === 0; const cares = act && !egg;
@@ -9666,7 +9680,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         if (k === 'weitblick') return !a.sight; if (k === 'sternenstein') return p.need != null || !a.aura;
         if (k === 'regenbogenfeder') return !(a.skins || []).includes('regenbogen'); if (k === 'zauberspiegel') return !(a.skins || []).includes('kristall'); return true; };
       // food: every animal has its own favourite – show it for the child's pets
-      const favs = k === 'futter' ? pets.filter(([, p]) => p.step > 0).map(([id, p]) => { const f = L().ICO.FOOD[p.kind] || 'apfel'; return `<span class="fav">${L().ICO.icoB(f, 20)} ${esc(p.nick || kindOf(p))}: ${esc((L().ICO.FNAME || {})[f] || f)}</span>`; }).join('') : '';
+      const favs = k === 'futter' ? pets.filter(([, p]) => p.step > 0).map(([id, p]) => { const f = L().ICO.FOOD[p.kind] || 'apfel'; return `<span class="fav">${L().ICO.icoB(f, 20)} ${esc(p.nick || kindOf(p))}: ${esc(EN((L().ICO.FNAME || {})[f] || f))}</span>`; }).join('') : '';
       const extra = (favs ? `<p class="favs">${esc(I.favs)}</p><div class="favl">${favs}</div>` : '') + (TOYS.includes(k) ? `<p class="favs">${esc(I.tired)}</p>` : '') + (CARE_ITEMS.includes(k) ? `<p class="favs">${esc(I.onlyNeed)}</p>` : '');
       const html = `<div class="info2" style="--ic:${col}"><div class="il">
           <div class="ib"><div class="ic">${ico(48)}</div><div><b>${esc(t.it[k] || k)}</b><small>${esc(I.have)} ${have}×${CAPS[k] ? ` ${esc(I.of)} ${CAPS[k]}` : ''}</small></div></div>
@@ -9720,7 +9734,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
             // the whole window becomes the picker: all animals big, fable creatures apart, the ones you have marked
             root.querySelector('.info2').classList.add('picking');
             const own = new Set(Object.values(st.pets).map((q) => q.kind).filter(Boolean)); const FAB = L().TREE.FABEL;
-            const btn = ([a, nm]) => `<button data-wish="${a}">${own.has(a) ? '<i class="own">✓</i>' : ''}${L().P4.svg(a, 'baby', 'froh', { noShadow: 1 })}<span>${esc(nm)}</span></button>`;
+            const btn = ([a, nm]) => `<button data-wish="${a}">${own.has(a) ? '<i class="own">✓</i>' : ''}${L().P4.svg(a, 'baby', 'froh', { noShadow: 1 })}<span>${esc(EN(nm))}</span></button>`;
             pick.innerHTML = `<h4>${esc(I.pick)} <small>${esc(I.ownHint)}</small></h4><div class="wish">${L().P4.LIST.filter(([a]) => !FAB.includes(a)).map(btn).join('')}</div>
               <h4>✨ ${esc(I.fable)}</h4><div class="wish fab">${L().P4.LIST.filter(([a]) => FAB.includes(a)).map(btn).join('')}</div>`;
             pick.querySelectorAll('[data-wish]').forEach((b) => b.addEventListener('click', () => {
@@ -9762,13 +9776,13 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _coll(s, t, st) {
       const steps = (s.pets_cfg || {}).steps || []; const own = Object.entries(st.pets).filter(([, p]) => p.step > 0); const eggs = Object.entries(st.pets).filter(([, p]) => p.step === 0);
       const have = new Set(own.map(([, p]) => p.kind)); const all = L().P4.LIST.map((x) => x[0]); const FAB = L().TREE.FABEL;
-      const favs = (k) => Object.keys(((L().M.AB || {})[k] || {}).fav || {}).slice(0, 2).map((f) => f.charAt(0).toUpperCase() + f.slice(1)).join(', ');
+      const favs = (k) => Object.keys(((L().M.AB || {})[k] || {}).fav || {}).slice(0, 2).map((f) => EN(f === 'huegel' ? 'Hügel' : f.charAt(0).toUpperCase() + f.slice(1))).join(', ');
       const row = (ic, l, v) => `<div><span>${ic} ${l}</span><b title="${esc(v)}">${esc(v)}</b></div>`;
       const inG = new Set(st.home || []); const hmax = st.home_max || 8;
       const homeBtn = (id, p) => (p.step === 0 ? '' : id === st.active ? `<p class="hint hb">${esc(t.home.stays)}</p>` : `<button class="okb hb" data-home="${esc(id)}" data-in="${inG.has(id) ? 0 : 1}">${esc(inG.has(id) ? t.home.out : t.home.in)}</button>`);
       const card = ([id, p0]) => { const p = fin(p0); const col = colOf(p, '#FFE27A'); return `<div class="gcard"><button class="tile go" style="--pc:${col}" data-card="${esc(id)}"><div class="top"><span class="stg">${esc(stageOf(p, t))}</span>${id === st.active ? `<em class="act">${t.active}</em>` : ''}${p.step > 0 ? `<em class="hm${inG.has(id) ? ' in' : ''}">${esc(inG.has(id) ? t.home.badge : t.home.wait)}</em>` : ''}</div>
         <div class="spot" style="--tc:${col}">${svgOf(id, p)}</div><b class="n">${esc(titleOf(p, t))}</b><small class="k">${p.step && p.nick ? esc(kindOf(p)) : '&nbsp;'}</small>
-        ${p.step ? `<div class="rows">${row('🔥', t.line, (L().TREE.THEME_TXT[themeOf(p)] || '').replace('-Linie', ''))}${row('✦', t.special, ((L().M.SPECIAL || {})[p.kind] || {}).n || '–')}${row('🍎', t.eats, ((L().ICO.FNAME || {})[L().ICO.FOOD[p.kind]]) || '')}${row('📍', t.likes, favs(p.kind))}${row('📅', t.together, fmt(t.days, { n: Math.max(1, Math.round((Date.now() - new Date(p.since).getTime()) / 864e5)) }))}</div>` : ''}
+        ${p.step ? `<div class="rows">${row('🔥', t.line, EN(L().TREE.THEME_TXT[themeOf(p)] || '').replace(/(-Linie| line)$/, ''))}${row('✦', t.special, EN(((L().M.SPECIAL || {})[p.kind] || {}).n) || '–')}${row('🍎', t.eats, EN((L().ICO.FNAME || {})[L().ICO.FOOD[p.kind]]) || '')}${row('📍', t.likes, favs(p.kind))}${row('📅', t.together, fmt(t.days, { n: Math.max(1, Math.round((Date.now() - new Date(p.since).getTime()) / 864e5)) }))}</div>` : ''}
         <div class="gb${p.ready ? ' ready' : ''}"><i style="width:${pctOf(p, steps)}%"></i></div></button>${homeBtn(id, p)}</div>`; };
       const unk = all.filter((k) => !have.has(k));
       return `<div class="sfil hcount${this._hfull ? ' warn' : ''}">${esc(this._hfull ? fmt(t.home.full, { b: hmax }) : fmt(t.home.count, { a: inG.size, b: hmax }))}</div><div class="sfil">${esc(fmt(t.collected, { a: have.size, b: all.length, c: own.filter(([, p]) => p.step >= 4).length, d: own.filter(([, p]) => FAB.includes(p.kind)).length, e: FAB.length }))}</div>
@@ -9818,7 +9832,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       Object.entries(gd.residents || {}).forEach(([pl, ids]) => { res[pl] = ids.filter((k) => st.pets[k] && st.pets[k].step > 0 && !(st.away || []).includes(k)).map((k) => { resIds.add(k); const p = st.pets[k]; return { kind: p.kind, st: ST[p.step], look: lookOf(p) }; }); });
       const mine = (st.home || []).filter((k) => !(st.away || []).includes(k) && !resIds.has(k)).map((k) => st.pets[k]).filter((p) => p && p.step > 0);
       const bar = (() => { const out = []; const walk = (n) => { if (!n || out.length) return; if (n.matches && n.matches('.bar .scn svg')) { out.push(n); return; } if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.children || []) walk(c); }; walk(document.body); return out[0]; })();
-      const W0 = L().WORLD; const Pt = W0.parts; const m = new Date().getMonth(); const base = m >= 2 && m <= 4 ? 'fruehling' : m >= 5 && m <= 7 ? 'sommer' : m >= 8 && m <= 10 ? 'herbst' : 'winter'; const pal = { ...W0.PAL[base], base };
+      const W0 = L().WORLD; const Pt = W0.parts; const base = gd.sea || 'sommer'; const pal = { ...W0.PAL[base], base };
       const GD = { ...L().M.GARDEN, pond: { cx: 500, cy: 213, rx: 128, ry: 13 }, roof: { x: 500, y: 236, z: 150 }, y0: 238, y1: 505, slots: { ...L().M.GARDEN.slots, seerose: [[450, 213], [545, 214], [500, 216]] } };
       let ban = '';
       if (bar) { const c = bar.cloneNode(true); c.querySelectorAll('.fpgt').forEach((n) => n.remove()); c.setAttribute('viewBox', '390 0 500 120'); c.setAttribute('preserveAspectRatio', 'none'); c.removeAttribute('class'); c.setAttribute('style', 'position:absolute;left:0;top:0;width:1000px;height:240px;z-index:0;pointer-events:none'); ban = c.outerHTML; }
@@ -10512,7 +10526,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const el = this.shadowRoot && this.shadowRoot.querySelector('.clk'); if (!el) return;
       const T = NAV_T[this._lang()]; const n = new Date(); const p2 = (x) => String(x).padStart(2, '0');
       el.querySelector('b').textContent = `${p2(n.getHours())}:${p2(n.getMinutes())}`;
-      el.querySelector('.dt').textContent = `${T.wd[n.getDay()]}, ${n.getDate()}. ${T.mon[n.getMonth()]}`;
+      el.querySelector('.dt').textContent = `${T.wd[n.getDay()]}, ${n.getDate()}${this._lang() === 'en' ? '' : '.'} ${T.mon[n.getMonth()]}`;
     }
     // a render caused by data, weather or the clock waits until a playing tap story is over (taps render at once)
     _soft() {
@@ -10632,7 +10646,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
         @media (min-width:701px) and (max-width:1100px) and (orientation:portrait){.sug{position:relative;width:40px;max-width:40px;padding:0;justify-content:center;overflow:visible}.sug>span{display:none}
           .sug:focus>span{display:block;position:absolute;top:46px;right:0;width:240px;padding:9px 11px;border-radius:12px;background:var(--fp-pop,var(--fp-bg1));border:1px solid var(--fp-line);box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:6;white-space:normal}.sug:focus>span span{white-space:normal;overflow:visible}}
         button.slab{font:inherit;font-size:12px;cursor:pointer;color:inherit;border:1px solid transparent}.hint.fi{max-width:340px;line-height:1.45}.slab.fun{border-color:var(--fp-acc,#69C350)}.slab.fun ha-icon{--mdc-icon-size:15px;opacity:.8}.slab.fun.on{background:var(--fp-bg3)}@media (max-width:700px){.sug,.wxn span,.slab{display:none}.slab.fun{display:inline-flex}}
-      </style><div class="bar${sc.key ? ' sc' : ''}" data-fp-head><span class="t">${this._cfg.menu ? '<button class="menu" data-menu><ha-icon icon="mdi:menu"></ha-icon></button>' : ''}<span class="lft"><span class="clk">${showTitle ? `<i class="ttl">${escN(title)}</i>` : ''}<span class="tl"><b>${p2(n.getHours())}:${p2(n.getMinutes())}</b><span class="dt">${T.wd[n.getDay()]}, ${n.getDate()}. ${T.mon[n.getMonth()]}</span>${this._seasonLabel(s, lang)}</span></span>
+      </style><div class="bar${sc.key ? ' sc' : ''}" data-fp-head><span class="t">${this._cfg.menu ? '<button class="menu" data-menu><ha-icon icon="mdi:menu"></ha-icon></button>' : ''}<span class="lft"><span class="clk">${showTitle ? `<i class="ttl">${escN(title)}</i>` : ''}<span class="tl"><b>${p2(n.getHours())}:${p2(n.getMinutes())}</b><span class="dt">${T.wd[n.getDay()]}, ${n.getDate()}${lang === 'en' ? '' : '.'} ${T.mon[n.getMonth()]}</span>${this._seasonLabel(s, lang)}</span></span>
         <div class="mid">${btns.filter((k) => k !== 'einstellungen').map((k) => `<button class="${(this._inline ? this._inline === k : this._paths[k] === cur) ? 'on' : ''}${this._editing() && this._views && !this._views.has(this._paths[k]) ? ' miss' : ''}" data-go="${escN(this._paths[k])}" aria-label="${escN(NAV[lang][k])}" title="${escN(this._views && !this._views.has(this._paths[k]) ? T.miss.replace('{p}', this._paths[k]) : NAV[lang][k])}"><ha-icon icon="${NAV_ICON[k]}"></ha-icon><span class="l">${escN(NAV[lang][k])}</span></button>`).join('')}</div></span></span>
         ${this._right(s, lang, review, pending, btns.includes('einstellungen') ? this._navBtn('einstellungen', lang, cur) : '')}</div>${s && mods.week !== false ? this._neuHtml(lang) : ''}`;
       const bar = this.shadowRoot.querySelector('.bar');
@@ -10667,7 +10681,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     }
     _seasonLabel(s, lang) {
       const se = s && s.season; if (!se || se.enabled === false || !se.label || !window.FPSEASON) return '';
-      const ic = (window.FPSEASON.LABEL[se.vis] || [''])[0]; const sub = { advent1: '1. Advent', advent2: '2. Advent', advent3: '3. Advent', advent4: '4. Advent' }[se.sub] || '';
+      const ic = (window.FPSEASON.LABEL[se.vis] || [''])[0]; const nth = Number((/^advent([1-4])$/.exec(se.sub || '') || [])[1]); const sub = !nth ? '' : lang === 'en' ? `${['1st', '2nd', '3rd', '4th'][nth - 1]} Advent` : `${nth}. Advent`;
       // special days, and customs with an explanation (Mother's / Father's Day …), get a chip with an info button
       const f = se.fun || (se.info && se.label ? { icon: ic, label: se.label, info: se.info, scene: true } : null); const L = (x) => escN(lang === 'en' ? x.en : x.de);
       // special days: their own chip with an info button that explains the day
@@ -10692,11 +10706,11 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       const T = NAV_T[lang]; const cur = themeName(s.theme); const sty = 'standard'; const L = lang === 'en' ? 'en' : 'de';
       const nm = (k) => THEME_NAMES[k][L]; const curA = accentName(s.accent); const curM = ['full', 'calm', 'off'].includes(s.motion) ? s.motion : 'full';
       const aSw = (k) => `<span class="asw" style="background:${k === 'normal' ? ACCENTS[k][0] : `linear-gradient(90deg,${ACCENTS[k].join(',')})`}"></span>`;
-      const fmtD = (d) => { const x = new Date(d + 'T00:00'); return `${x.getDate()}.${x.getMonth() + 1}.`; };
+      const fmtD = (d) => { const x = new Date(d + 'T00:00'); return L === 'en' ? `${x.getDate()}/${x.getMonth() + 1}` : `${x.getDate()}.${x.getMonth() + 1}.`; };
       const allRev = (s.vacation_review || []); const vacOn = ((s.vacation || {}).enabled !== false) && s.modules && s.modules.week;
       const vac = vacOn || allRev.length ? `<button class="ic sq vac${this._open === 'vac' ? ' on' : ''}${pending ? '' : ' quiet'}" data-vac title="${escN(T.vac)}"><ha-icon icon="mdi:beach"></ha-icon>${pending ? `<b class="dot">${pending}</b>` : ''}</button>` : '';
       const awayList = Object.entries(s.away_badge || {}).map(([pid, b]) => { const p = (s.persons || []).find((x) => x.id === pid); if (!p) return '';
-        const ic = b.kind === 'holiday' ? '🌴' : '✈️'; const d = (x) => { const dd = new Date(String(x).slice(0, 10) + 'T12:00'); return `${T.wds[dd.getDay()]} ${dd.getDate()}.${dd.getMonth() + 1}.`; };
+        const ic = b.kind === 'holiday' ? '🌴' : '✈️'; const d = (x) => { const dd = new Date(String(x).slice(0, 10) + 'T12:00'); return `${T.wds[dd.getDay()]} ${L === 'en' ? `${dd.getDate()}/${dd.getMonth() + 1}` : `${dd.getDate()}.${dd.getMonth() + 1}.`}`; };
         const txt = b.state === 'now' ? T.awUntil.replace('{d}', b.allday ? d(b.until) : `${d(b.until)} ${String(b.until).slice(11, 16)}`) : b.state === 'today' ? T.awAt.replace('{t}', b.at) : (b.at ? T.awTomAt.replace('{t}', b.at) : T.awTom);
         return `<div class="aw"><b>${escN(p.name)}</b><span>${ic} ${escN(txt)}</span></div>`; }).join('');
       const se0 = s.season || {}; const fn = se0.fun || (se0.info && se0.label ? { icon: ((window.FPSEASON && window.FPSEASON.LABEL[se0.vis]) || [''])[0], label: se0.label, info: se0.info } : null);
@@ -10759,6 +10773,6 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
 
   window.customCards = window.customCards || [];
   window.customCards.push(
-    { type: 'family-planer-card', name: 'Family Planer', description: 'view: week (Wochenplan), plan (Ämtliplan), rewards (Belohnungen), stats (Statistik) oder settings (Einstellungen); theme optional', preview: false },
-    { type: 'family-planer-nav-card', name: 'Family Planer Navigation', description: 'Planer · Listen · Ämtliplan', preview: false });
+    { type: 'family-planer-card', name: 'Family Planer', description: 'view: week, plan, rewards, stats, pets or settings; theme optional', preview: false },
+    { type: 'family-planer-nav-card', name: 'Family Planer Navigation', description: 'Header with the navigation buttons', preview: false });
 })();

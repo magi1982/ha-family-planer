@@ -247,12 +247,21 @@ class FamilyPlanner:
         return {**settings_spec.SUG_DEFAULTS, **seasons.clean_settings(cur),
                 **{k: cur[k] for k in settings_spec.SUG_DEFAULTS if k in cur}}
 
+    @property
+    def south(self) -> bool:
+        """South of the equator: own choice in the settings, otherwise the location of Home Assistant."""
+        return seasons.hemisphere((self.settings.get("seasons") or {}).get("hemisphere"), self.hass.config.latitude) == "south"
+
+    def _season_cfg(self) -> dict[str, Any]:
+        """The season settings with the real hemisphere instead of "auto"."""
+        return {**self.season_settings(), "hemisphere": "south" if self.south else "north"}
+
     def sonder_settings(self) -> dict[str, Any]:
         return sonder.clean_settings(self.settings.get("sonder_settings"))
 
     def season(self) -> dict[str, Any]:
         today = self.today()
-        res = seasons.resolve(self.season_settings(), today, self.data.get("ferien"), self.data["persons"])
+        res = seasons.resolve(self._season_cfg(), today, self.data.get("ferien"), self.data["persons"])
         # birthday animation: own choice, else rotating yearly and different for everybody
         order = [pid for pid, _ in self.persons_sorted()]
         res["bday_anim"] = {}
@@ -287,8 +296,8 @@ class FamilyPlanner:
                 "windy-variant": "windy", "cloudy": "cloudy", "partlycloudy": "cloudy", "fog": "cloudy"}.get(cond or "")
 
     def _sonder_ctx(self, today: date, vis: str) -> dict[str, Any]:
-        st = self.season_settings()
-        return {"events": seasons.event_dates(today, self.data.get("ferien"), st),
+        st = self._season_cfg()
+        return {"south": self.south, "events": seasons.event_dates(today, self.data.get("ferien"), st),
                 "birthdays": {pid: p["birthday"] for pid, p in self.data["persons"].items() if p.get("birthday")},
                 "wedding": st.get("wedding") or None, "vis": vis,
                 "weather": self._wx_kind(self._wx.get("day_cond") or self._wx.get("cond")),
@@ -757,7 +766,7 @@ class FamilyPlanner:
             garden.count_chores(tree, st, new, today)
             garden.daily(st, today, self._rng, cfg["speed"])
             garden.wish(st, today, self._rng)
-            trips.sync(st, now.date(), self._rng, cfg["speed"])
+            trips.sync(st, now.date(), self._rng, cfg["speed"], self.south)
             trips.grow_plants(st, now.date())
             trips.clean_fx(st, now.date())
             inside = set(pets.home(st)) - trips.away(st)
@@ -809,7 +818,7 @@ class FamilyPlanner:
         tree = garden.tree_state(self.data)
         kids = self._tree_kids()
         return {pid: {**pets.view(st, cfg["speed"], today), **trips.view(st, today), "trips_on": cfg["trips"],
-                      "garden": garden.view(st, today, cfg["prices"]), "shop_on": cfg["shop"], "tree_on": cfg["tree"],
+                      "garden": garden.view(st, today, cfg["prices"], self.south), "shop_on": cfg["shop"], "tree_on": cfg["tree"],
                       "tree": garden.tree_view(tree, kids, pid, today) if cfg["tree"] else None}
                 for pid, st in (self.data.get("pets") or {}).items()}
 
@@ -852,7 +861,7 @@ class FamilyPlanner:
         elif action == "buy":
             if not cfg["shop"]:
                 raise pets.PetError("shop_off")
-            res = garden.buy(st, args.get("item", ""), self.today(), cfg["prices"], args.get("craft") is True)
+            res = garden.buy(st, args.get("item", ""), self.today(), cfg["prices"], args.get("craft") is True, self.south)
         elif action == "build":
             res["stage"] = garden.build(st, args.get("place", ""))
         elif action == "deco":
@@ -1432,7 +1441,7 @@ class FamilyPlanner:
             "pets": self.pets_settings(),
             "screen": self.screen_settings(),
             "house": self.house_settings(),
-            "season_upcoming": seasons.upcoming(self.season_settings(), self.today(), self.data.get("ferien"))[:40],
+            "season_upcoming": seasons.upcoming(self._season_cfg(), self.today(), self.data.get("ferien"))[:40],
             "vacation": {k: v for k, v in self.vacation_settings().items() if k != "scanned"},
             "points": {**self.gamification(), "mode": self.points_mode(),
                        "reward_notify": validate.entities(st.get("reward_notify"), ("notify",)),

@@ -359,8 +359,8 @@ ZONES = (
 )
 
 
-def season_of(d: date) -> str:
-    m = d.month
+def season_of(d: date, south: bool = False) -> str:
+    m = (d.month + 5) % 12 + 1 if south else d.month
     return "fruehling" if 3 <= m <= 5 else "sommer" if 6 <= m <= 8 else "herbst" if 9 <= m <= 11 else "winter"
 
 
@@ -372,11 +372,11 @@ def _owned(st: dict[str, Any], item: str) -> bool:
     return st["inv"].get(item, 0) > 0 or item in _yard(st)["deco"]
 
 
-def offer(st: dict[str, Any], today: date, level: str = "normal") -> dict[str, Any] | None:
+def offer(st: dict[str, Any], today: date, level: str = "normal", south: bool = False) -> dict[str, Any] | None:
     """The offer of the week: a new season deco (only buyable while offered); else an all-year thing 20 % off."""
     year, week, wd = today.isocalendar()
     left = 7 - wd + 1
-    sea = season_of(today)
+    sea = season_of(today, south)
     items = [k for k, v in DECO.items() if v[1] == sea]
     for i in range(len(items)):
         k = items[(week + i) % len(items)]
@@ -391,9 +391,9 @@ def offer(st: dict[str, Any], today: date, level: str = "normal") -> dict[str, A
     return {"item": k, "price": _price(int(base * OFFER_OFF), level), "days": left, "season": False}
 
 
-def catalogue(st: dict[str, Any], today: date, level: str = "normal") -> dict[str, Any]:
+def catalogue(st: dict[str, Any], today: date, level: str = "normal", south: bool = False) -> dict[str, Any]:
     """What the shop shows now (things the child has are left out)."""
-    off = offer(st, today, level)
+    off = offer(st, today, level, south)
     deco = {k: {"price": _price(v[0], level), "mat": dict(v[2])} for k, v in DECO.items()
             if v[1] is None and not _owned(st, k)}
     if off and off["item"] in DECO:
@@ -405,8 +405,8 @@ def catalogue(st: dict[str, Any], today: date, level: str = "normal") -> dict[st
     return {"offer": off, "deco": deco, "toys": toys, "trip": trip, "care": care}
 
 
-def price_of(st: dict[str, Any], item: str, today: date, level: str = "normal") -> int:
-    off = offer(st, today, level)
+def price_of(st: dict[str, Any], item: str, today: date, level: str = "normal", south: bool = False) -> int:
+    off = offer(st, today, level, south)
     if off and off["item"] == item:
         return int(off["price"])
     if item in DECO and DECO[item][1] is None:
@@ -417,7 +417,8 @@ def price_of(st: dict[str, Any], item: str, today: date, level: str = "normal") 
     raise PetError("not_for_sale")
 
 
-def buy(st: dict[str, Any], item: str, today: date, level: str = "normal", craft: bool = False) -> dict[str, Any]:
+def buy(st: dict[str, Any], item: str, today: date, level: str = "normal", craft: bool = False,
+        south: bool = False) -> dict[str, Any]:
     """Buy with ⭐ or – deco only – craft with material. Prices come from the catalogue on the server."""
     if not isinstance(item, str):
         raise PetError("not_for_sale")
@@ -427,7 +428,7 @@ def buy(st: dict[str, Any], item: str, today: date, level: str = "normal", craft
     elif (item in TRIP_PRICES or item in CARE_PRICES) and st["inv"].get(item, 0) >= _p.CAPS.get(item, 1):
         raise PetError("have_it")
     if craft:
-        off = offer(st, today, level)
+        off = offer(st, today, level, south)
         if item not in DECO or not (DECO[item][1] is None or (off and off["item"] == item)):
             raise PetError("not_for_sale")
         mats = DECO[item][2]
@@ -440,7 +441,7 @@ def buy(st: dict[str, Any], item: str, today: date, level: str = "normal", craft
         st["inv"][item] = 1
         place_auto(st, item)
         return {"item": item, "pts": st["pts"]}
-    price = price_of(st, item, today, level)
+    price = price_of(st, item, today, level, south)
     if st["pts"] < price:
         raise PetError("no_points")
     if item in DECO:
@@ -542,9 +543,9 @@ def store(st: dict[str, Any], item: str) -> None:
     st["inv"][item] = 1
 
 
-def view(st: dict[str, Any], today: date, level: str = "normal") -> dict[str, Any]:
+def view(st: dict[str, Any], today: date, level: str = "normal", south: bool = False) -> dict[str, Any]:
     y = _yard(st)
     return {"places": dict(y["places"]), "place_mat": dict(PLACE_MAT), "cost": list(COST), "residents": residents(st),
             "helps": helps(st), "deco": {k: list(v) for k, v in y["deco"].items()}, "zones": [list(z) for z in ZONES],
             "ground": list(GROUND), "free": [list(r) for r in FREE], "wish": y.get("wish") if (y.get("wish") or {}).get("day") == today.isoformat() else None,
-            "shop": catalogue(st, today, level)}
+            "shop": catalogue(st, today, level, south), "sea": season_of(today, south)}

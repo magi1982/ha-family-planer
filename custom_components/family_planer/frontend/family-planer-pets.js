@@ -329,6 +329,58 @@
   window.FPHOUSE = { DEFAULT, OPTIONS, PRESETS, WALL, ROOF, SHUT, clean, use, current, draw, drawPond, geo, features, toHeader, shape };
 })();
 
+/* Family Planer – the English words of the pet graphics.
+   The German name of a form is its identity: the server stores it and the tree finds the pet by it. So names stay German
+   inside and are translated only when they are shown. The page sets window.__fpLang; everything else passes through tr(). */
+(() => {
+  const ANIMALS = { Fuchs: 'Fox', Katze: 'Cat', Hund: 'Dog', Hase: 'Rabbit', Igel: 'Hedgehog', 'Waschbär': 'Raccoon', Panda: 'Panda', 'Erdmännchen': 'Meerkat', 'Eichhörnchen': 'Squirrel', Hamster: 'Hamster', Maus: 'Mouse', Einhorn: 'Unicorn', Otter: 'Otter', Frosch: 'Frog', Axolotl: 'Axolotl', Eidechse: 'Lizard', 'Chamäleon': 'Chameleon', Drache: 'Dragon', Eule: 'Owl', Pinguin: 'Penguin', Ente: 'Duck', Papagei: 'Parrot', Biene: 'Bee', 'Marienkäfer': 'Ladybird', Schmetterling: 'Butterfly', Reh: 'Deer', Pony: 'Pony', Koala: 'Koala', Faultier: 'Sloth', Robbe: 'Seal', Biber: 'Beaver', Flamingo: 'Flamingo', Fledermaus: 'Bat', Kolibri: 'Hummingbird', Tiger: 'Tiger', Pegasus: 'Pegasus', 'Phönix': 'Phoenix', Greif: 'Griffin', Kitsune: 'Kitsune', Yeti: 'Yeti', Nessie: 'Nessie', Wolpertinger: 'Wolpertinger' };
+  const COLOURS = { Rotfuchs: 'Red fox', Silberfuchs: 'Silver fox', Polarfuchs: 'Arctic fox', 'Grau getigert': 'Grey tabby', 'Rot getigert': 'Ginger tabby', Schwarz: 'Black', Braun: 'Brown', Golden: 'Golden', Hellbraun: 'Light brown', Schneeweiss: 'Snow white', Schoko: 'Chocolate', Natur: 'Natural', Hell: 'Light', Nacht: 'Midnight', Grau: 'Grey', 'Rötlich': 'Reddish', Silber: 'Silver', Klassisch: 'Classic', 'Roter Panda': 'Red panda', Dunkel: 'Dark', Rot: 'Red', Gold: 'Gold', Weiss: 'White', Regenbogen: 'Rainbow', Pastell: 'Pastel', 'Grün': 'Green', Blau: 'Blue', Rosa: 'Pink', Wild: 'Wild', Gelb: 'Yellow', 'Türkis': 'Turquoise', Orange: 'Orange', Waldkauz: 'Tawny owl', Schneeeule: 'Snowy owl', Kaiser: 'Emperor', Zwergpinguin: 'Little penguin', Felsen: 'Rockhopper', 'Blau-gelb': 'Blue and yellow', Honig: 'Honey', 'Weisses Reh': 'White deer', Schimmel: 'White horse', Rappe: 'Black horse', Moos: 'Moss', Lila: 'Purple', 'Weisser Tiger': 'White tiger', 'Rosé': 'Rose', Feuer: 'Fire', Eis: 'Ice', Schnee: 'Snow', Eisblau: 'Ice blue', Bigfoot: 'Bigfoot' };
+  const SKINS = { Gold: 'Gold', Silber: 'Silver', Kristall: 'Crystal', Feuer: 'Fire', Galaxie: 'Galaxy', Schatten: 'Shadow', Neon: 'Neon', Smaragd: 'Emerald', 'Rosé-Gold': 'Rose gold', Lava: 'Lava', Opal: 'Opal', Regenbogen: 'Rainbow' };
+  // first word of a form ("Glut-Fuchs" -> "Ember Fox")
+  const WORDS = { Glut: 'Ember', Flammen: 'Flame', Lava: 'Lava', Tau: 'Dew', Wellen: 'Wave', Ozean: 'Ocean', Mond: 'Moon', Schatten: 'Shadow', Galaxie: 'Galaxy', Moos: 'Moss', Wald: 'Forest', Urwald: 'Jungle', Zucker: 'Sugar', Feen: 'Fairy', Zauber: 'Magic', Wolken: 'Cloud', Sternen: 'Star', Himmels: 'Sky', Frost: 'Frost', Eis: 'Ice', Polar: 'Polar' };
+  const COAT = { fell: 'fur', feder: 'feather', haut: 'skin' };
+  const TEXT = {
+    // tree
+    Ei: 'Egg', Baby: 'Baby', Jung: 'Young', Gross: 'Grown', Endform: 'Final form', Legende: 'Legend', gross: 'grown', Spezialfarbe: 'Special colour', Schein: 'Glow', 'neue Form': 'new shape',
+    'Feuer-Linie': 'Fire line', 'Wasser-Linie': 'Water line', 'Nacht-Linie': 'Night line', 'Wald-Linie': 'Forest line', 'Zauber-Linie': 'Magic line', 'Himmels-Linie': 'Sky line', 'Frost-Linie': 'Frost line',
+    Start: 'Start', 'ab 30': 'from 30', 'ab 150': 'from 150', 'ab 450': 'from 450', 'ab 800': 'from 800', 'ab 1750': 'from 1750',
+    'ab 30 Wachstum': 'from 30 growth', 'ab 150 Wachstum – Farbe wählen': 'from 150 growth – choose a colour', 'ab 450 Wachstum': 'from 450 growth', 'ab 450 Wachstum – wird gross': 'from 450 growth – grows up', 'ab 450 Wachstum + 1 Entwicklungs-Pille': 'from 450 growth + 1 evolution pill', 'ab 1150 Wachstum': 'from 1150 growth', 'ab 800 Wachstum – neue Form': 'from 800 growth – new shape', 'ab 1750 Wachstum + 1 Entwicklungs-Pille': 'from 1750 growth + 1 evolution pill',
+    '??? – noch geheim': '??? – still a secret', 'So bekommt man es:': 'How to get it:', '⚡ Fähigkeit:': '⚡ Ability:', 'Mit dem <b>Weitblick-Kristall</b> siehst du den ganzen Baum – für immer.': 'With the <b>far-sight crystal</b> you see the whole tree – for good.',
+    'Hörnchen': 'Little horns', Geweih: 'Antlers', Horn: 'Horn',
+    // shapes, marks, glow
+    'Glut-Mähne': 'Ember mane', 'Blätter-Mähne': 'Leaf mane', 'Eis-Kragen': 'Ice collar', 'Wasser-Flossen': 'Water fins', 'Mond-Schein': 'Moon halo', 'Sonnen-Kranz': 'Sun crown', 'Zucker-Horn': 'Sugar horn', 'Pilz-Hut': 'Mushroom hat', 'Riesen-Blüte': 'Giant flower', 'Sternschnuppen-Schweif': 'Shooting star tail', 'Wolken-Schweif': 'Cloud tail', 'Engelsflügel': 'Angel wings', 'Drachenflügel': 'Dragon wings', 'Schmetterlingsflügel': 'Butterfly wings', 'Feuerflügel': 'Fire wings', 'Pfauenfächer': 'Peacock fan', Kristallzacken: 'Crystal spikes', 'Extra-langer Schwanz': 'Extra long tail', 'Drei Schwänze': 'Three tails', Flammenschwanz: 'Flame tail', 'Mega-Mähne': 'Mega mane', Stachelfrisur: 'Spiky hair', Lockenpracht: 'Big curls', Federhaube: 'Feather crest', 'Tukan-Schnabel': 'Toucan beak', Adlerschnabel: 'Eagle beak', 'Säbelzähne': 'Sabre teeth', 'Widderhörner': 'Ram horns', Kristallhorn: 'Crystal horn', Riesengeweih: 'Giant antlers', Elfenohren: 'Elf ears',
+    'Fleck ums Auge': 'Eye patch', 'zweifarbiges Gesicht': 'two-coloured face', 'Blitz auf der Backe': 'Lightning on the cheek', 'Herz auf der Backe': 'Heart on the cheek', 'Mond auf der Stirn': 'Moon on the forehead', 'Flügelchen': 'Little wings', 'Löwenmähne': 'Lion mane', 'Feenflügel': 'Fairy wings',
+    Goldschein: 'Golden glow', Eisschein: 'Icy glow', Rosaschein: 'Pink glow', Regenbogenschein: 'Rainbow glow', Funkenwirbel: 'Swirling sparks', 'Herzchen-Wolke': 'Cloud of hearts', Sternenkranz: 'Ring of stars', Flammenkranz: 'Ring of flames',
+    'Fell-Tolle': 'Quiff', Locke: 'Curl', 'Wuschel-Kamm': 'Fluffy crest', Flauschbacken: 'Fluffy cheeks', 'Stern auf der Stirn': 'Star on the forehead', Sommersprossen: 'Freckles', Flecken: 'Spots', Streifen: 'Stripes', 'weisse Söckchen': 'White socks', Glitzerfell: 'Glitter fur',
+    // abilities and special moves
+    'Blümchen-Spur': 'Flower trail', 'Pilze ploppen': 'Popping mushrooms', 'Kristalle wachsen': 'Growing crystals', 'Feuer-Fussspuren': 'Fiery footprints', 'Glitzer-Pfoten': 'Glitter paws', 'Blätterwirbel': 'Swirling leaves', Funkenspur: 'Trail of sparks', 'Herzchen-Spur': 'Trail of hearts', 'Musik-Spur': 'Trail of music', Seifenblasen: 'Soap bubbles', 'Schneegestöber': 'Snow flurry', 'Regenbogen-Spur': 'Rainbow trail', 'Blitz vom Himmel': 'Lightning from the sky', Sternschnuppen: 'Shooting stars', 'Schmetterlinge folgen': 'Followed by butterflies', 'eigene Regenwolke': 'Its own rain cloud',
+    Regenbogenflug: 'Rainbow flight', Feuerkreis: 'Circle of fire', Sturzflug: 'Nosedive', Fuchsfeuer: 'Foxfire', Schneestampfer: 'Snow stomp', Riesenwelle: 'Giant wave', 'Hasensprung-Flug': 'Hop and fly', 'Mäuselsprung': 'Mouse pounce', 'Vorwärtssalto': 'Front flip', 'Stöckchen holen': 'Fetch the stick', Riesensprung: 'Giant leap', 'Kugel-Roller': 'Rolling ball', 'Futter waschen': 'Wash the food', Purzelbaum: 'Somersault', 'Wache stehen': 'Keep watch', 'Nuss vergraben': 'Bury a nut', 'Backen stopfen': 'Stuff the cheeks', 'Flitz-Zickzack': 'Zigzag dash', Regenbogensprung: 'Rainbow jump', 'Auf dem Rücken treiben': 'Float on its back', Zungenschlag: 'Tongue flick', 'Blubber-Lachen': 'Bubbly laugh', 'Liegestütze': 'Push-ups', Farbwechsel: 'Colour change', 'Feuer spucken': 'Breathe fire', 'Kopf drehen': 'Turn the head', Bauchrutscher: 'Belly slide', 'Quak-Flatter': 'Quack and flap', Plappern: 'Chatter', 'Schwänzeltanz': 'Waggle dance', 'Glückskäfer': 'Lucky bug', 'Flügelglanz': 'Shiny wings', 'Bocksprünge': 'Leaps and bounds', 'Galopp-Runde': 'Gallop round', 'Kuschel-Nickerchen': 'Cuddly nap', 'Zeitlupen-Winken': 'Slow-motion wave', Klatschen: 'Clapping', 'Holz knabbern': 'Gnaw wood', 'Flamingo-Ballett': 'Flamingo ballet', Ultraschall: 'Ultrasound', 'Schwirr-Stopp': 'Hover and stop', 'Brüllen': 'Roar',
+    // speech bubbles
+    'Hallo!': 'Hello!', 'Ämtli!': 'Chores!', 'Super!': 'Great!', 'Huhu!': 'Hoo-hoo!', 'Quak!': 'Quack!', 'Wiehee!': 'Neigh!', 'Buh!': 'Boo!', 'Los!': 'Go!', 'ROAAR!': 'ROAAR!', 'Ich komme!': 'Here I come!', 'Gefunden!': 'Found you!',
+    // food
+    Apfel: 'Apple', Beeren: 'Berries', Fisch: 'Fish', Knochen: 'Bone', Karotte: 'Carrot', Bambus: 'Bamboo', Nuss: 'Nut', 'Körner': 'Seeds', 'Käse': 'Cheese', Grille: 'Cricket', Wurm: 'Worm', Chili: 'Chilli', Nektar: 'Nectar', Blatt: 'Leaf', Zweig: 'Twig', Garnele: 'Shrimp', Fleisch: 'Meat',
+    // favourite places
+    Wiese: 'Meadow', Blumen: 'Flowers', Napf: 'Food bowl', Nest: 'Nest', Teichrand: 'Pond bank', Teich: 'Pond', Baum: 'Tree', Stein: 'Sunny stone', 'Hügel': 'Sand hill', Dach: 'Roof', Pfosten: 'Fence post', Ast: 'Branch', Flug: 'In the air', Treffen: 'With friends',
+    // care messages
+    Hunger: 'Hunger', Durst: 'Thirst', Energie: 'Energy', Laune: 'Mood', '+ Satt 🍎': '+ Full 🍎', '+ Durst gelöscht 💧': '+ Not thirsty 💧', 'ENERGIE VOLL! ⚡': 'FULL ENERGY! ⚡', 'Wieder fröhlich!': 'Happy again!', Wachstum: 'growth', 'Eine ganze Stufe!': 'A whole step!', 'Neue Farbe gewählt!': 'New colour!', 'Wunsch-Ei!': 'Wish egg!', 'Ganzer Baum sichtbar!': 'You see the whole tree!', 'Verwandelt!': 'Transformed!', 'Pille bereit – jetzt ⭐ Entwickeln!': 'Pill ready – now ⭐ evolve!', 'Spezialfarbe!': 'Special colour!', 'Ist jetzt ein Jungtier!': 'It is a young animal now!', 'Ist jetzt gross!': 'It is grown up now!', 'Geschlüpft!': 'Hatched!', '+ Laune 😄': '+ Mood 😄', 'Glänzt! ✨': 'Shiny! ✨', 'Sauber! 🫧': 'Clean! 🫧', 'Ausgeschlafen ⚡': 'Well rested ⚡', 'Entwickelt!': 'Evolved!',
+  };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  // "Leucht-Wellen-Fuchs II", "Kristallfell-Katze", "Silberfuchs · Locke" – null when it is not a name from the tree
+  const form = (s) => {
+    const num = /^(.*) (II|III|IV|\d+)$/.exec(s); if (num) { const b = form(num[1]); return b && `${b} ${num[2]}`; }
+    const dot = s.split(' · '); if (dot.length === 2 && has(COLOURS, dot[0]) && has(TEXT, dot[1])) return `${COLOURS[dot[0]]} · ${TEXT[dot[1]]}`;
+    if (has(COLOURS, s)) return COLOURS[s];
+    if (s.startsWith('Leucht-')) { const b = form(s.slice(7)); return b && `Glowing ${b}`; }
+    const i = s.lastIndexOf('-'); if (i < 1 || !has(ANIMALS, s.slice(i + 1))) return null;
+    const first = s.slice(0, i), animal = ANIMALS[s.slice(i + 1)]; if (has(WORDS, first)) return `${WORDS[first]} ${animal}`;
+    const coat = /^(.+)(fell|feder|haut)$/.exec(first); return coat && has(SKINS, coat[1]) ? `${SKINS[coat[1]]}-${COAT[coat[2]]} ${animal}` : null;
+  };
+  // known = true: the text has an English form (the tests use this to find gaps)
+  const find = (s) => (has(TEXT, s) ? TEXT[s] : has(ANIMALS, s) ? ANIMALS[s] : form(s) || (has(SKINS, s) ? SKINS[s] : null));
+  const tr = (s) => { if (window.__fpLang !== 'en' || s == null) return s; const e = find(String(s)); return e == null ? s : e; };
+  window.FPEN = { tr, find };
+})();
+
 // Ämtli-Tierchen v4: one shared pattern for all animals (front view like the avatars, big head, slim body).
 // window.P4 = { LIST, BY, svg(kind, stage, mood, opt), egg(kind), CSS }   opt: { body: 'sit'|'stand', shiny, view }
 // viewBox 0 0 100 100, ground at y = 95. Everything is drawn at "gross" size and scaled per stage.
@@ -1403,7 +1455,7 @@
     cls(list, T, F) { const c = 'mv ' + (list || ''); if (this.el.className !== c) this.el.className = c; if (T) this.el.style.setProperty('--T', (T / this.sc.speed).toFixed(3) + 's'); if (F) this.el.style.setProperty('--F', (F / this.sc.speed).toFixed(3) + 's'); }
     say(t) { this.label = t; }
     zzz(on, x, y) { if (this._z) { this._z.remove(); this._z = null; } if (!on) return; const e = document.createElement('i'); e.className = 'zzz'; e.innerHTML = '<b>z</b><b>z</b><b>Z</b>'; if (x != null) { e.style.cssText = `left:${x}px;top:${y}px;z-index:4400;font-size:${Math.max(9, 18 * (this.sc.geo.fxk || 1))}px`; e.classList.add('abs'); this.sc.sc.appendChild(e); } else this.el.appendChild(e); this._z = e; }
-    bubble(txt, secs) { const b = document.createElement('i'); b.className = 'mvb'; b.textContent = txt; this.el.appendChild(b); setTimeout(() => b.remove(), (secs || 1.6) * 1000 / this.sc.speed); }
+    bubble(txt, secs) { const b = document.createElement('i'); b.className = 'mvb'; b.textContent = window.FPEN ? window.FPEN.tr(txt) : txt; this.el.appendChild(b); setTimeout(() => b.remove(), (secs || 1.6) * 1000 / this.sc.speed); }
     tick(dt) {
       if (!this.cur) { if (!this.q.length) this.plan(); this.cur = this.q.shift(); this.pivot = ''; if (this.cur && this.cur.start) this.cur.start(this); if (this.cur && this.cur.label) this.say(this.cur.label); }
       const AB2 = this.var && this.var.ability && ABIL[this.var.ability];
@@ -2350,6 +2402,7 @@
 /* Family Planer – development tree per pet (design draft, round 9).
    Egg -> Baby -> Young (the child picks a colour) -> Adult (the child picks a look). 3 x 3 = 9 different adults per animal. */
 (() => {
+  const E = (s) => (window.FPEN ? window.FPEN.tr(s) : s);  // shown texts: English when the planner runs in English
   // colour of the young animal: name + palette override (first one is always the natural colour)
   const COL = {
     fuchs: [['Rotfuchs', {}], ['Silberfuchs', { c: '#8E96A3', tipC: '#fff' }], ['Polarfuchs', { c: '#F2F4F6', b: '#fff', earIn: '#9AA3AD', legC: '#C9D1DA', armC: '#C9D1DA' }]],
@@ -2472,7 +2525,7 @@
     return ei(cols.map(([cn, p], i) => { const th = uthI(i, themeOf(k, cn, i)); const th2 = i < 2 ? uth(themeOf(k, 'x', i + 3)) : th; const t1 = pick(TRAITS), t2 = pick(TRAITS);
       return n('baby', 'baby', { pal: p, theme: th }, cn, [n('jung', 'jung', { pal: p, deco: [t1] }, `${cn} · ${P4.TRAIT_TXT[t1]}`, line(th, { pal: p, deco: [t1] }, 3, false)), ...(i < 2 ? [n('jung', 'jung', { pal: p, deco: [t2] }, `${cn} · ${P4.TRAIT_TXT[t2]}`, line(th2, { pal: p, deco: [t2] }, 3, false))] : [])]); }));
   };
-  const feat = (nd) => { const P4 = window.P4; const f = [nd.skin && 'Spezialfarbe ' + P4.SKIN[nd.skin][0], nd.aura && P4.AURA_TXT[nd.aura], ...(nd.morph || []).map((m) => P4.MORPH_TXT[m]), ...(nd.under || []).map((u) => P4.UNDER_TXT[u]), ...(nd.back || []).map((b) => P4.BACK_TXT[b]), ...(nd.deco || []).map((d) => P4.TRAIT_TXT[d] || ({ hoernchen: 'Hörnchen', geweih: 'Geweih', einhornhorn: 'Horn' })[d])].filter(Boolean); if (nd.ability && window.FPMOTION && window.FPMOTION.ABIL[nd.ability]) f.unshift('⚡ Fähigkeit: ' + window.FPMOTION.ABIL[nd.ability].n); const fu = [...new Set(f)]; return fu.length ? `<span class="chips2">${fu.map((x) => `<i>${x}</i>`).join('')}</span>` : ''; };
+  const feat = (nd) => { const P4 = window.P4; const f = [nd.skin && `${E('Spezialfarbe')} ${E(P4.SKIN[nd.skin][0])}`, nd.aura && E(P4.AURA_TXT[nd.aura]), ...(nd.morph || []).map((m) => E(P4.MORPH_TXT[m])), ...(nd.under || []).map((u) => E(P4.UNDER_TXT[u])), ...(nd.back || []).map((b) => E(P4.BACK_TXT[b])), ...(nd.deco || []).map((d) => E(P4.TRAIT_TXT[d] || ({ hoernchen: 'Hörnchen', geweih: 'Geweih', einhornhorn: 'Horn' })[d]))].filter(Boolean); if (nd.ability && window.FPMOTION && window.FPMOTION.ABIL[nd.ability]) f.unshift(`${E('⚡ Fähigkeit:')} ${E(window.FPMOTION.ABIL[nd.ability].n)}`); const fu = [...new Set(f)]; return fu.length ? `<span class="chips2">${fu.map((x) => `<i>${x}</i>`).join('')}</span>` : ''; };
   const look = (nd) => ({ pal: nd.pal, deco: nd.deco, under: nd.under, back: nd.back, skin: nd.skin, aura: nd.aura, morph: nd.morph, ability: nd.ability });
   const endForms = (k) => { const out = []; const walk = (nd) => { if (!nd.kids.length) out.push(nd); nd.kids.forEach(walk); }; walk(tree(k)); return out; };
   const leaves = (t) => t.kids.length ? t.kids.reduce((a, c) => a + leaves(c), 0) : 1;
@@ -2501,15 +2554,15 @@
     let sel = o.sel || (() => { const p = o.pet ? pathOf(t, o.pet) : []; let c = nodeAt(t, p); while (c.kids.length) { p.push(c.kids.length - 1); c = c.kids[c.kids.length - 1]; } return p; })();
     const onPath = (p) => p.length <= sel.length && p.every((v, i) => sel[i] === v);
     const x = (col) => col * CW + NS / 2; const head = o.small ? 0 : 36;
-    // fog: everything after column o.fog is a secret silhouette (the Weitblick-Kristall lifts it for 1 hour)
+    // fog: everything after column o.fog is a secret silhouette (the Weitblick-Kristall lifts it for good)
     const hid = (col) => o.fog != null && col > o.fog; const SIL = 'style="display:block;width:100%;height:100%;filter:brightness(0);opacity:.5"';
     const draw = () => {
       let leaf = t; sel.forEach((i) => { leaf = leaf.kids[i]; });
       const W = maxCol * CW + NS; const ecol = { form: '#B58CFF', legende: '#FFD34D', schein: '#7FE3FF', farbe: '#F5C542' };
-      host.innerHTML = `<div class="tx"><div class="tg" style="width:${W}px;height:${H + head}px">${o.small ? '' : COLS.slice(0, maxCol + 1).map((c, i) => `<div class="th" style="left:${x(i) - CW / 2}px;width:${CW}px"><b>${c}</b><small>${COLREQ[i]}</small></div>`).join('')}
+      host.innerHTML = `<div class="tx"><div class="tg" style="width:${W}px;height:${H + head}px">${o.small ? '' : COLS.slice(0, maxCol + 1).map((c, i) => `<div class="th" style="left:${x(i) - CW / 2}px;width:${CW}px"><b>${E(c)}</b><small>${E(COLREQ[i])}</small></div>`).join('')}
         <svg width="${W}" height="${H}" class="tl" style="top:${head}px">${edges.map(([c0, y0, c1, y1, p, kd]) => `<path d="M${x(c0) + NS / 2 - 2} ${y0} C${x(c0) + CW / 2 + 6} ${y0} ${x(c1) - CW / 2 - 6} ${y1} ${x(c1) - NS / 2 + 2} ${y1}" fill="none" stroke="${onPath(p) ? '#69C350' : ecol[kd] ? ecol[kd] + '55' : '#39414f'}" stroke-width="${onPath(p) ? 2.6 : 1.6}" ${kd === 'form' || kd === 'legende' ? 'stroke-dasharray="4 3"' : ''}/>`).join('')}</svg>
-        ${nodes.map(({ nd, col, y, path }) => `<button class="tn k-${hid(col) ? 'fog' : nd.kind} ${onPath(path) ? 'on' : ''}" data-p="${path.join('.')}" style="left:${x(col) - NS / 2}px;top:${y - NS / 2 + head}px;width:${NS}px;height:${NS}px" title="${hid(col) ? '??? – noch geheim' : nd.name + ' – ' + (REQ[nd.kind] || '')}">${nd.st === 'ei' ? P4.egg(k) : `<span ${hid(col) ? SIL : 'style="display:block;width:100%;height:100%"'}>${P4.svg(k, nd.st, 'froh', { noShadow: 1, ...(hid(col) ? {} : look(nd)), aura: !hid(col) && (nd.kind === 'schein' || nd.kind === 'legende') ? nd.aura : undefined })}</span>`}${BADGE[nd.kind] && !o.small && !hid(col) ? `<span class="bdg">${BADGE[nd.kind][0]}</span>` : ''}</button>`).join('')}</div>
-        ${!o.small && o.fog != null && sel.length > o.fog ? `<div class="tf"><span ${SIL}>${P4.svg(k, 'gross', 'froh', { noShadow: 1 })}</span><small><b>??? – noch geheim</b><span class="rq">Mit dem <b>Weitblick-Kristall</b> siehst du 1 Stunde lang den ganzen Baum.</span></small></div>` : o.small ? `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}</div>` : `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}<small><b>${leaf.name}</b>${BADGE[leaf.kind] ? `<span class="kb k-${leaf.kind}">${BADGE[leaf.kind][0]} ${BADGE[leaf.kind][1]}</span>` : ''}${feat(leaf)}<span class="rq">So bekommt man es: <b>${REQ[leaf.kind] || ''}</b></span></small></div>`}</div>`;
+        ${nodes.map(({ nd, col, y, path }) => `<button class="tn k-${hid(col) ? 'fog' : nd.kind} ${onPath(path) ? 'on' : ''}" data-p="${path.join('.')}" style="left:${x(col) - NS / 2}px;top:${y - NS / 2 + head}px;width:${NS}px;height:${NS}px" title="${hid(col) ? E('??? – noch geheim') : `${E(nd.name)} – ${E(REQ[nd.kind] || '')}`}">${nd.st === 'ei' ? P4.egg(k) : `<span ${hid(col) ? SIL : 'style="display:block;width:100%;height:100%"'}>${P4.svg(k, nd.st, 'froh', { noShadow: 1, ...(hid(col) ? {} : look(nd)), aura: !hid(col) && (nd.kind === 'schein' || nd.kind === 'legende') ? nd.aura : undefined })}</span>`}${BADGE[nd.kind] && !o.small && !hid(col) ? `<span class="bdg">${BADGE[nd.kind][0]}</span>` : ''}</button>`).join('')}</div>
+        ${!o.small && o.fog != null && sel.length > o.fog ? `<div class="tf"><span ${SIL}>${P4.svg(k, 'gross', 'froh', { noShadow: 1 })}</span><small><b>${E('??? – noch geheim')}</b><span class="rq">${E('Mit dem <b>Weitblick-Kristall</b> siehst du den ganzen Baum – für immer.')}</span></small></div>` : o.small ? `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}</div>` : `<div class="tf">${P4.svg(k, 'gross', 'freut', { noShadow: 1, ...look(leaf) })}<small><b>${E(leaf.name)}</b>${BADGE[leaf.kind] ? `<span class="kb k-${leaf.kind}">${BADGE[leaf.kind][0]} ${E(BADGE[leaf.kind][1])}</span>` : ''}${feat(leaf)}<span class="rq">${E('So bekommt man es:')} <b>${E(REQ[leaf.kind] || '')}</b></span></small></div>`}</div>`;
       host.querySelectorAll('.tn').forEach((b) => b.addEventListener('click', () => { const p = b.dataset.p ? b.dataset.p.split('.').map(Number) : []; let c = t; p.forEach((i) => { c = c.kids[i]; }); while (c.kids.length) { p.push(0); c = c.kids[0]; } sel = p; draw(); }));
     };
     draw();
@@ -2591,6 +2644,7 @@
 /* Family Planer – care animations in the front view (design draft, round 15): feeding, drinking, treats, energy drink,
    pills, growing up, hatching, playing, brushing, bathing. Used by the animation page and by the GUI popups. */
 (() => {
+  const E = (s) => (window.FPEN ? window.FPEN.tr(s) : s);  // shown texts: English when the planner runs in English
   const P4 = window.P4; const IC = window.FPICO; const rnd = (a, b) => a + Math.random() * (b - a);
   const CSS = `.care{position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 115%,#4f9a3f 0 30%,#2b4a2a 31%,#16241a 70%);aspect-ratio:4/3;width:100%}
   .care .pet{position:absolute;left:50%;bottom:6%;width:62%;transform:translateX(-50%);transform-origin:50% 100%}.care .pet svg{width:100%;height:auto;display:block;overflow:visible}
@@ -2605,20 +2659,20 @@
   class Care {
     constructor(host, k, stage, o) {
       this.o = o || {}; this.k = k; this.st = stage || 'gross'; this.mood = this.o.mood || 'froh'; this.look = this.o.look || {}; this.v = { hunger: 45, durst: 50, energie: 60, laune: 55, ...(this.o.v || {}) };
-      host.classList.add('care'); host.innerHTML = `<div class="bars">${BARS.map(([b, i, c, n]) => `<div class="bar">${i}<small class="bn">${n}</small><i><b data-b="${b}" style="background:${c}"></b></i></div>`).join('')}</div><div class="pet"></div><div class="flash"></div><div class="msg"></div>`;
+      host.classList.add('care'); host.innerHTML = `<div class="bars">${BARS.map(([b, i, c, n]) => `<div class="bar">${i}<small class="bn">${E(n)}</small><i><b data-b="${b}" style="background:${c}"></b></i></div>`).join('')}</div><div class="pet"></div><div class="flash"></div><div class="msg"></div>`;
       if (this.o.noBars) host.querySelector('.bars').style.display = 'none';
       this.h = host; this.pet = host.querySelector('.pet'); this.draw(); this.bars(); this.busy = false;
     }
     draw(mood) { if (mood) this.mood = mood; this.pet.innerHTML = this.st === 'ei' ? P4.egg(this.k) : P4.svg(this.k, this.st, this.mood, { noShadow: 1, noBowl: 1, ...this.look }); }
     bars() { this.h.querySelectorAll('[data-b]').forEach((b) => { b.style.width = Math.max(4, Math.min(100, this.v[b.dataset.b])) + '%'; }); }
     add(b, n) { this.v[b] = Math.min(100, this.v[b] + n); this.bars(); }
-    fx(txt, x, y, o) { const p = o || {}; const e = document.createElement('div'); e.className = 'fx'; e.textContent = txt; e.style.left = x + '%'; e.style.top = y + '%'; e.style.fontSize = (p.size || 15) + 'px'; this.h.appendChild(e);
+    fx(txt, x, y, o) { const p = o || {}; const e = document.createElement('div'); e.className = 'fx'; e.textContent = E(txt); e.style.left = x + '%'; e.style.top = y + '%'; e.style.fontSize = (p.size || 15) + 'px'; this.h.appendChild(e);
       e.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-10px) scale(1.1)', opacity: 1, offset: .2 }, { transform: `translate(calc(-50% + ${p.dx || 0}px),${p.dy || -60}px) scale(1)`, opacity: 0 }], { duration: p.dur || 1400, easing: 'ease-out' }).onfinish = () => e.remove(); }
     item(key, to) { const e = document.createElement('div'); e.className = 'it'; e.innerHTML = IC.icoB(key, 60); this.h.appendChild(e); const t = to || [50, 52];
       const a = e.animate([{ left: '8%', bottom: '8%', transform: 'scale(.6) rotate(0)' }, { left: ((8 + t[0]) / 2) + '%', bottom: '62%', transform: 'scale(1) rotate(-20deg)', offset: .5 }, { left: (t[0] - 7) + '%', bottom: (100 - t[1] - 8) + '%', transform: 'scale(.5) rotate(20deg)', opacity: 1, offset: .92 }, { left: (t[0] - 7) + '%', bottom: (100 - t[1] - 8) + '%', transform: 'scale(.1)', opacity: 0 }], { duration: 1000, easing: 'cubic-bezier(.3,.7,.4,1)' }); return new Promise((r) => { a.onfinish = () => { e.remove(); r(); }; }); }
     pa(frames, ms) { return new Promise((r) => { this.pet.animate(frames, { duration: ms, easing: 'ease-in-out' }).onfinish = r; }); }
     chew(n) { const f = []; for (let i = 0; i < n; i++) f.push({ transform: 'translateX(-50%) scale(1,1)' }, { transform: 'translateX(-50%) scale(1.04,.95)' }); f.push({ transform: 'translateX(-50%)' }); return this.pa(f, n * 260); }
-    msg(t) { const m = this.h.querySelector('.msg'); m.textContent = t; m.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 2200 }); }
+    msg(t) { const m = this.h.querySelector('.msg'); m.textContent = E(t); m.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .2 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 2200 }); }
     flash(ms) { this.h.querySelector('.flash').animate([{ opacity: 0 }, { opacity: .95, offset: .4 }, { opacity: 0 }], { duration: ms || 700 }); }
     sparkle(n, ch) { for (let i = 0; i < n; i++) setTimeout(() => this.fx(ch || '✨', rnd(25, 75), rnd(25, 70), { dy: -rnd(30, 70), dx: rnd(-30, 30), size: rnd(12, 20) }), i * 70); }
     async run(kind) {
@@ -2631,13 +2685,13 @@
         if (kind === 'happy') { this.draw('sauer'); await new Promise((r) => setTimeout(r, 600)); await this.item('happy'); await this.chew(2); this.flash(500); this.draw('freut'); this.add('laune', 100); ['🌈', '💗', '⭐', '😊', '🎉'].forEach((c, i) => setTimeout(() => this.fx(c, rnd(30, 70), rnd(30, 60), { size: 22 }), i * 120)); this.msg('Wieder fröhlich!'); await this.pa([{ transform: 'translateX(-50%) rotate(0)' }, { transform: 'translateX(-50%) rotate(-10deg) translateY(-8%)' }, { transform: 'translateX(-50%) rotate(10deg) translateY(-8%)' }, { transform: 'translateX(-50%)' }], 900); }
         if (kind.startsWith('wachs_')) { const g = { wachs_s: [15, 1.05, 3], wachs_m: [30, 1.1, 5], wachs_l: [60, 1.16, 8] }[kind]; await this.item(kind); await this.chew(2); this.draw('stolz');
           for (let i = 0; i < g[2]; i++) setTimeout(() => this.fx('⬆', rnd(30, 70), rnd(45, 70), { dy: -rnd(40, 70), size: rnd(14, 22) }), i * 110);
-          await this.pa([{ transform: 'translateX(-50%) scale(1)' }, { transform: `translateX(-50%) scale(${g[1]})`, offset: .45 }, { transform: `translateX(-50%) scale(${g[1]})`, offset: .7 }, { transform: 'translateX(-50%) scale(1)' }], 1300); this.draw('freut'); this.msg(`+${g[0]} Wachstum`); this.sparkle(g[2], '🌱'); }
+          await this.pa([{ transform: 'translateX(-50%) scale(1)' }, { transform: `translateX(-50%) scale(${g[1]})`, offset: .45 }, { transform: `translateX(-50%) scale(${g[1]})`, offset: .7 }, { transform: 'translateX(-50%) scale(1)' }], 1300); this.draw('freut'); this.msg(`+${g[0]} ${E('Wachstum')}`); this.sparkle(g[2], '🌱'); }
         if (kind === 'sternenstein') { this.h.style.transition = 'background .8s'; const bg = this.h.style.background; this.h.style.background = 'radial-gradient(circle at 50% 30%,#3a2f6e,#0d0f14 75%)'; await this.item('sternenstein', [50, 30]); for (let i = 0; i < 10; i++) setTimeout(() => this.fx('✦', rnd(15, 85), rnd(10, 40), { size: rnd(10, 18) }), i * 90);
           await this.pa([...Array(8)].map((_, i) => ({ transform: `translateX(-50%) translateY(${-i * 1.5}%)`, filter: `drop-shadow(0 0 ${i * 3}px #9fe6ff)` })), 1000); this.h.style.background = bg; await this.evolve(this.st === 'baby' ? 'jung' : 'gross', this.o.next || { morph: ['engelsfluegel'], aura: 'sterne' }, 'Eine ganze Stufe!'); }
         if (kind === 'regenbogenfeder') { await this.item('regenbogenfeder', [50, 40]); const cs = ['#FF6B6B', '#FFD34D', '#7CD06A', '#5EC3EC', '#B58CFF']; for (let i = 0; i < 18; i++) setTimeout(() => { const a = i / 18 * 6.28; this.fx('●', 50 + Math.cos(a) * 30, 50 + Math.sin(a) * 26, { size: 12 }); const l = this.h.lastChild; if (l) l.style.color = cs[i % 5]; }, i * 60);
           await new Promise((r) => setTimeout(r, 1200)); await this.evolve(this.st, { ...this.look, skin: 'regenbogen' }, 'Neue Farbe gewählt!'); }
         if (kind === 'traumkristall') { await this.item('traumkristall', [50, 35]); this.flash(600); this.msg('Wunsch-Ei!'); for (let i = 0; i < 8; i++) setTimeout(() => this.fx('💗', rnd(25, 75), rnd(25, 65), { dy: -rnd(30, 60) }), i * 120); await new Promise((r) => setTimeout(r, 1400)); this.k = this.o.wish || 'koala'; this.look = {}; this.busy = false; await this.run('schluepfen'); this.busy = true; }
-        if (kind === 'weitblick') { await this.item('weitblick', [50, 30]); for (let i = 0; i < 12; i++) setTimeout(() => this.fx(['✦', '👁', '✨'][i % 3], rnd(15, 85), rnd(15, 75), { size: rnd(12, 20) }), i * 90); this.flash(500); this.draw('freut'); this.msg('Ganzer Baum sichtbar – 1 Stunde!'); }
+        if (kind === 'weitblick') { await this.item('weitblick', [50, 30]); for (let i = 0; i < 12; i++) setTimeout(() => this.fx(['✦', '👁', '✨'][i % 3], rnd(15, 85), rnd(15, 75), { size: rnd(12, 20) }), i * 90); this.flash(500); this.draw('freut'); this.msg('Ganzer Baum sichtbar!'); }
         if (kind === 'zauberspiegel') { await this.item('zauberspiegel', [50, 35]); await this.pa([...Array(8)].map((_, i) => ({ transform: `translateX(-50%) scaleX(${i % 2 ? -1 : 1})` })), 1200); await this.evolve(this.st, this.o.other || { ...this.look, skin: 'kristall' }, 'Verwandelt!'); }
         if (kind === 'entwpille') { await this.item('glitzerpille'); await this.chew(2); this.draw('stolz'); this.sparkle(8, '✨'); this.msg('Pille bereit – jetzt ⭐ Entwickeln!'); }
         if (kind === 'pille') { await this.item('glitzerpille'); await this.chew(2); await this.evolve(this.st, this.o.next || { skin: 'gold' }, 'Spezialfarbe!'); }
@@ -3403,8 +3457,9 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
   let LAND=[['PFOTANIEN','3 Pfötli','🐾','#ffcc80'],['MANGO-MANGO','5 Mangos','🥭','#fff59d'],['WOLKENHAIN','2 Wolken','☁️','#b3e5fc'],['BRRR-LAND','1 Eiszapfen','❄️','#e1f5fe'],['SANDKORNIEN','7 Körner','🐫','#ffe0b2'],['KOKOSIEN','4 Nüsse','🥥','#c8e6c9'],['VULKANIEN','9 Funken','🌋','#ffccbc'],['DRACHENTAL','1 Schuppe','🐉','#d1c4e9'],['INSEL TIKI','6 Muscheln','🗿','#b2dfdb'],['PAPAGEIEN','8 Federn','🦜','#f8bbd0']];
   const STAMP={ort:'Ort-Marke mit dem Tierchen',exotisch:'Marke aus einem Fantasie-Land',dreieck:'Dreieck-Marke',rund:'Runde Marke',doppel:'Zwei Marken',gold:'Goldmarke (selten)',fehldruck:'Fehldruck, Tier steht Kopf (sehr selten)'};
   const PMK={rund:'Rundstempel',kasten:'Luftpost-Kasten',express:'EXPRESS',pfote:'Pfoten-Stempel'};
+  let SOUTH=false;
   function cardStyle(c){if(c.style)return c.style;const rare=R();const st={paper:wpick([['creme',30],['kraft',14],['kariert',14],['rosa',12],['nacht',12],['alt',18]]),border:wpick([['luftpost',34],['zacken',16],['tape',16],['sterne',12],['punkte',12],['winter',10]]),stamp:wpick([['ort',30],['exotisch',30],['dreieck',14],['rund',12],['doppel',10],['gold',3],['fehldruck',1.5]]),pm:wpick([['rund',45],['kasten',20],['express',15],['pfote',20]]),sticker:R()<.45&&(c.frame==='klassisch'||c.frame==='zack'),trace:R()<.7,land:pick(LAND)};
-   if(st.border==='winter'&&![11,0,1].includes(new Date().getMonth()))st.border='luftpost';if(rare<.04){st.border='glitzer';st.rare=1}if(st.stamp==='gold'||st.stamp==='fehldruck')st.rare=1;c.style=st;return st}
+   if(st.border==='winter'&&!(SOUTH?[5,6,7]:[11,0,1]).includes(new Date().getMonth()))st.border='luftpost';if(rare<.04){st.border='glitzer';st.rare=1}if(st.stamp==='gold'||st.stamp==='fehldruck')st.rare=1;c.style=st;return st}
   const holes=(w,h,bg)=>[...Array(Math.round(w/7.75))].map((_,i)=>`<circle cx="${4+i*7.75}" cy="0" r="2.2" fill="${bg}"/><circle cx="${4+i*7.75}" cy="${h}" r="2.2" fill="${bg}"/>`).join('')+[...Array(Math.round(h/7.8))].map((_,i)=>`<circle cx="0" cy="${3+i*7.8}" r="2.2" fill="${bg}"/><circle cx="${w}" cy="${3+i*7.8}" r="2.2" fill="${bg}"/>`).join('');
   function stampSvg(c,x,y,st){const P=PAPER[st.paper];const bg=P.bg[0];const col=['#ffe082','#b3e5fc','#c8e6c9','#f8bbd0','#d1c4e9'][Object.keys(ORT).indexOf(c.ort)];const [land,val,emo,lc]=st.land;
    const petImg=(x0,y0,w,flip)=>flip?`<g transform="rotate(180 ${x0+w/2} ${y0+w/2})">${nest(P4.svg(c.kind,'jung','freut',{noShadow:1}),x0,y0,w)}</g>`:nest(P4.svg(c.kind,'jung','freut',{noShadow:1}),x0,y0,w);
@@ -3470,7 +3525,7 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
     STAGE, fonts, ORTE: Object.keys(ORT),
     // o = { seed, ort, kind, step, name, kid, fund: [[emoji, name, 'souv'|'ruck'|'mat'], ...], portrait }
     svg(o) {
-      setLang(o.lang);
+      setLang(o.lang); SOUTH = !!o.south;
       seed = (Math.abs(o.seed | 0) % 2147483646) + 1;
       NAME[o.kind] = o.name || NAME[o.kind] || o.kind;
       const c = make({ ort: o.ort, kind: o.kind, stg: STAGE(o.step || 2), fund: o.fund && o.fund.length ? o.fund : null });
@@ -3480,4 +3535,4 @@ const picnic=`<path d="M44 160 L98 154 L104 166 L48 170Z" fill="#e53935"/><path 
   };
 })();
 
-window.FPPETS = { P4: window.P4, M: window.FPMOTION, HEADER: window.FPHEADER, WORLD: window.FPWORLD, TREE: window.FPTREE, ICO: window.FPICO, CARE: window.FPCARE, WHEEL: window.FPWHEEL, CSS: window.FPLIBCSS, PLANTS: window.FPPLANTS, CARD: window.FPCARD, GARDEN: window.FPGARDEN };
+window.FPPETS = { P4: window.P4, M: window.FPMOTION, HEADER: window.FPHEADER, WORLD: window.FPWORLD, EN: window.FPEN, TREE: window.FPTREE, ICO: window.FPICO, CARE: window.FPCARE, WHEEL: window.FPWHEEL, CSS: window.FPLIBCSS, PLANTS: window.FPPLANTS, CARD: window.FPCARD, GARDEN: window.FPGARDEN };

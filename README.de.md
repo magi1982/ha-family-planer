@@ -363,6 +363,8 @@ Der Planer nutzt das gemeinsame Design aller unserer Home-Assistant-Apps. Knöpf
 
 ## Saisons & Wetter
 
+**Wo ihr wohnt.** Der Planer liest den Standort von Home Assistant und weiss, ob ihr nördlich oder südlich vom Äquator wohnt. Auf der Südhalbkugel ist im Dezember Sommer und im Juli Winter – Kopfbild, Garten, Pflanzen, Laden, Postkarten und Extras richten sich danach. Feiertage behalten ihr Datum, Weihnachten ist dort also im Sommer. Von Hand geht es auch: *Einstellungen → Saisons & Wetter → Wo wohnt ihr?* Der Standort bleibt in Home Assistant.
+
 **Wetter-Szene.** Unter *Einstellungen → Saisons & Wetter* eine Wetter-Entität wählen – die Navigation wird zu einer kleinen, animierten Landschaft: Haus, Bäume, Wolken, Sonne oder Mond hinter Uhr und Knöpfen. Tag und Nacht richten sich nach der echten Sonne (`sun.sun`; ohne sie nach der Uhr), mit leuchtendem Himmel bei Sonnenuntergang und -aufgang und kleinen Gartenlichtern in der Nacht. Der *Nachtmodus* (standardmässig an) dunkelt den Planer nach Sonnenuntergang leicht ab und macht die Uhr grösser; ab und zu leuchtet ein Stern auf und eine Sternschnuppe fliegt vorbei. Zehn Wetterzustände (Sonne, teilweise bewölkt mit Regenbogen, Wolken, Regen, Starkregen, Gewitter, Schnee, Nebel, Wind, klare Nacht) und die Jahreszeit verändern das Bild – Blüten im Frühling, Grün im Sommer, orange Bäume und fallende Blätter im Herbst, kahle Bäume im Winter. Wind bewegt Bäume, Wolken und Kaminrauch; ab der *Sturm*-Schwelle (Standard 50 km/h) biegen sie sich richtig. Das aktuelle Wetter steht klein oben rechts. *Haus in der Szene*: das einfache Standard-Haus oder ein hohes Giebelhaus mit Pergola, angebauter Garage mit Milchglas-Geländer und Pool im Garten (im Winter abgedeckt, unter −5° mit Eiszapfen), dazu ein Garten mit grossem Apfelbaum, kleinem rotem Ahorn und einem Blumenbeet, das im Sommer weiss und violett blüht. Das Haus (oder die Strand- bzw. Fasnachtsszene) steht immer in der Mitte des Kopfbereichs. *Effekt-Stärke* (ruhig / normal / viel); „Bewegung reduzieren“ im Gerät schaltet alle Partikel aus.
 
 **Frost-Modus** (standardmässig an, *Einstellungen → Saisons & Wetter*): Fällt die Temperatur der gewählten Wetter-Entität auf *Gefroren ab* (Standard −1 °C, einstellbar −25 … 0 °C), gefriert die ganze Szene – Raureif auf Boden, Haus und Bäumen, gefrorene Pfützen und glitzernde Eiskristalle in der Luft. Ein eigener Sensor ist nicht nötig.
@@ -573,6 +575,12 @@ Beschreibung. Die Ämtli selbst werden direkt in der Ansicht **Ämtliplan** bear
 | Statistik: Personen vergleichen | an | Familien-Tabellen *Wer hat was gemacht?* und *Welche Ämtli – wer wie oft?* |
 | Statistik: „Da üben wir noch“ | an | am häufigsten vergessene Ämtli auf der eigenen Seite |
 
+**Saisons & Wetter** (*Einstellungen → Saisons & Wetter*; die anderen Einstellungen sind [oben](#saisons--wetter) erklärt)
+
+| Einstellung | Standard | Bedeutung |
+|---|---|---|
+| Wo wohnt ihr? | Automatisch | *Automatisch*: der Standort von Home Assistant · *Nordhalbkugel* oder *Südhalbkugel*: fest. Bestimmt Frühling, Sommer, Herbst und Winter |
+
 **Tierchen** (*Einstellungen → Tierchen*)
 
 | Einstellung | Standard | Bedeutung |
@@ -683,7 +691,7 @@ Drei zusätzliche To-do-Listen am Gerät *Family Planer* erlauben **Administrato
 
 **Sie sind standardmässig ausgeschaltet.** Einschalten unter *Einstellungen → Geräte & Dienste → Family Planer → Entitäten*. Nur **Administratoren** können Einträge hinzufügen, ändern oder löschen; alle anderen (z. B. ein Kinder-Tablet) können sie nur lesen. Weil ein Administrator in Home Assistant ohnehin alles ändern kann, wird hier keine Eltern-PIN verlangt. Aktionen aus Automationen und Skripten gelten als von einem Administrator eingerichtet.
 
-Jeder Eintrag ist ein **Titel** plus ein paar Zeilen `Schlüssel: Wert` in der **Beschreibung**. Schlüssel und Werte gehen auf Deutsch und Englisch; Zeilen, die der Planer in Klammern zeigt, z. B. `Wann: (bday)`, bleiben unverändert.
+Jeder Eintrag ist ein **Titel** plus ein paar Zeilen `Schlüssel: Wert` in der **Beschreibung**. Der Text erscheint in der Sprache des Planers. Schlüssel und Werte gehen auf Deutsch und Englisch; Zeilen, die der Planer in Klammern zeigt, z. B. `Wann: (bday)`, bleiben unverändert.
 
 *Extras* – Standard: Samstag, mittel, wer zuerst kommt.
 

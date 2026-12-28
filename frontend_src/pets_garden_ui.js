@@ -59,7 +59,6 @@
     const { esc, call, fmt, L, titleOf, modal, errMsg } = H;
     const T = (lang) => TX[lang === 'en' ? 'en' : 'de'];
     const gerr = (g, t, e) => g.err[String((e && e.code) || '').replace(/^pet_/, '')] || errMsg(t, e);
-    const seaOf = (iso) => { const m = Number(String(iso || '').slice(5, 7)) || new Date().getMonth() + 1; return m >= 3 && m <= 5 ? 'fruehling' : m <= 8 && m >= 6 ? 'sommer' : m >= 9 && m <= 11 ? 'herbst' : 'winter'; };
     const pic = (k, n) => {
       const G = L() && L().GARDEN; if (G && G.has(k)) return `<span class="gpic" style="width:${n}px;height:${n}px">${G.thing(k, n)}</span>`;
       const I = L() && L().ICO; if (I && I.ICO[k]) return I.icoB(k, n);
@@ -131,7 +130,7 @@
         return `<div class="gx">${this._treeTile(s, st)}${this._placesTile(st)}</div>${this._decoTile(st)}`;
       },
       _treeTile(s, st) {
-        const tr = st.tree; if (!st.tree_on || !tr) return ''; const g = this._gt(); const t = this._t(); const sea = seaOf(st.today);
+        const tr = st.tree; if (!st.tree_on || !tr) return ''; const g = this._gt(); const t = this._t(); const sea = (st.garden || {}).sea || 'sommer';
         const key = `${tr.stage}|${sea}`; const G = L() && L().GARDEN;
         if (G && !TREE_SVG.has(key)) TREE_SVG.set(key, treeFit(G.tree(tr.stage, sea, 260), tr.stage));
         const full = tr.next == null; const frac = full ? 1 : (tr.drops - tr.prev) / Math.max(1, tr.next - tr.prev);

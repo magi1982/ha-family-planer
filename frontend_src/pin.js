@@ -75,7 +75,11 @@
   const cached = (store) => { const c = tokens.get(store); return c && c.exp > Date.now() ? c.t : null; };
   const remember = (store, res) => { tokens.set(store, { t: res.token, exp: Date.now() + Math.max(60, (res.ttl || 600) - 60) * 1000 }); return res.token; };
 
-  async function change(store, ctx, msg) {
+  // callers without a language get the planner's own one
+  const withLang = (store, ctx) => ({ ...(ctx || {}), lang: (store.snap || {}).lang || (ctx || {}).lang });
+
+  async function change(store, ctx0, msg) {
+    const ctx = withLang(store, ctx0);
     let note = msg || T(ctx).start;
     for (;;) {
       const [old, neu, again] = await keypad(ctx, [{ title: T(ctx).old }, { title: T(ctx).neu }, { title: T(ctx).again }], note);
@@ -87,7 +91,8 @@
     }
   }
 
-  async function ensure(store, ctx) {
+  async function ensure(store, ctx0) {
+    const ctx = withLang(store, ctx0);
     const t = cached(store); if (t) return t;
     if (store.snap && store.snap.pin_default) return change(store, ctx);
     let note = '';

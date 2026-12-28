@@ -265,7 +265,7 @@ def _season_ok(df: dict[str, Any], d: date, ctx: dict[str, Any]) -> bool:
     if not s:
         return True
     if s.startswith("jz:"):
-        return cast("bool", seasons.jahreszeit(d) == s[3:])
+        return cast("bool", seasons.jahreszeit(d, bool(ctx.get("south"))) == s[3:])
 
     return cast("bool", ctx.get("vis") == s[4:])
 
