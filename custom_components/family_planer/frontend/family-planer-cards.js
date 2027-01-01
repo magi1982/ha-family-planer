@@ -1,5 +1,5 @@
 // Family Planer cards – built by frontend_src/build.py, do not edit
-window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.28.0'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
+window.fpLoadPets = () => window.__fpPetsP || (window.__fpPetsP = new Promise((res, rej) => { if (window.FPPETS) { res(window.FPPETS); return; } const s = document.createElement('script'); s.src = (window.FP_STATIC_BASE || '/family_planer_static') + '/family-planer-pets.js?v=0.28.1'; s.onload = () => res(window.FPPETS); s.onerror = () => { window.__fpPetsP = null; rej(new Error('pets')); }; document.head.appendChild(s); }));
 // ---------------------------------------------------------------------------------------------------------
 // The house in the header, built from parts (house builder). The settings choose the parts; today's house is the
 // default and is drawn exactly as before (a test compares the markup for hundreds of situations).
@@ -7934,10 +7934,10 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
   if (window.FPPIN) return;
   const TXT = {
     de: { unlock: 'Eltern-PIN', old: 'Aktuelle PIN', neu: 'Neue PIN (4–8 Ziffern)', again: 'Neue PIN wiederholen', ok: 'OK', cancel: 'Abbrechen',
-      start: 'Die Start-PIN 123456 muss zuerst geändert werden.', wrong: 'Falsche PIN.', locked: 'Zu viele Fehlversuche – bitte 5 Minuten warten.',
+      start: 'Die Start-PIN 123456 muss zuerst geändert werden.', wrong: 'Falsche PIN.', locked: 'Zu viele Fehlversuche – bitte 5 Minuten warten.', admin: 'Die Start-PIN ersetzt ein Administrator von Home Assistant.',
       bad: 'Die neue PIN muss 4–8 Ziffern haben und darf nicht 123456 sein.', nomatch: 'Die PINs stimmen nicht überein.', changed: 'PIN geändert.' },
     en: { unlock: 'Parent PIN', old: 'Current PIN', neu: 'New PIN (4–8 digits)', again: 'Repeat new PIN', ok: 'OK', cancel: 'Cancel',
-      start: 'The start PIN 123456 must be changed first.', wrong: 'Wrong PIN.', locked: 'Too many wrong tries – please wait 5 minutes.',
+      start: 'The start PIN 123456 must be changed first.', wrong: 'Wrong PIN.', locked: 'Too many wrong tries – please wait 5 minutes.', admin: 'An administrator of Home Assistant must replace the start PIN.',
       bad: 'The new PIN must have 4–8 digits and must not be 123456.', nomatch: 'The PINs do not match.', changed: 'PIN changed.' },
   };
   const VARS = ['--fp-bg0', '--fp-bg1', '--fp-bg2', '--fp-bg3', '--fp-bg4', '--fp-line', '--fp-text', '--fp-text2', '--fp-text3', '--fp-accent', '--fp-on-accent', '--fp-radius', '--fp-font'];
@@ -8013,7 +8013,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
       if (neu !== again) { note = T(ctx).nomatch; continue; }
       try { return remember(store, await store.ws('family_planer/pin/change', { old, new: neu })); } catch (e) {
         const c = e && e.code;
-        if (c === 'pin_wrong') note = T(ctx).wrong; else if (c === 'pin_locked') note = T(ctx).locked; else if (c === 'pin_bad_pin') note = T(ctx).bad; else throw e;
+        if (c === 'pin_wrong') note = T(ctx).wrong; else if (c === 'pin_locked') note = T(ctx).locked; else if (c === 'pin_bad_pin') note = T(ctx).bad; else if (c === 'unauthorized') throw { code: 'start_pin', message: T(ctx).admin }; else throw e;
       }
     }
   }
@@ -10230,7 +10230,7 @@ customElements.whenDefined('fp-week-inner-en').then(() => {
     _sync() {
       const s = this._store.snap;
       if (window.FPSCREEN) window.FPSCREEN.update(this._hass, s, this);
-      if (!s) { if (this._store.err) this.innerHTML = `<ha-card style="padding:16px">Family Planer: ${this._store.err}</ha-card>`; return; }
+      if (!s) { if (this._store.err) this.innerHTML = `<ha-card style="padding:16px">Family Planer: ${escN(this._store.err)}</ha-card>`; return; }
       const lang = LANG(this._hass, this._cfg, this._store); const view = this._cfg.view;
       const mod = view === 'settings' ? null : 'week';
       applyTheme(this, this._cfg.theme || s.theme, this._cfg.style || s.style);

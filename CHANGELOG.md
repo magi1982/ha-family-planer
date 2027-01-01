@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.28.1 – 2027-01-01
+Security and reliability. Please update.
+### Changed
+- Only an administrator can replace the start PIN. After that, everybody who knows the PIN can change it.
+- *Only admins may change the plan* now also covers the settings, persons, rewards and extras.
+- The diagnostics download no longer contains dates of absences.
+### Fixed
+- The parent PIN is checked more strictly.
+- A to-do list that cannot be read for a moment no longer deletes its open to-dos.
+- A calendar that cannot be read for a moment no longer removes known holidays. Nobody gets missed chores because of that, also not after a restart. The other calendars keep working.
+- A photo must have the type that it claims.
+
 ## 0.28.0 – 2026-12-28
 The whole planner in English, and seasons that fit where you live.
 ### Added

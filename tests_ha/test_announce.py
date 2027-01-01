@@ -119,7 +119,8 @@ async def test_diagnostics(hass: HomeAssistant, loaded: MockConfigEntry) -> None
     diag = await async_get_config_entry_diagnostics(hass, loaded)
     assert diag["counts"]["persons"] == 4
     assert diag["name_lists"] == [{"entity_available": True}] and "lists" not in diag
-    assert next(iter(diag["away"]["spans"].values()))[0]["kind"] == "holiday"
+    assert next(iter(diag["away"]["spans"].values()))[0] == "holiday"
     text = str(diag)
+    assert "2026-12" not in text  # no dates: they tell when the house is empty
     for name in ("Lea", "Mia", "Sarah", "Tom", "Einkauf"):
         assert name not in text  # no names or list titles in the download
