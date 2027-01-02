@@ -304,7 +304,7 @@
     _sync() {
       const s = this._store.snap;
       if (window.FPSCREEN) window.FPSCREEN.update(this._hass, s, this);
-      if (!s) { if (this._store.err) this.innerHTML = `<ha-card style="padding:16px">Family Planer: ${this._store.err}</ha-card>`; return; }
+      if (!s) { if (this._store.err) this.innerHTML = `<ha-card style="padding:16px">Family Planer: ${escN(this._store.err)}</ha-card>`; return; }
       const lang = LANG(this._hass, this._cfg, this._store); const view = this._cfg.view;
       const mod = view === 'settings' ? null : 'week';
       applyTheme(this, this._cfg.theme || s.theme, this._cfg.style || s.style);

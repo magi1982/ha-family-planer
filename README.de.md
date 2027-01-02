@@ -265,7 +265,7 @@ Ein vierter Knopf, **Statistik**, zeigt, was die Familie geschafft hat – so ei
 
 ### Eltern-PIN
 
-- **Start-PIN `123456`** – sie muss **beim ersten Gebrauch geändert werden** (aktuelle PIN, neue PIN, wiederholen). Bis dahin lassen sich Belohnungen und Einstellungen nicht ändern, und Home Assistant zeigt einen Reparaturhinweis.
+- **Start-PIN `123456`** – sie muss **beim ersten Gebrauch geändert werden** (aktuelle PIN, neue PIN, wiederholen). **Das kann nur ein Administrator von Home Assistant.** Bis dahin lassen sich Belohnungen und Einstellungen nicht ändern, und Home Assistant zeigt einen Reparaturhinweis.
 - **Was die PIN braucht**: jede Änderung – Ämtli und Ämtliplan, Ämtli mit Datum, To-dos (anlegen/löschen), Personen (Name, Farbe, Kalender, Rolle, Reihenfolge), Belohnungen, das Design, Ferien-Entscheide und die Einstellungs-Seite. Ebenso Freigaben und Punkte geben (Admins dürfen diese beiden auch ohne PIN).
 - **Was ohne PIN geht**: Ämtli und To-dos abhaken, Belohnungen einlösen und **Bilder ändern** (Figur, Frisur, Hautfarbe, Extras, Verkleidung) – jeder darf jedes Bild ändern.
 - 4–8 Ziffern, nie wieder `123456`; nach 5 Fehlversuchen 5 Minuten gesperrt; gespeichert nur als PBKDF2-Hash.

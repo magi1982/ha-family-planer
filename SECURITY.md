@@ -50,3 +50,8 @@ Reviewed by category like a SAST report (Checkmarx/CodeQL style). Every finding 
 | 27 | Server-side request / action (CWE-441) | Low | Shared-list to-dos sync back to the list (0.11.0). | Only `todo.update_item` on the list entity the parents configured, with the item uid the list itself reported; no other service can be triggered from list content. |
 
 Not applicable: SQL/command injection (no database or shell), SSRF (no outgoing HTTP besides the HA services you choose), CSRF (HA websocket is authenticated per connection).
+
+## Updates
+
+Known gaps in packages: critical and high within 7 days, all others within 30 days. A weekly check looks for them.
+Every scanner must first find a planted error (`.github/scripts/security_check.py`). If it does not, the check is red.

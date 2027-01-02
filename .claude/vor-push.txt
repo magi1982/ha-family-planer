@@ -1,5 +1,5 @@
 # Checks before every push (same as .github/workflows). One command per line.
-# Set up once: a Python 3.13 venv with requirements_test.txt, ruff==0.17.8, bandit==1.9.4 and zizmor==1.33.1, plus gitleaks and Node.
+# Set up once: a Python 3.13 venv with requirements_test.txt, ruff==0.17.8, bandit==1.9.4 and zizmor==1.33.1, semgrep==1.189.0 and pip-audit==2.10.1, plus gitleaks and Node.
 # Only in the CI: hassfest, HACS, CodeQL.
 python frontend_src/build.py && git diff --exit-code custom_components/family_planer/frontend
 node --check custom_components/family_planer/frontend/family-planer-cards.js
@@ -12,5 +12,5 @@ mypy
 bandit -q -r custom_components -ll
 npm ci --silent --ignore-scripts --prefix frontend_src
 frontend_src/node_modules/.bin/eslint -c frontend_src/eslint.security.mjs custom_components/family_planer/frontend/family-planer-cards.js custom_components/family_planer/frontend/family-planer-pets.js
-gitleaks git --redact --no-banner --exit-code 1 .
 zizmor --offline --min-severity low .github/workflows/
+python .github/scripts/security_check.py

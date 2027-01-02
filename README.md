@@ -264,7 +264,7 @@ A fourth button, **Statistics**, shows what the family has done – simple enoug
 
 ### Parent PIN
 
-- **Start PIN `123456`** – it must be **changed on first use** (current PIN, new PIN, repeat). Until then, rewards and settings cannot be changed, and Home Assistant shows a repair notice.
+- **Start PIN `123456`** – it must be **changed on first use** (current PIN, new PIN, repeat). **Only an administrator of Home Assistant can do this.** Until then, rewards and settings cannot be changed, and Home Assistant shows a repair notice.
 - **What needs the PIN**: every change – chores and the chore plan, extras, to-dos (add/delete), persons (name, colour, calendar, role, order), rewards, the design, holiday decisions and the settings page. Approving rewards and giving points as well (admins may do these two without it).
 - **What does not**: ticking off chores and to-dos, redeeming rewards, and **changing a picture** (figure, hair, skin tone, extras, costume) – anyone may change any picture.
 - 4–8 digits, never `123456` again; locked for 5 minutes after 5 wrong attempts; stored only as a PBKDF2 hash.

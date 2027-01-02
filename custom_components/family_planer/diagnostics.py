@@ -48,10 +48,9 @@ def _away(p: Any) -> dict[str, Any]:
     return {
         "enabled": v.get("enabled"), "scope": v.get("scope"), "min_hours": v.get("min_hours"),
         "words": len(v.get("words") or []), "decisions": len(st_dec),
-        "spans": {idx.get(pid, "?"): [{"start": s_["start"], "end": s_["end"], "kind": s_["kind"]} for s_ in spans]
-                  for pid, spans in p.away_spans.items()},
-        "away_now": sorted(idx.get(pid, "?") for pid in p.away_now()),
-        "review": [{"kind": e.get("kind"), "start": e.get("start"), "end": e.get("end"),
+        # no dates: people attach this file to public issues, and the dates tell when the house is empty
+        "spans": {idx.get(pid, "?"): [s_["kind"] for s_ in spans] for pid, spans in p.away_spans.items()},
+        "review": [{"kind": e.get("kind"),
                     "persons": [idx.get(x, "?") for x in e.get("persons", [])], "decision": e.get("decision"),
                     "chosen": [idx.get(x, "?") for x in e.get("chosen", [])], "family": e.get("family"),
                     "decision_stored": e.get("key") in st_dec}

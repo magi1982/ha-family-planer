@@ -1,0 +1,99 @@
+# Findings of .github/scripts/security_check.py that are known. Changed code is a new finding.
+actions:ignore-comment|release.yml|4126d851  # only acts on pushes to main (job condition), never on pull requests
+gitleaks:generic-api-key|tests_ha/test_websocket.py@46bfe35|-  # made-up vacation key in an old test, not a secret
+gitleaks:generic-api-key|tests_ha/test_websocket.py@780c0c3|-  # made-up vacation key in an old test, not a secret
+ha:H2|custom_components/family_planer/websocket.py|10db22e1  # tick off a task (also books its points): children do this without a PIN, on purpose
+ha:H2|custom_components/family_planer/websocket.py|87043f5b  # tick off a task (also books its points): children do this without a PIN, on purpose
+ha:H2|custom_components/family_planer/websocket.py|c2034ea2  # tick off a task (also books its points): children do this without a PIN, on purpose
+ha:H2|custom_components/family_planer/websocket.py|d38c88c9  # refresh: takes over calendars and lists (may add, remove or complete to-dos), no user input, at most every 20 s
+semgrep:*|custom_components/family_planer/frontend/family-planer-cards.js|-  # built from frontend_src by build.py, the sources are checked
+semgrep:*|custom_components/family_planer/frontend/family-planer-pets.js|-  # built from frontend_src by build.py, the sources are checked
+semgrep:detect-non-literal-regexp|frontend_src/ui_week.js|45dc9e7a  # all special characters are escaped
+semgrep:*|custom_components/family_planer/settings_spec.py|-  # the scanner cannot parse the new Python syntax, bandit reads this file
+semgrep:insecure-document-method|frontend_src/bridge.js|2cc6ae41  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/bridge.js|49d71b0b  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/bridge.js|67899426  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/bridge.js|8348b432  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/bridge.js|afe6e79a  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/bridge.js|bb1247a0  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/coin.js|3da64f23  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/care.js|10b8c821  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/care.js|123549dd  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/care.js|635f93fa  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/care.js|89861dd7  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/care.js|8f26dc1e  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|025ae065  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|0bf5d71f  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|0f55ac39  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|54862ae5  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|64575a0d  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|801df4f8  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|82780daa  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/motion.js|ddcd2547  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/postcard.js|418b1f61  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets/tree.js|a5621002  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_garden_ui.js|909fa533  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|3d273590  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|3dc20e6a  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|51702028  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|585d4b80  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|5ff68a48  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|704472e8  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|73abd4fa  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|b13459d7  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|b49ad9c6  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|b7954480  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|d5930db9  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|ded362b7  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|f010634d  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|f50eb8bb  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pets_ui.js|fb65c9c7  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/pin.js|b5ddca81  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/rewards.js|5c8814fd  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/settings.js|05f7d012  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/settings.js|f26281b2  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/special.js|e992682e  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/stats.js|cb1bb4e6  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/taps.js|8b17b5b1  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/todos.js|115b85b6  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/ui_plan.js|761e16fb  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:insecure-document-method|frontend_src/ui_week.js|a591eb43  # every value traced to esc() for the security pass 2027-01, ESLint no-unsanitized checks it too
+semgrep:part-not-read|frontend_src/pets/garden_art.js|c8484b96  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|frontend_src/pets/postcard.js|c76d029f  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|frontend_src/trees.js|2b899b7a  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|frontend_src/trees.js|98206130  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|246639d1  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|2c1cbd65  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|7ca3b311  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|96fa74fc  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|a83475ff  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|c4aaead4  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|c5055da2  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|dfd30926  # keys come from our own fields, the server keeps known keys only
+semgrep:prototype-pollution-assignment|frontend_src/settings.js|eb1447c8  # keys come from our own fields, the server keeps known keys only
+semgrep:raw-html-join|frontend_src/pets/motion.js|52f8ed87  # values escaped with esc() before the join
+semgrep:raw-html-join|frontend_src/pets/world.js|2d9b08a0  # values escaped with esc() before the join
+semgrep:raw-html-join|frontend_src/season.js|fcd1b39e  # values escaped with esc() before the join
+semgrep:regex_dos|custom_components/family_planer/validate.py|c001a5db  # length of the text is limited before, no nested repetition
+semgrep:unsafe-dynamic-method|frontend_src/avatar.js|6337191e  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/avatar.js|67f23756  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/avatar.js|75f487a2|x2  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/avatar.js|a4923c90  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/avatar.js|b32f3132  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/avatar.js|c5d0c1fa  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/avatar.js|f44a9d8c  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/garden_art.js|80656a6e  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/garden_art.js|ef473da8  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/motion.js|33eb9be3  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/motion.js|a8735e5b  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/motion.js|ddc6b289  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/motion.js|f41e9703  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/pets4.js|2ebc4b43  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/pets4.js|55b54bb8  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/pets4.js|6903cb15  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/pets4.js|a4dea43c  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/pets4.js|e85951e4  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/pets/plants.js|076d7d47  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/settings.js|0be23505  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/ui_week.js|3a76186f  # names from fixed tables in the code
+semgrep:unsafe-dynamic-method|frontend_src/ui_week.js|cf864b53  # names from fixed tables in the code

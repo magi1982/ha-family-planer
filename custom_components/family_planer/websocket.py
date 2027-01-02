@@ -486,6 +486,10 @@ async def ws_pin_change(hass: HomeAssistant, connection: websocket_api.ActiveCon
     if planner is None:
         _not_found(connection, msg)
         return
+    if planner.pin_default and not connection.user.is_admin:
+        # the start PIN is in the public docs: without this check any user could become the parent
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Only an administrator can replace the start PIN")
+        return
     res = await planner.async_change_pin(msg["old"], msg["new"])
     if res != "ok":
         _pin_error(connection, msg, res)
@@ -516,7 +520,7 @@ async def ws_settings_save(hass: HomeAssistant, connection: websocket_api.Active
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     try:
         flags = await planner.async_save_section(msg["section"], msg["data"])
@@ -539,7 +543,7 @@ async def ws_person_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     data = msg["data"]
     name = validate.text(data.get("name"), 40)
@@ -586,7 +590,7 @@ async def ws_person_remove(hass: HomeAssistant, connection: websocket_api.Active
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     if len(planner.data["persons"]) <= 1 or msg["person_id"] not in planner.data["persons"]:
         connection.send_error(msg["id"], "invalid_last_person", "person_id")
@@ -606,7 +610,7 @@ async def ws_reward_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     rid = msg.get("reward_id")
     if rid and rid not in planner.data["rewards"]:
@@ -624,7 +628,7 @@ async def ws_reward_remove(hass: HomeAssistant, connection: websocket_api.Active
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     await planner.async_remove_reward(msg["reward_id"])
     connection.send_result(msg["id"])
@@ -799,7 +803,7 @@ async def ws_sonder_release(hass: HomeAssistant, connection: websocket_api.Activ
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     try:
         await planner.async_sonder_release(msg["inst_id"])
@@ -818,7 +822,7 @@ async def ws_sonder_list(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     used = {d.get("tpl") for d in planner.data["sonder"].values()}
     connection.send_result(msg["id"], {
@@ -836,7 +840,7 @@ async def ws_sonder_save(hass: HomeAssistant, connection: websocket_api.ActiveCo
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     sid = await planner.async_sonder_save(msg.get("sonder_id"), msg["data"])
     connection.send_result(msg["id"], {"sonder_id": sid})
@@ -850,7 +854,7 @@ async def ws_sonder_delete(hass: HomeAssistant, connection: websocket_api.Active
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     await planner.async_sonder_delete(msg["sonder_id"])
     connection.send_result(msg["id"])
@@ -864,7 +868,7 @@ async def ws_sonder_template(hass: HomeAssistant, connection: websocket_api.Acti
     if planner is None:
         _not_found(connection, msg)
         return
-    if not _unlocked(connection, msg, planner):
+    if not _change(connection, msg, planner):
         return
     try:
         sid = await planner.async_sonder_template(msg["template"])

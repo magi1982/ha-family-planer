@@ -133,7 +133,9 @@ class FamilyPlanner:
         self._away_timer: Callable[[], None] | None = None
         self.vacation_review: list[dict[str, Any]] = []  # holidays found in the calendars, waiting for "away / at home"
         self._away_known = False
+        self._cal_last: dict[str, list[dict[str, Any]]] = {}  # calendar -> events of the last good read
         self._pin_fail: list[datetime] = []
+        self._pin_lock = asyncio.Lock()
         self._refresh_last: datetime | None = None
         self.closing = False
         self.busy: dict[str, list[list[Any]]] = {}  # today's timed events per person (suggestions)
@@ -180,6 +182,13 @@ class FamilyPlanner:
         if not settings.get("pin_hash"):  # start PIN 123456 – must be changed on first use
             settings["pin_hash"] = await self.hass.async_add_executor_job(rewards.hash_pin, settings_spec.DEFAULT_PIN)
             settings["pin_default"] = True
+
+        # absences of the last good read: they count until the calendars answer (a restart must not end a holiday)
+        stored = self.data.get("away_known")
+        if isinstance(stored, dict):
+            for kinds in stored.values():
+                self._add_absences(self.away_kind, kinds)
+            self.away = {pid: set(days) for pid, days in self.away_kind.items()}
 
         # Tierchen: every person gets their state (an egg) right at start, not only after the first change
         self._pets_sync()
@@ -316,10 +325,26 @@ class FamilyPlanner:
         start = dt_util.start_of_local_day()
         if force or self._ferien_day != today.isoformat():
             self._ferien_day = today.isoformat()
-            found: list[dict[str, Any]] = []
+            stored = self.data.get("ferien_known")
+            known: dict[str, list[dict[str, Any]]] = stored if isinstance(stored, dict) else {}
+            oldest = (today - timedelta(days=60)).isoformat()
+            fresh: dict[str, list[dict[str, Any]]] = {}
+            keep_all = False
             for cal in cals:
-                found += await self._events(cal, start - timedelta(days=60), start + timedelta(days=300))
-            fer = seasons.ferien_ranges(found)
+                events = await self._read_events(cal, start - timedelta(days=60), start + timedelta(days=300))
+                if events is None:
+                    self._ferien_day = None  # read error: keep what we know of this calendar and try again at the next sync
+                    fresh[cal] = [f for f in known.get(cal, []) if f["end"] >= oldest]
+                    keep_all = keep_all or cal not in known  # data from before 0.28.1: not known which calendar it came from
+                else:
+                    fresh[cal] = seasons.ferien_ranges(events)
+            merged: dict[tuple[str, str], dict[str, Any]] = {}
+            for f in [*(f for ranges in fresh.values() for f in ranges), *((self.data.get("ferien") or []) if keep_all else [])]:
+                cur = merged.get((f["key"], f["start"]))
+                if cur is None or f["end"] > cur["end"]:
+                    merged[(f["key"], f["start"])] = f
+            fer = sorted(merged.values(), key=lambda f: str(f["start"]))
+            self.data["ferien_known"] = {cal: ranges for cal, ranges in fresh.items() if cal in known or self._ferien_day or ranges}
             if fer != self.data.get("ferien"):
                 self.data["ferien"] = fer[:40]
         busy: dict[str, list[list[Any]]] = {}
@@ -468,8 +493,12 @@ class FamilyPlanner:
                 "refresh_minutes": validate.integer(v.get("refresh_minutes"), 15, 240, 30)}
 
     async def _events(self, entity: str, start: datetime, end: datetime) -> list[dict[str, Any]]:
+        return await self._read_events(entity, start, end) or []
+
+    async def _read_events(self, entity: str, start: datetime, end: datetime) -> list[dict[str, Any]] | None:
+        """The events of a calendar. None = the calendar could not be read (never the same as no events)."""
         if self.hass.states.get(entity) is None:
-            return []
+            return None  # not loaded yet, or its integration failed
         try:
             res = await self.hass.services.async_call(
                 "calendar", "get_events", {"entity_id": entity, "start_date_time": start.isoformat(),
@@ -478,10 +507,18 @@ class FamilyPlanner:
         except Exception as err:
             _LOGGER.debug("Cannot read %s: %s", entity, err)
             self.set_status(f"calendar:{entity}", False, str(err))
-            return []
+            return None
         events = [e for e in cast("dict[str, Any]", res or {}).get(entity, {}).get("events", []) if e.get("start") and e.get("end")][:2000]
         self.set_status(f"calendar:{entity}", True, str(len(events)))
         return events
+
+    def _add_absences(self, kinds: dict[str, dict[str, str]], more: Any) -> None:
+        """Add stored absences {person: {day: kind}}. Persons who are gone and days long past are left out."""
+        oldest = (self.today() - timedelta(days=7)).isoformat()
+        for pid, days in more.items() if isinstance(more, dict) else ():
+            if pid in self.data["persons"] and isinstance(days, dict):
+                known = kinds.setdefault(pid, {})
+                known.update({d: k for d, k in days.items() if d >= oldest and known.get(d) != "holiday"})
 
     async def async_refresh_away(self, apply: bool = False, rescan: bool = False) -> None:
         """Read the person calendars: learn holiday words on the first sync, then find absences."""
@@ -498,7 +535,10 @@ class FamilyPlanner:
             for cal in new:
                 if self.hass.states.get(cal) is None:
                     continue
-                events = await self._events(cal, now - timedelta(days=365), now + timedelta(days=365))
+                year = await self._read_events(cal, now - timedelta(days=365), now + timedelta(days=365))
+                if year is None:
+                    continue  # try again at the next sync
+                events = year
                 learned += vacation.discover(events)
                 v["scanned"].append(cal)
             words = list(dict.fromkeys(v["words"] + learned)) or list(vacation.DEFAULT_WORDS)
@@ -518,15 +558,29 @@ class FamilyPlanner:
                     persistent_notification.async_create(self.hass, msg, title=self.entry.title,
                                                          notification_id=f"{DOMAIN}_vacation_{self.entry.entry_id}")
         away: dict[str, set[str]] = {}
+        known: dict[str, Any] = {}  # calendar -> its absences, also after a restart
         if v["enabled"] and calendars:
             by_owner: dict[str | None, list[dict[str, Any]]] = {}
             for cal, pids in calendars.items():
-                events = await self._events(cal, now - timedelta(days=7), now + timedelta(days=60))
+                span = await self._read_events(cal, now - timedelta(days=7), now + timedelta(days=60))
+                if span is not None:
+                    self._cal_last[cal] = span
+                events = self._cal_last.get(cal, [])  # read error: the events of the last good read
                 for pid in pids:
                     by_owner.setdefault(pid, []).extend(events)
             words = v["words"] or vacation.DEFAULT_WORDS
             decisions = self.settings.get("vacation_decisions") or {}
-            self.away_kind = vacation.absence_kinds(by_owner, self.data["persons"], words, v["scope"], v["min_hours"], decisions)
+            kinds = vacation.absence_kinds(by_owner, self.data["persons"], words, v["scope"], v["min_hours"], decisions)
+            stored = self.data.get("away_known")
+            for cal, pids in calendars.items():
+                if cal in self._cal_last:
+                    known[cal] = vacation.absence_kinds(dict.fromkeys(pids, self._cal_last[cal]), self.data["persons"], words,
+                                                        v["scope"], v["min_hours"], decisions)
+                elif isinstance(stored, dict) and cal in stored:
+                    # never read since the start: its stored absences count, nobody on holiday gets missed chores
+                    known[cal] = stored[cal]
+                    self._add_absences(kinds, known[cal])
+            self.away_kind = kinds
             self.away_spans = vacation.absence_spans(by_owner, self.data["persons"], words, v["scope"], v["min_hours"], decisions)
             away = {pid: set(days) for pid, days in self.away_kind.items()}
             every = vacation.found(by_owner, self.data["persons"], words, v["scope"], v["min_hours"], long_events=True)
@@ -540,6 +594,9 @@ class FamilyPlanner:
         old_spans = getattr(self, "_spans_seen", None)
         changed = away != self.away
         self.away = away
+        if self.data.get("away_known") != known:
+            self.data["away_known"] = known
+            self._store.async_delay_save(lambda: self.data, 1)
         if old_spans != self.away_spans:
             self._spans_seen = {k: list(v) for k, v in self.away_spans.items()}
             if not changed:
@@ -1126,7 +1183,9 @@ class FamilyPlanner:
         raw = base64.b64decode(b64, validate=True)
         if len(raw) > MAX_IMAGE_BYTES:
             raise ValueError("image too large")
-        if not (raw[:3] == b"\xff\xd8\xff" or raw[:8] == b"\x89PNG\r\n\x1a\n" or raw[8:12] == b"WEBP"):
+        magic = {"jpg": raw[:3] == b"\xff\xd8\xff", "png": raw[:8] == b"\x89PNG\r\n\x1a\n",
+                 "webp": raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"}
+        if not magic[ext]:
             raise ValueError("unsupported image")
         # unguessable name: the files are served without login like everything under /local
         name = f"{slugify(person_id)}_{secrets.token_hex(12)}.{ext}"
@@ -1173,9 +1232,10 @@ class FamilyPlanner:
 
             self._list_timers[key] = async_call_later(self.hass, 2, run_names)
 
-    async def _list_items(self, entity: str) -> list[dict[str, Any]]:
+    async def _list_items(self, entity: str) -> list[dict[str, Any]] | None:
+        """The items of a to-do list. None = the list could not be read (never the same as an empty list)."""
         if self.hass.states.get(entity) is None:
-            return []
+            return None
         try:
             async with asyncio.timeout(LIST_READ_TIMEOUT):
                 res = await self.hass.services.async_call(
@@ -1183,8 +1243,8 @@ class FamilyPlanner:
                     blocking=True, return_response=True)
         except Exception as err:  # includes TimeoutError: a slow cloud list must never block the planner
             _LOGGER.debug("Cannot read %s: %s", entity, err)
-            return []
-        items: list[dict[str, Any]] = cast("dict[str, Any]", res or {}).get(entity, {}).get("items", [])
+            return None
+        items: list[dict[str, Any]] | None = cast("dict[str, Any]", res or {}).get(entity, {}).get("items")
         return items
 
     async def async_sync_name_list(self, entity: str) -> None:
@@ -1192,7 +1252,9 @@ class FamilyPlanner:
         st = self.hass.states.get(entity)
         if st is None or st.state in ("unavailable", "unknown"):
             return
-        self._sync_list_todos(entity, await self._list_items(entity))
+        items = await self._list_items(entity)
+        if items is not None:  # a read error must not delete the open to-dos of this list
+            self._sync_list_todos(entity, items)
 
     async def async_sync_name_lists(self) -> None:
         for entity in self.todo_settings()["name_lists"]:
@@ -1293,20 +1355,25 @@ class FamilyPlanner:
     async def async_check_pin(self, pin: str | None) -> str:
         """'ok', 'change_required' (start PIN), 'wrong' or 'locked' (5 wrong tries -> 5 minutes).
 
-        PBKDF2 runs in the executor so a PIN check never blocks the event loop.
+        PBKDF2 runs in the executor so a PIN check never blocks the event loop. One check at a time:
+        otherwise many tries sent together would all pass the limit before the first one is counted.
         """
+        if not pin:  # an empty PIN (e.g. no token yet) is not a wrong guess
+            return "locked" if self._pin_locked() else "wrong"
+        async with self._pin_lock:
+            if self._pin_locked():
+                return "locked"
+            stored: str | None = self.settings.get("pin_hash")
+            if await self.hass.async_add_executor_job(rewards.check_pin, stored, pin):
+                self._pin_fail.clear()
+                return "change_required" if self.pin_default else "ok"
+            self._pin_fail.append(dt_util.now())
+            return "wrong"
+
+    def _pin_locked(self) -> bool:
         now = dt_util.now()
         self._pin_fail = [t for t in self._pin_fail if now - t < timedelta(minutes=5)]
-        if len(self._pin_fail) >= 5:
-            return "locked"
-        stored: str | None = self.settings.get("pin_hash")
-        ok: bool = bool(pin) and await self.hass.async_add_executor_job(rewards.check_pin, stored, pin)
-        if ok:
-            self._pin_fail.clear()
-            return "change_required" if self.pin_default else "ok"
-        if pin:  # an empty PIN (e.g. no token yet) is not a wrong guess
-            self._pin_fail.append(now)
-        return "wrong"
+        return len(self._pin_fail) >= 5
 
     async def async_change_pin(self, old: str, new: str) -> str:
         res = await self.async_check_pin(old)
